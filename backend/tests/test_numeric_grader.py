@@ -32,8 +32,18 @@ def test_the_last_number_wins_so_workings_can_precede_the_answer():
 def test_wrong_answer_fails_with_a_readable_error():
     result = numeric_grader.grade("42,400", SPEC)
     assert result["passed"] == 0
-    assert "expected" in result["error"].lower()
-    assert result["details"][0]["expected"] == 47400
+    assert "not correct" in result["error"].lower()
+
+
+def test_grading_payload_never_contains_the_expected_value():
+    # A wrong answer must not reveal the authored value anywhere in the payload
+    # (the learner's own submission may of course echo back).
+    result = numeric_grader.grade("42,400", SPEC)
+    payload = repr(result)
+    assert "expected" not in payload
+    assert "tolerance" not in payload
+    assert "47400" not in payload
+    assert "47,400" not in payload
 
 
 def test_tolerance_allows_rounding():

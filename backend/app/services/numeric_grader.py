@@ -100,16 +100,17 @@ def grade(answer: str, spec: Any) -> dict[str, Any]:
 
     correct = abs(submitted - expected) <= tolerance
     label = expected_spec.get("label") or "Answer"
+    # Never return the authored value in the grading payload: the response is
+    # serialised to the browser, and the reference answer is only revealed by
+    # the separate /solution endpoint after an attempt exists.
     detail = {
         "test": 1,
         "passed": correct,
         "label": label,
         "submitted": submitted,
-        "expected": expected,
-        "tolerance": tolerance,
     }
     if not correct:
-        detail["error"] = f"{label}: expected {expected:,.2f}, got {submitted:,.2f}"
+        detail["error"] = f"{label}: the submitted value is not correct. Check your working and try again."
 
     return {
         "passed": 1 if correct else 0,
