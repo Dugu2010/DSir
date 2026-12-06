@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from app.middleware.security import SecurityHeadersMiddleware
 from app.middleware.compression import GZipMiddleware
 from app.middleware.request_size import RequestSizeLimitMiddleware
+from app.middleware.proxy_headers import ForwardedHeadersMiddleware
 
 settings = get_settings()
 logger = structlog.get_logger()
@@ -121,3 +122,7 @@ def setup_middleware(app: FastAPI):
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(GZipMiddleware, minimum_size=500)
     app.add_middleware(RequestLoggingMiddleware)
+
+    # Outermost middleware: normalise scheme/host from a trusted proxy before
+    # anything else builds URLs from the request scope.
+    app.add_middleware(ForwardedHeadersMiddleware)
