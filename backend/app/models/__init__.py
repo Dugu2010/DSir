@@ -36,6 +36,7 @@ class DifficultyLevel(str, enum.Enum):
 
 
 class ExerciseType(str, enum.Enum):
+    NUMERIC_ANSWER = "numeric_answer"
     OUTPUT_PREDICTION = "output_prediction"
     DEBUGGING = "debugging"
     CODE_COMPLETION = "code_completion"
@@ -404,6 +405,9 @@ class Exercise(Base):
     starter_code = Column(Text, nullable=True)
     solution_code = Column(Text, nullable=False)
     test_code = Column(Text, nullable=True)
+    # Expected answer for non-code practice (JSON: value, tolerance, unit).
+    # NULL for programming exercises, which are graded by executing tests.
+    answer_spec = Column(JSON, nullable=True)
     hints = Column(JSON, nullable=False, default=list)
     skill_tags = Column(ARRAY(Text), nullable=True)
     estimated_duration_minutes = Column(Integer, nullable=True)

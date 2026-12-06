@@ -340,8 +340,18 @@ async def submit_quiz(
             selected_ids = [str(raw_answer)]
         correct_ids = [str(o.id) for o in opts if o.is_correct]
 
-        if qtype == "multiple_choice":
-            is_correct = bool(correct_ids) and set(correct_ids) == set(selected_ids)
+        if qtype == "text":
+            # Text questions grade a typed response against the authored answer
+            # text (option content), normalised for case and whitespace. Without
+            # this branch every text question was scored wrong because it has no
+            # option IDs to compare.
+            typed = "" if isinstance(raw_answer, list) else str(raw_answer or "")
+            normalised = " ".join(typed.split()).casefold()
+            accepted = {
+                " ".join(o.content.split()).casefold()
+                for o in opts if o.is_correct
+            }
+            is_correct = bool(normalised) and normalised in accepted
         else:
             is_correct = bool(correct_ids) and set(correct_ids) == set(selected_ids)
 

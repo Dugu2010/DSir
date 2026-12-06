@@ -513,6 +513,7 @@ class ExerciseResponse(BaseModel):
     title: str
     description: str
     instructions: str
+    language: str = "python"
     exercise_type: str
     difficulty: str
     starter_code: Optional[str]

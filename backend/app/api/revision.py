@@ -29,18 +29,21 @@ async def list_flashcards(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    query = select(Flashcard).where(Flashcard.user_id == current_user.id)
+    filters = [Flashcard.user_id == current_user.id]
     if status_filter:
         try:
-            query = query.where(Flashcard.status == FlashcardStatus(status_filter))
+            filters.append(Flashcard.status == FlashcardStatus(status_filter))
         except ValueError:
             pass
     if lesson_id:
-        query = query.where(Flashcard.lesson_id == lesson_id)
+        filters.append(Flashcard.lesson_id == lesson_id)
 
-    count_query = select(func.count(Flashcard.id)).where(Flashcard.user_id == current_user.id)
+    query = select(Flashcard).where(*filters)
+    # The count must apply the same filters as the page, otherwise the client
+    # shows the wrong number of pages under a status/lesson filter.
+    count_query = select(func.count(Flashcard.id)).where(*filters)
 
-    total = (await db.execute(count_query)).scalar()
+    total = (await db.execute(count_query)).scalar() or 0
     result = await db.execute(
         query.order_by(Flashcard.next_review_at.asc().nullsfirst())
         .offset((page - 1) * size)

@@ -1,8 +1,10 @@
-"""Seed the DSir Python curriculum idempotently.
+"""Seed DSir curricula idempotently.
 
 Run with::
 
-    python -m app.seed_curriculum
+    python -m app.seed_curriculum                  # every registered course
+    python -m app.seed_curriculum --course python
+    python -m app.seed_curriculum --course accountancy
 
 Design rules
 ------------
@@ -12,20 +14,22 @@ Design rules
   lets the original interactive first lesson survive a migration.
 * Nothing is deleted from user-facing tables. Existing submissions, quiz
   attempts, lesson progress, bookmarks, and enrollments are never touched.
-* The legacy duplicate course (slug ``python``) is archived, not deleted. Its
-  rich foundation module is adopted by the canonical course first so existing
-  lesson IDs and progress remain valid.
+* The legacy duplicate Python course (slug ``python``) is archived, not
+  deleted. Its rich foundation module is adopted by the canonical course first
+  so existing lesson IDs and progress remain valid.
+* Courses live in ``app.content``; this module only knows how to persist them,
+  so a new subject needs no seeder change.
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 from datetime import datetime, timezone
 
 from sqlalchemy import select
 
-from app.content import COURSE_META
-from app.content.modules import MODULES
+from app.content.curricula import CURRICULA, Curriculum
 from app.database import async_session_factory
 from app.models import (
     ContentStatus,
@@ -44,31 +48,11 @@ from app.models import (
     Quiz,
 )
 
-CANONICAL_COURSE_SLUG = "python-programming"
-LEGACY_COURSE_SLUG = "python"
-LEGACY_MODULE_SLUG = "python-foundations"
-
 PLACEHOLDER_MARKERS = (
     "Content not available",
     "content from handbook",
     "String content from handbook",
 )
-
-# Modules created by the old placeholder seed. They are soft-archived (never
-# deleted) so a migration does not destroy rows or foreign-key history.
-LEGACY_MODULE_SLUGS = {
-    "python-basics",
-    "strings",
-    "lists-tuples",
-    "dicts-sets",
-    "control-flow",
-    "functions",
-    "file-io",
-    "oop-basics",
-    "oop-advanced",
-    "advanced-python",
-    "projects",
-}
 
 
 def _is_placeholder(content: str | None) -> bool:
@@ -100,14 +84,19 @@ def _exercise_type(value: str) -> ExerciseType:
         return ExerciseType.CODE_COMPLETION
 
 
-async def _adopt_legacy_foundation(db, course: Course) -> bool:
+async def _adopt_legacy_foundation(db, course: Course, curriculum: Curriculum) -> bool:
     """Move the original rich foundation module into the canonical course.
 
     This preserves lesson IDs, exercises, and any progress attached to them.
     Returns True when a move happened.
     """
+    if not curriculum.legacy_course_slug or not curriculum.legacy_module_slug:
+        return False
+
     legacy_course = (
-        await db.execute(select(Course).where(Course.slug == LEGACY_COURSE_SLUG))
+        await db.execute(
+            select(Course).where(Course.slug == curriculum.legacy_course_slug)
+        )
     ).scalar_one_or_none()
     if legacy_course is None or legacy_course.id == course.id:
         return False
@@ -116,7 +105,7 @@ async def _adopt_legacy_foundation(db, course: Course) -> bool:
         await db.execute(
             select(Module).where(
                 Module.course_id == course.id,
-                Module.slug == LEGACY_MODULE_SLUG,
+                Module.slug == curriculum.legacy_module_slug,
             )
         )
     ).scalar_one_or_none()
@@ -127,7 +116,7 @@ async def _adopt_legacy_foundation(db, course: Course) -> bool:
         await db.execute(
             select(Module).where(
                 Module.course_id == legacy_course.id,
-                Module.slug == LEGACY_MODULE_SLUG,
+                Module.slug == curriculum.legacy_module_slug,
             )
         )
     ).scalar_one_or_none()
@@ -156,10 +145,10 @@ async def _adopt_legacy_foundation(db, course: Course) -> bool:
     return True
 
 
-async def _archive_legacy_modules(db, course: Course) -> int:
+async def _archive_legacy_modules(db, course: Course, slugs: frozenset[str]) -> int:
     """Soft-archive only the known placeholder modules from the old seed."""
     archived = 0
-    for slug in LEGACY_MODULE_SLUGS:
+    for slug in slugs:
         module = (
             await db.execute(
                 select(Module).where(
@@ -210,7 +199,11 @@ async def _upsert_resources(db, lesson: Lesson, resources: list[dict]) -> None:
 
 
 async def _upsert_exercises(
-    db, course: Course, lesson: Lesson, exercises: list[dict]
+    db,
+    course: Course,
+    lesson: Lesson,
+    exercises: list[dict],
+    default_language: str,
 ) -> tuple[int, int]:
     created = updated = 0
     existing = (
@@ -225,12 +218,13 @@ async def _upsert_exercises(
             lesson_id=lesson.id,
             description=payload["description"],
             instructions=payload["instructions"],
-            language="python",
+            language=payload.get("language") or default_language,
             exercise_type=_exercise_type(payload["type"]),
             difficulty=_exercise_difficulty(payload["difficulty"]),
             starter_code=payload.get("starter", ""),
             solution_code=payload["solution"],
             test_code=payload.get("tests", ""),
+            answer_spec=payload.get("answer_spec"),
             hints=list(payload.get("hints") or []),
             skill_tags=list(payload.get("tags") or []),
             estimated_duration_minutes=payload.get("minutes"),
@@ -330,7 +324,9 @@ async def _upsert_quiz(db, course: Course, module: Module, payload: dict | None)
     quiz.question_count = len(desired)
 
 
-async def _upsert_projects(db, course: Course, module: Module, slug: str, projects: list[dict], order: int) -> None:
+async def _upsert_projects(
+    db, course: Course, module: Module, projects: list[dict], order: int
+) -> None:
     for payload in projects:
         project = (
             await db.execute(
@@ -359,49 +355,50 @@ async def _upsert_projects(db, course: Course, module: Module, slug: str, projec
                 setattr(project, key, value)
 
 
-async def seed_curriculum() -> None:
+async def seed_course(curriculum: Curriculum) -> None:
     now = datetime.now(timezone.utc)
+    meta = curriculum.meta
     async with async_session_factory() as db:
         course = (
             await db.execute(
-                select(Course).where(Course.slug == CANONICAL_COURSE_SLUG)
+                select(Course).where(Course.slug == curriculum.course_slug)
             )
         ).scalar_one_or_none()
         if course is None:
             # description is NOT NULL, so it must be present before the flush
             # that assigns the course id used by modules and lessons.
             course = Course(
-                slug=CANONICAL_COURSE_SLUG,
-                title=COURSE_META["title"],
-                description=COURSE_META["description"],
+                slug=curriculum.course_slug,
+                title=meta["title"],
+                description=meta["description"],
             )
             db.add(course)
             await db.flush()
 
-        course.title = COURSE_META["title"]
-        course.description = COURSE_META["description"]
-        course.long_description = COURSE_META["long_description"]
-        course.difficulty = DifficultyLevel.BEGINNER
-        course.learning_objectives = list(COURSE_META["learning_objectives"])
-        course.prerequisites = list(COURSE_META["prerequisites"])
-        course.skill_tags = list(COURSE_META["skill_tags"])
-        course.estimated_duration_minutes = COURSE_META["estimated_duration_minutes"]
-        course.language = "python"
+        course.title = meta["title"]
+        course.description = meta["description"]
+        course.long_description = meta["long_description"]
+        course.difficulty = _difficulty(meta.get("difficulty", "beginner"))
+        course.learning_objectives = list(meta["learning_objectives"])
+        course.prerequisites = list(meta["prerequisites"])
+        course.skill_tags = list(meta["skill_tags"])
+        course.estimated_duration_minutes = meta["estimated_duration_minutes"]
+        course.language = curriculum.course_language
         course.status = ContentStatus.PUBLISHED
         course.is_featured = True
         course.is_free = True
-        course.source_text = COURSE_META["sources"]
+        course.source_text = meta["sources"]
         course.published_at = course.published_at or now
         await db.flush()
 
-        await _adopt_legacy_foundation(db, course)
+        await _adopt_legacy_foundation(db, course, curriculum)
 
         modules_created = modules_updated = 0
         lessons_created = lessons_updated = 0
         exercises_created = exercises_updated = 0
         projects_created = 0
 
-        for module_order, module_payload in enumerate(MODULES, start=1):
+        for module_order, module_payload in enumerate(curriculum.modules, start=1):
             module = (
                 await db.execute(
                     select(Module).where(
@@ -482,7 +479,11 @@ async def seed_curriculum() -> None:
                 lesson_count += 1
                 await _upsert_resources(db, lesson, lesson_payload["resources"])
                 created, updated = await _upsert_exercises(
-                    db, course, lesson, lesson_payload["exercises"]
+                    db,
+                    course,
+                    lesson,
+                    lesson_payload["exercises"],
+                    curriculum.language,
                 )
                 exercises_created += created
                 exercises_updated += updated
@@ -493,13 +494,14 @@ async def seed_curriculum() -> None:
                 db,
                 course,
                 module,
-                module_payload["slug"],
                 module_payload.get("projects") or [],
                 module_order,
             )
             projects_created += len(module_payload.get("projects") or [])
 
-        archived_modules = await _archive_legacy_modules(db, course)
+        archived_modules = await _archive_legacy_modules(
+            db, course, curriculum.archive_module_slugs
+        )
         await db.flush()
 
         # Keep the catalogue counters truthful.
@@ -550,5 +552,32 @@ async def seed_curriculum() -> None:
             print(f"  archived:   {archived_modules} legacy placeholder modules (rows preserved)")
 
 
+async def seed_curriculum(keys: list[str] | None = None) -> None:
+    selected = list(keys or CURRICULA.keys())
+    unknown = [key for key in selected if key not in CURRICULA]
+    if unknown:
+        raise SystemExit(
+            f"Unknown curriculum: {', '.join(unknown)}. "
+            f"Available: {', '.join(sorted(CURRICULA))}"
+        )
+    for key in selected:
+        await seed_course(CURRICULA[key])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Seed DSir curricula idempotently.")
+    parser.add_argument(
+        "--course",
+        action="append",
+        choices=sorted(CURRICULA) + ["all"],
+        help="Course key to seed (repeatable). Defaults to all registered courses.",
+    )
+    args = parser.parse_args()
+    keys = None
+    if args.course:
+        keys = list(CURRICULA.keys()) if "all" in args.course else args.course
+    asyncio.run(seed_curriculum(keys))
+
+
 if __name__ == "__main__":
-    asyncio.run(seed_curriculum())
+    main()

@@ -10,11 +10,12 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
-import { Code2, Bug, Wrench, Zap, Search, Clock, Star, Play, Filter, ArrowRight, TerminalSquare } from "lucide-react";
+import { Code2, Bug, Wrench, Zap, Search, Clock, Star, Play, Filter, ArrowRight, TerminalSquare, Calculator } from "lucide-react";
 import type { Exercise } from "@/lib/types";
 import toast from "react-hot-toast";
 
 const typeIcons: Record<string, React.ElementType> = {
+  numeric_answer: Calculator,
   output_prediction: Zap,
   debugging: Bug,
   code_completion: Code2,
@@ -24,6 +25,7 @@ const typeIcons: Record<string, React.ElementType> = {
 };
 
 const typeLabels: Record<string, string> = {
+  numeric_answer: "Numerical Problem",
   output_prediction: "Output Prediction",
   debugging: "Debugging",
   code_completion: "Code Completion",
@@ -62,7 +64,7 @@ export default function PracticePage() {
                 Practice{" "}
                 <span className="italic text-coral-600 dark:text-coral-400">Hub.</span>
               </h1>
-              <p className="text-ink-secondary mt-3 max-w-xl">Sharpen your skills with hands-on coding exercises.</p>
+              <p className="text-ink-secondary mt-3 max-w-xl">Sharpen your skills with hands-on coding and numerical exercises.</p>
             </div>
             <Link
               href="/practice/workspace"
@@ -91,7 +93,7 @@ export default function PracticePage() {
           </button>
         ))}
         <div className="w-px h-8 bg-border dark:bg-white/10 mx-1 self-center" aria-hidden="true" />
-        {["", "code_completion", "debugging", "output_prediction", "refactoring", "bug_fixing"].map((t) => (
+        {["", "code_completion", "debugging", "output_prediction", "refactoring", "bug_fixing", "numeric_answer"].map((t) => (
           <button
             key={t || "all-types"}
             onClick={() => setExerciseType(t)}
