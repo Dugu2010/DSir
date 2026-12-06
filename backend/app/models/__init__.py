@@ -452,9 +452,17 @@ class Submission(Base):
     test_results = Column(JSON, nullable=True)
     hints_used = Column(Integer, nullable=False, default=0)
     attempt_number = Column(Integer, nullable=False, default=1)
+    # Mistake notebook state: this submission is an open mistake while
+    # resolved_at is NULL; resurface_at is when it should be attempted again.
+    resurface_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    review_stage = Column(Integer, nullable=False, default=0)
+    resolved_at = Column(DateTime(timezone=True), nullable=True)
     submitted_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
-    __table_args__ = (Index('ix_submission_user_id_submitted_at', user_id, submitted_at),)
+    __table_args__ = (
+        Index('ix_submission_user_id_submitted_at', user_id, submitted_at),
+        Index('ix_submission_open_mistakes', user_id, resurface_at, postgresql_where=resolved_at.is_(None)),
+    )
 
     user = relationship("User", back_populates="submissions")
     exercise = relationship("Exercise")
@@ -594,6 +602,12 @@ class Flashcard(Base):
     ease_factor = Column(Numeric(4, 2), nullable=False, default=2.5)
     interval_days = Column(Integer, nullable=False, default=0)
     repetitions = Column(Integer, nullable=False, default=0)
+    # FSRS memory state. NULL on cards last written by the old SM-2 scheduler;
+    # those are adopted from interval_days/ease_factor on their next review.
+    stability = Column(Float, nullable=True)
+    difficulty = Column(Float, nullable=True)
+    learning_step = Column(Integer, nullable=False, default=0)
+    lapses = Column(Integer, nullable=False, default=0)
     last_reviewed_at = Column(DateTime(timezone=True), nullable=True)
     next_review_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
@@ -614,6 +628,8 @@ class FlashcardReview(Base):
     flashcard_id = Column(UUID(as_uuid=True), ForeignKey("flashcards.id", ondelete="CASCADE"), nullable=False)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     quality = Column(Integer, nullable=False)
+    # FSRS rating 1-4 (again/hard/good/easy); NULL on legacy SM-2 rows.
+    rating = Column(Integer, nullable=True)
     time_spent_seconds = Column(Integer, nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
 
@@ -650,6 +666,10 @@ class UserKnowledge(Base):
     topic_id = Column(UUID(as_uuid=True), ForeignKey("knowledge_topics.id", ondelete="CASCADE"), nullable=False)
     mastery_level = Column(Numeric(5, 2), nullable=False, default=0)
     confidence = Column(Numeric(5, 2), nullable=False, default=0)
+    # Beta posterior over "solves a typical exercise"; NULL on legacy rows and
+    # reconstructed from mastery_level/confidence on first use.
+    alpha = Column(Float, nullable=True)
+    beta = Column(Float, nullable=True)
     last_practiced_at = Column(DateTime(timezone=True), nullable=True)
     assessment_count = Column(Integer, nullable=False, default=0)
 

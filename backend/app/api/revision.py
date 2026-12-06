@@ -12,6 +12,7 @@ from app.schemas import (
 )
 from app.utils.deps import get_current_active_user
 from app.models import User
+from app.services import fsrs
 from uuid import UUID
 from datetime import datetime, timezone, date, timedelta
 
@@ -109,43 +110,61 @@ async def review_flashcard(
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Flashcard not found")
 
-    # SM-2 Spaced Repetition Algorithm
-    quality = data.quality
+    if data.rating is None and data.quality is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Send a rating (1-4) or a legacy quality (0-5)",
+        )
 
-    if quality >= 3:
-        if card.repetitions == 0:
-            card.interval_days = 1
-        elif card.repetitions == 1:
-            card.interval_days = 6
-        else:
-            card.interval_days = int(card.interval_days * card.ease_factor)
+    now = datetime.now(timezone.utc)
+    rating = data.rating if data.rating is not None else fsrs.rating_from_quality(data.quality)
 
-        card.repetitions += 1
-        card.status = FlashcardStatus.REVIEW
-    else:
-        card.repetitions = 0
-        card.interval_days = 1
-        card.status = FlashcardStatus.RELEARNING
+    # Cards last written by the old SM-2 scheduler have no memory state; adopt
+    # their interval/ease history as the initial FSRS state instead of resetting
+    # them or refusing the review.
+    state = fsrs.state_from_legacy(
+        interval_days=card.interval_days,
+        repetitions=card.repetitions,
+        ease_factor=float(card.ease_factor or 2.5),
+        status=card.status.value if hasattr(card.status, "value") else str(card.status),
+        stability=card.stability,
+        difficulty=card.difficulty,
+        learning_step=card.learning_step or 0,
+        lapses=card.lapses or 0,
+    )
+    result = fsrs.schedule(state, rating, now, card.last_reviewed_at)
+    new_state = result.state
 
-    # Update ease factor
-    card.ease_factor = max(1.3, float(card.ease_factor) + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)))
+    card.stability = new_state.stability
+    card.difficulty = new_state.difficulty
+    card.learning_step = new_state.step
+    card.lapses = new_state.lapses
+    card.status = FlashcardStatus(new_state.phase)
+    card.interval_days = max(0, int(round(result.interval_days)))
+    card.repetitions = card.repetitions + 1 if rating != fsrs.AGAIN else 0
 
-    card.last_reviewed_at = datetime.now(timezone.utc)
-    card.next_review_at = datetime.now(timezone.utc) + timedelta(days=card.interval_days)
+    card.last_reviewed_at = now
+    card.next_review_at = result.next_review_at
 
-    # Record review
+    quality = data.quality if data.quality is not None else {1: 2, 2: 3, 3: 4, 4: 5}[rating]
     review = FlashcardReview(
         flashcard_id=card_id,
         user_id=current_user.id,
         quality=quality,
+        rating=rating,
         time_spent_seconds=data.time_spent_seconds,
     )
     db.add(review)
 
     return {
         "detail": "Flashcard reviewed",
-        "next_review_at": card.next_review_at.isoformat(),
-        "interval_days": card.interval_days,
+        "next_review_at": result.next_review_at.isoformat(),
+        "interval_days": result.interval_days,
+        "interval_minutes": round(result.interval_days * 1440, 1),
+        "phase": new_state.phase,
+        "stability": round(new_state.stability, 4),
+        "difficulty": round(new_state.difficulty, 4),
+        "retrievability_before": round(result.retrievability, 4),
     }
 
 
@@ -201,9 +220,12 @@ async def get_revision_stats(
         )
     )
 
-    # Average ease
+    # Average ease (legacy) and FSRS stability, which is what intervals follow.
     ease_result = await db.execute(
         select(func.avg(Flashcard.ease_factor)).where(Flashcard.user_id == current_user.id)
+    )
+    stability_result = await db.execute(
+        select(func.avg(Flashcard.stability)).where(Flashcard.user_id == current_user.id)
     )
 
     return {
@@ -212,4 +234,5 @@ async def get_revision_stats(
         "due_today": due_result.scalar() or 0,
         "reviewed_this_week": weekly_result.scalar() or 0,
         "average_ease_factor": round(float(ease_result.scalar() or 2.5), 2),
+        "average_stability": round(float(stability_result.scalar() or 0), 2),
     }

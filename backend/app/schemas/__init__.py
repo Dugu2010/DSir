@@ -531,6 +531,20 @@ class ExerciseDetailResponse(ExerciseResponse):
     test_count: int = 0
 
 
+class MistakeResponse(BaseModel):
+    submission_id: UUID
+    exercise_id: UUID
+    exercise_title: str
+    lesson_id: Optional[UUID] = None
+    score: Optional[float] = None
+    attempt_number: int
+    failed_at: datetime
+    review_stage: int
+    interval_days: int
+    resurface_at: datetime
+    days_overdue: int = 0
+
+
 class CodeSubmission(BaseModel):
     code: str
     language: str
@@ -636,6 +650,11 @@ class FlashcardResponse(BaseModel):
     ease_factor: float
     interval_days: int
     repetitions: int
+    # FSRS memory state; None until the card has been reviewed once.
+    stability: Optional[float] = None
+    difficulty: Optional[float] = None
+    learning_step: int = 0
+    lapses: int = 0
     last_reviewed_at: Optional[datetime]
     next_review_at: Optional[datetime]
 
@@ -644,7 +663,10 @@ class FlashcardResponse(BaseModel):
 
 
 class FlashcardReviewSubmit(BaseModel):
-    quality: int = Field(ge=0, le=5)
+    # FSRS rating: 1 again, 2 hard, 3 good, 4 easy. ``quality`` stays for
+    # older clients (SM-2 0-5) and is mapped onto a rating when rating is absent.
+    rating: Optional[int] = Field(default=None, ge=1, le=4)
+    quality: Optional[int] = Field(default=None, ge=0, le=5)
     time_spent_seconds: Optional[int] = None
 
 
@@ -822,6 +844,10 @@ class KnowledgeItemResponse(BaseModel):
     mastery_level: float
     confidence: float
     assessment_count: int
+    # Decayed level (unseen/learning/practicing/solid/mastered) and whether the
+    # estimate has faded since the last attempt.
+    level: str = "unseen"
+    is_stale: bool = False
 
 
 # ── Independent Practice Snippets ────────────────────────────────

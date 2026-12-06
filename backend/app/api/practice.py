@@ -13,14 +13,15 @@ from app.schemas import (
     ExerciseResponse, ExerciseDetailResponse, SubmissionResponse,
     PaginatedResponse, ProjectDetailResponse, ProjectSubmitRequest,
     ProjectSubmissionResponse, SavedSnippetCreate, SavedSnippetUpdate,
-    SavedSnippetResponse,
+    SavedSnippetResponse, MistakeResponse,
 )
 from app.utils.deps import get_current_active_user
 from app.services import gamification
 from app.services import code_runner
 from app.services import numeric_grader
+from app.services import mistakes, mastery
 from uuid import UUID
-from datetime import date
+from datetime import date, datetime, timezone
 
 router = APIRouter(prefix="/practice", tags=["Practice"])
 # Keep concurrent child-process graders bounded on small Render instances.
@@ -118,6 +119,32 @@ async def submit_solution(exercise_id: UUID, data: dict, current_user: User = De
     submission.error_message = str(grading.get("error"))[:2000] if grading.get("error") else None
     db.add(submission)
     await db.flush()
+
+    # One graded attempt feeds both learning engines: a miss opens (or advances)
+    # the mistake notebook, and every attempt moves the topic's mastery posterior.
+    now = datetime.now(timezone.utc)
+    await mistakes.record_outcome(
+        db,
+        user_id=current_user.id,
+        exercise_id=exercise_id,
+        submission=submission,
+        passed=submission.status == SubmissionStatus.PASSED,
+        now=now,
+    )
+    await gamification.record_mastery(
+        db,
+        current_user,
+        exercise.skill_tags,
+        credit=score / 100.0,
+        weight=mastery.attempt_weight(
+            "practice",
+            hints_used=int(data.get("hints_used") or 0),
+            seconds=data.get("time_spent_seconds"),
+            expected_seconds=(exercise.estimated_duration_minutes or 5) * 60,
+        ),
+        now=now,
+    )
+
     if submission.status == SubmissionStatus.PASSED:
         # XP and the completion counter are earned once per exercise; repeated
         # passes are still recorded but cannot farm XP.
@@ -131,6 +158,39 @@ async def submit_solution(exercise_id: UUID, data: dict, current_user: User = De
         await gamification.record_activity(db, current_user)
     await db.commit()
     return submission
+
+@router.get("/mistakes", response_model=list[MistakeResponse])
+async def list_mistakes(
+    due_only: bool = Query(default=True, description="Only the mistakes due now"),
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """The mistake notebook, read straight off real submissions.
+
+    A wrong answer resurfaces 1, 3, 7, 16 then 35 days later; answering the
+    exercise correctly clears it automatically in the submit endpoint.
+    """
+    now = datetime.now(timezone.utc)
+    rows = await mistakes.active_mistakes(
+        db, user_id=current_user.id, now=now, due_only=due_only, limit=limit
+    )
+    return [
+        MistakeResponse(
+            submission_id=submission.id,
+            exercise_id=submission.exercise_id,
+            exercise_title=exercise.title,
+            lesson_id=exercise.lesson_id,
+            score=float(submission.score) if submission.score is not None else None,
+            attempt_number=submission.attempt_number,
+            failed_at=submission.submitted_at,
+            review_stage=submission.review_stage,
+            interval_days=mistakes.interval_for_stage(submission.review_stage),
+            resurface_at=submission.resurface_at,
+            days_overdue=max(0, (now - submission.resurface_at).days),
+        )
+        for submission, exercise in rows
+    ]
 
 @router.get("/exercises/{exercise_id}/solution")
 async def reveal_solution(

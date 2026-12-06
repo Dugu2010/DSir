@@ -22,7 +22,7 @@ from app.schemas import (
 from app.utils.deps import get_current_active_user, require_admin
 from app.utils.security import hash_password, verify_password
 from app.utils.redis import get_cache, set_cache, delete_cache
-from app.services import gamification
+from app.services import gamification, mastery
 import json
 from datetime import datetime, date, timezone
 from uuid import UUID, uuid4
@@ -204,16 +204,33 @@ async def get_knowledge(
         .where(UserKnowledge.user_id == current_user.id)
         .order_by(UserKnowledge.mastery_level.desc())
     )
-    return [
-        KnowledgeItemResponse(
-            topic=topic.name,
-            slug=topic.slug,
-            mastery_level=float(uk.mastery_level),
-            confidence=float(uk.confidence),
-            assessment_count=uk.assessment_count,
+    now = datetime.now(timezone.utc)
+    items: list[KnowledgeItemResponse] = []
+    for topic, uk in result.all():
+        alpha, beta = uk.alpha, uk.beta
+        if alpha is None or beta is None:
+            alpha, beta = mastery.from_legacy(
+                float(uk.mastery_level or 0), float(uk.confidence or 0), uk.assessment_count or 0
+            )
+        # The estimate is read decayed, so a topic the learner has not touched
+        # in months reports lower mastery than the day it was last practised.
+        elapsed = 0.0
+        if uk.last_practiced_at is not None:
+            elapsed = max(0.0, (now - uk.last_practiced_at).total_seconds()) / 86_400.0
+        alpha, beta = mastery.decay(alpha, beta, elapsed)
+        state = mastery.estimate(alpha, beta)
+        items.append(
+            KnowledgeItemResponse(
+                topic=topic.name,
+                slug=topic.slug,
+                mastery_level=mastery.percentage(state.mastery),
+                confidence=mastery.percentage(state.confidence),
+                assessment_count=uk.assessment_count,
+                level=state.level,
+                is_stale=elapsed >= mastery.HALF_LIFE_DAYS,
+            )
         )
-        for topic, uk in result.all()
-    ]
+    return items
 
 
 # -- Dashboard --

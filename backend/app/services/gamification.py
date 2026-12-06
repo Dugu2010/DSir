@@ -19,6 +19,7 @@ from app.models import (
     Lesson, Module, Course, LessonProgress, Submission,
     KnowledgeTopic, UserKnowledge, Discussion, DiscussionReply, QuizAttempt,
 )
+from app.services import mastery
 
 logger = structlog.get_logger()
 
@@ -356,22 +357,33 @@ async def record_activity(
 
 # ── Knowledge / Mastery ──────────────────────────────────────────
 
-async def update_knowledge(db: AsyncSession, user: User, skill_tags: Optional[list]) -> None:
-    """Increase mastery/confidence for the topics a completed lesson covers.
+async def record_mastery(
+    db: AsyncSession,
+    user: User,
+    skill_tags: Optional[list],
+    *,
+    credit: float,
+    weight: float,
+    now: Optional[datetime] = None,
+) -> None:
+    """Move each topic's Beta posterior with one graded attempt.
 
     Creates KnowledgeTopic rows on first sight so the mastery graph grows
-    organically as content is consumed."""
+    organically as content is consumed. Legacy rows without alpha/beta are
+    reconstructed from the mastery/confidence percentages they already hold.
+    """
     if not skill_tags:
         return
+    now = now or datetime.now(timezone.utc)
     for tag in skill_tags:
-        slug = tag.lower().strip().replace(" ", "-").replace("_", "-")
+        slug = str(tag).lower().strip().replace(" ", "-").replace("_", "-")
         if not slug:
             continue
         topic = (await db.execute(
             select(KnowledgeTopic).where(KnowledgeTopic.slug == slug)
         )).scalar_one_or_none()
         if not topic:
-            topic = KnowledgeTopic(name=tag.strip(), slug=slug)
+            topic = KnowledgeTopic(name=str(tag).strip(), slug=slug)
             db.add(topic)
             await db.flush()
 
@@ -384,7 +396,29 @@ async def update_knowledge(db: AsyncSession, user: User, skill_tags: Optional[li
             uk = UserKnowledge(user_id=user.id, topic_id=topic.id)
             db.add(uk)
             await db.flush()
-        uk.mastery_level = min(100, float(uk.mastery_level) + 15)
-        uk.confidence = min(100, float(uk.confidence) + 10)
+
+        alpha, beta = uk.alpha, uk.beta
+        if alpha is None or beta is None:
+            alpha, beta = mastery.from_legacy(
+                float(uk.mastery_level or 0), float(uk.confidence or 0), uk.assessment_count or 0
+            )
+        alpha, beta = mastery.advance(
+            alpha, beta, credit, weight, now=now, last_practiced_at=uk.last_practiced_at
+        )
+        state = mastery.estimate(alpha, beta)
+        uk.alpha, uk.beta = alpha, beta
+        uk.mastery_level = mastery.percentage(state.mastery)
+        uk.confidence = mastery.percentage(state.confidence)
         uk.assessment_count += 1
-        uk.last_practiced_at = datetime.now(timezone.utc)
+        uk.last_practiced_at = now
+
+
+async def update_knowledge(db: AsyncSession, user: User, skill_tags: Optional[list]) -> None:
+    """A completed lesson is weak evidence that its topics are understood."""
+    await record_mastery(
+        db,
+        user,
+        skill_tags,
+        credit=0.75,
+        weight=mastery.attempt_weight("lesson"),
+    )
