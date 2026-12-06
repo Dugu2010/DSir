@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, Badge, Button } from "@/components/ui";
 import { PageLoader, ErrorState } from "@/components/ui/States";
 import Sandbox from "@/components/Sandbox";
@@ -13,7 +13,7 @@ import { cn, exerciseTypeLabel, isNumericExercise } from "@/lib/utils";
 import toast from "react-hot-toast";
 
 export default function ExercisePage() {
-  const params = useParams<{ id: string }>(); const router = useRouter();
+  const params = useParams<{ id: string }>(); const router = useRouter(); const queryClient = useQueryClient();
   const [code, setCode] = useState(""); const [answer, setAnswer] = useState(""); const [showHints, setShowHints] = useState<number[]>([]); const [result, setResult] = useState<any>(null); const [freePractice, setFreePractice] = useState(false); const [solution, setSolution] = useState<string | null>(null);
   const { data: exercise, isLoading, error, refetch } = useQuery({ queryKey: ["exercise", params.id], queryFn: () => api.get<any>(`/practice/exercises/${params.id}`), enabled: !!params.id, retry: 1 });
   // Accountancy-style exercises are graded from a typed answer, not executed code.
@@ -26,7 +26,15 @@ export default function ExercisePage() {
       const browserResult = await runPythonTests(code, exercise.test_code || "");
       return api.post<any>(`/practice/exercises/${params.id}/submit`, { code, language: "python", client_result: browserResult });
     },
-    onSuccess: (data) => { setResult(data); data.status === "passed" ? toast.success(`Passed! ${data.score}% 🎉`) : toast.error(`Failed — ${data.score}%. Check the explanation below.`); },
+    onSuccess: (data) => {
+      setResult(data);
+      data.status === "passed" ? toast.success(`Passed! ${data.score}% 🎉`) : toast.error(`Failed — ${data.score}%. Check the explanation below.`);
+      // A graded attempt can clear a due mistake and always moves the topic's
+      // mastery, so refresh the queue and the skill matrix everywhere.
+      queryClient.invalidateQueries({ queryKey: ["mistakes", "due"] });
+      queryClient.invalidateQueries({ queryKey: ["knowledge"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
     onError: (e: any) => toast.error(e?.message || "Could not submit. Please try again.")
   });
   const revealSolution = async () => {

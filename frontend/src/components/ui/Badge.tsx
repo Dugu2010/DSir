@@ -27,7 +27,7 @@ export function Badge({ children, variant = "default", size = "md", className }:
   return (
     <span
       className={cn(
-        "inline-flex items-center font-mono font-medium uppercase tracking-wide rounded-full",
+        "inline-flex items-center whitespace-nowrap font-mono font-medium uppercase tracking-wide rounded-full",
         variantStyles[variant],
         sizeStyles[size],
         className

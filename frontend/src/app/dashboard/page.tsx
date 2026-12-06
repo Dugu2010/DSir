@@ -16,13 +16,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-function masteryLabel(value: number): string {
-  if (value >= 85) return "Mastered";
-  if (value >= 70) return "Advanced";
-  if (value >= 50) return "Proficient";
-  return "In Focus";
-}
-
 type BadgeVariant = "default" | "success" | "warning" | "danger" | "info" | "outline" | "coral";
 
 // The backend grades each topic as unseen → learning → practicing → solid →
@@ -259,7 +252,8 @@ export default function DashboardPage() {
                         {mistake.exercise_title}
                       </p>
                       <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                        Stage {mistake.review_stage} of 5 · every {mistake.interval_days} days
+                        Stage {mistake.review_stage} of 5 · every {mistake.interval_days}{" "}
+                        {mistake.interval_days === 1 ? "day" : "days"}
                         {mistake.days_overdue > 0 ? ` · ${mistake.days_overdue}d overdue` : ""}
                       </p>
                     </div>
@@ -415,7 +409,7 @@ export default function DashboardPage() {
                   </div>
                   <ProgressBar value={k.mastery_level} showLabel={false} size="sm" />
                   <div className="mt-1 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                    <span>{Math.round(k.mastery_level)}% · {masteryLabel(k.mastery_level)}</span>
+                    <span>{Math.round(k.mastery_level)}% mastery</span>
                     <span>{Math.round(k.confidence)}% confidence</span>
                   </div>
                 </div>
