@@ -193,6 +193,13 @@ export const practice = {
   getExercise: (id: string) => request(`/api/v1/practice/exercises/${id}`),
   submit: (exerciseId: string, code: string, language: string) =>
     request<import("./types").Submission>(`/api/v1/practice/exercises/${exerciseId}/submit`, { method: "POST", body: { code, language } }),
+  getMistakes: (params: { due_only?: boolean; limit?: number } = {}) => {
+    const qs = new URLSearchParams({
+      due_only: String(params.due_only ?? true),
+      limit: String(params.limit ?? 50),
+    }).toString();
+    return request<import("./types").Mistake[]>(`/api/v1/practice/mistakes?${qs}`);
+  },
   getSubmissions: (page = 1, exerciseId?: string) =>
     request(`/api/v1/practice/submissions?page=${page}&size=20${exerciseId ? `&exercise_id=${exerciseId}` : ""}`),
   listSnippets: () => request<import("./types").SavedSnippet[]>("/api/v1/practice/snippets"),

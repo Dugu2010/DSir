@@ -450,4 +450,24 @@ export interface KnowledgeItem {
   mastery_level: number;
   confidence: number;
   assessment_count: number;
+  /** unseen | learning | practicing | solid | mastered */
+  level: string;
+  /** True when the estimate has faded since the last successful attempt. */
+  is_stale: boolean;
+}
+
+// ── Mistake notebook ───────────────────────────────────────────
+
+export interface Mistake {
+  submission_id: string;
+  exercise_id: string;
+  exercise_title: string;
+  lesson_id: string | null;
+  score: number | null;
+  attempt_number: number;
+  failed_at: string;
+  review_stage: number;
+  interval_days: number;
+  resurface_at: string;
+  days_overdue: number;
 }

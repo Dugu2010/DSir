@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { users, learning } from "@/lib/api";
+import { users, learning, practice } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { EmptyState, PageLoader, ErrorState } from "@/components/ui/States";
 import { formatDuration, formatNumber, difficultyColor, levelProgress, xpForLevel } from "@/lib/utils";
-import type { Dashboard, KnowledgeItem } from "@/lib/types";
+import type { Dashboard, KnowledgeItem, Mistake } from "@/lib/types";
 import {
-  BookOpen, Star, Clock, ArrowRight, ChevronRight, Flame, Target, Gauge, History,
+  BookOpen, Star, Clock, ArrowRight, ChevronRight, Flame, Target, Gauge, History, RotateCcw,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -21,6 +21,25 @@ function masteryLabel(value: number): string {
   if (value >= 70) return "Advanced";
   if (value >= 50) return "Proficient";
   return "In Focus";
+}
+
+type BadgeVariant = "default" | "success" | "warning" | "danger" | "info" | "outline" | "coral";
+
+// The backend grades each topic as unseen → learning → practicing → solid →
+// mastered. Tint the chip so the level reads before the percentage does.
+function masteryLevelVariant(level: string): BadgeVariant {
+  switch (level) {
+    case "mastered":
+      return "coral";
+    case "solid":
+      return "success";
+    case "practicing":
+      return "info";
+    case "learning":
+      return "warning";
+    default:
+      return "outline";
+  }
 }
 
 export default function DashboardPage() {
@@ -35,6 +54,11 @@ export default function DashboardPage() {
   const { data: knowledge } = useQuery<KnowledgeItem[]>({
     queryKey: ["knowledge"],
     queryFn: () => users.getKnowledge(),
+  });
+
+  const { data: mistakes } = useQuery<Mistake[]>({
+    queryKey: ["mistakes", "due"],
+    queryFn: () => practice.getMistakes({ due_only: true, limit: 5 }),
   });
 
   const { data: recentlyViewed } = useQuery({
@@ -208,6 +232,52 @@ export default function DashboardPage() {
         </Card>
       </section>
 
+      {/* Mistake notebook */}
+      <section>
+        <div className="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Spaced retrieval</p>
+            <h2 className="font-display text-2xl font-medium tracking-tight text-ink flex items-center gap-2">
+              <RotateCcw className="h-5 w-5 text-coral-500" aria-hidden="true" /> Mistake Notebook
+            </h2>
+          </div>
+          <Link href="/practice" className="font-mono text-[11px] uppercase tracking-wide text-coral-600 dark:text-coral-400 hover:underline flex items-center gap-1 flex-shrink-0">
+            Practice hub <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+        <Card padding="md">
+          {mistakes && mistakes.length > 0 ? (
+            <ul className="divide-y divide-border dark:divide-white/10">
+              {mistakes.map((mistake) => (
+                <li key={mistake.submission_id}>
+                  <Link
+                    href={`/practice/${mistake.exercise_id}`}
+                    className="group flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink truncate group-hover:text-coral-700 dark:group-hover:text-coral-400 transition-colors">
+                        {mistake.exercise_title}
+                      </p>
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
+                        Stage {mistake.review_stage} of 5 · every {mistake.interval_days} days
+                        {mistake.days_overdue > 0 ? ` · ${mistake.days_overdue}d overdue` : ""}
+                      </p>
+                    </div>
+                    <Badge size="sm" variant={mistake.days_overdue > 0 ? "danger" : "warning"}>
+                      {mistake.days_overdue > 0 ? `${mistake.days_overdue}d late` : "Due"}
+                    </Badge>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-ink-secondary">
+              Nothing due right now. Wrong answers return after 1, 3, 7, 16 and 35 days, and clear themselves the moment you answer correctly.
+            </p>
+          )}
+        </Card>
+      </section>
+
       {/* Continue Learning */}
       <section>
         <div className="flex items-end justify-between gap-3 mb-4">
@@ -338,11 +408,16 @@ export default function DashboardPage() {
                 <div key={k.slug}>
                   <div className="flex items-center justify-between mb-1.5 gap-3">
                     <span className="text-sm font-medium text-ink capitalize truncate">{k.topic}</span>
-                    <span className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary flex-shrink-0">
-                      {Math.round(k.mastery_level)}% · {masteryLabel(k.mastery_level)}
-                    </span>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      {k.is_stale && <Badge size="sm" variant="warning">Decayed</Badge>}
+                      <Badge size="sm" variant={masteryLevelVariant(k.level)}>{k.level}</Badge>
+                    </div>
                   </div>
                   <ProgressBar value={k.mastery_level} showLabel={false} size="sm" />
+                  <div className="mt-1 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
+                    <span>{Math.round(k.mastery_level)}% · {masteryLabel(k.mastery_level)}</span>
+                    <span>{Math.round(k.confidence)}% confidence</span>
+                  </div>
                 </div>
               ))}
             </div>
