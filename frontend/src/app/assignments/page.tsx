@@ -27,7 +27,22 @@ function dueLabel(assignment: AssignmentItem) {
   });
 }
 
-function statusBadge(assignment: AssignmentItem) {
+function statusBadge(assignment: AssignmentItem, staff: boolean) {
+  if (staff) {
+    const submissions = assignment.submissions ?? [];
+    if (submissions.length) {
+      const graded = submissions.filter((item) => item.status === "graded").length;
+      return graded === submissions.length ? (
+        <Badge size="sm" variant="success"><CheckCircle2 className="h-3 w-3" /> {submissions.length} graded</Badge>
+      ) : (
+        <Badge size="sm" variant="info"><Send className="h-3 w-3" /> {graded}/{submissions.length} graded</Badge>
+      );
+    }
+    if (assignment.is_overdue) {
+      return <Badge size="sm" variant="danger"><AlertTriangle className="h-3 w-3" /> Overdue</Badge>;
+    }
+    return <Badge size="sm" variant="outline">Open</Badge>;
+  }
   if (assignment.my_submission?.status === "graded") {
     return <Badge size="sm" variant="success"><CheckCircle2 className="h-3 w-3" /> {assignment.my_submission.score}/{assignment.max_points}</Badge>;
   }
@@ -335,7 +350,7 @@ export default function AssignmentsPage() {
                     }}
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      {statusBadge(assignment)}
+                      {statusBadge(assignment, staff)}
                       {assignment.course_title && (
                         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">{assignment.course_title}</span>
                       )}
@@ -370,9 +385,9 @@ export default function AssignmentsPage() {
                             </p>
                           )}
                         </div>
-                      ) : (
+                      ) : !staff ? (
                         <p className="text-sm text-ink-tertiary">Nothing submitted yet.</p>
-                      )}
+                      ) : null}
 
                       {!staff && assignment.my_submission?.status !== "graded" && (
                         <form

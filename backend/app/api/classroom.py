@@ -1047,8 +1047,11 @@ async def list_assignments(
     elif status_filter in ("submitted", "graded"):
         exists = select(AssignmentSubmission.id).where(
             AssignmentSubmission.assignment_id == Assignment.id,
-            AssignmentSubmission.user_id == current_user.id,
         )
+        # A teacher's queue is about the class, not their own (non-existent)
+        # hand-in: match any learner's submission.
+        if not _is_staff(current_user):
+            exists = exists.where(AssignmentSubmission.user_id == current_user.id)
         if status_filter == "graded":
             exists = exists.where(AssignmentSubmission.score.is_not(None))
         conditions.append(exists.exists())
