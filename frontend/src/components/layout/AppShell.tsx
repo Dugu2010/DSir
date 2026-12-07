@@ -12,6 +12,7 @@ import {
   Trophy, BookMarked, Settings, LogOut, Menu, X, Bell,
   GraduationCap, Sun, Moon, User,
   ClipboardList, FolderKanban, BarChart3, MessagesSquare,
+  Newspaper, Mail, CalendarDays, ClipboardCheck, Library, GraduationCap as Cap,
 } from "lucide-react";
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/Button";
@@ -22,9 +23,18 @@ const navItems = [
   { href: "/courses", label: "Courses", icon: BookOpen },
   { href: "/practice", label: "Practice", icon: Code2 },
   { href: "/quizzes", label: "Quizzes", icon: ClipboardList },
+  { href: "/exams", label: "Mock Exams", icon: Cap },
   { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/revision", label: "Revision", icon: Brain },
   { href: "/ai", label: "AI Assistant", icon: Sparkles },
+];
+
+const schoolItems = [
+  { href: "/classroom", label: "Class Feed", icon: Newspaper },
+  { href: "/assignments", label: "Assignments", icon: ClipboardCheck },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays },
+  { href: "/messages", label: "Messages", icon: Mail },
+  { href: "/library", label: "Library", icon: Library },
 ];
 
 const secondaryItems = [
@@ -51,6 +61,13 @@ const protectedPathnames = [
   "/achievements",
   "/leaderboard",
   "/discussions",
+  "/classroom",
+  "/assignments",
+  "/calendar",
+  "/messages",
+  "/library",
+  "/exams",
+  "/companion",
   "/bookmarks",
   "/notifications",
   "/settings",
@@ -119,7 +136,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   });
   const unreadCount = unreadNotifs?.total ?? 0;
 
-  const isAuthPage = pathname === "/" || pathname === "/login" || pathname === "/signup";
+  // The companion is a bare overlay window (Electron/Tauri), not an app page.
+  const isAuthPage =
+    pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname === "/companion";
 
   const requiresAuth = isProtected(pathname);
 
@@ -206,6 +225,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className="px-3 pt-1 pb-2 text-2xs font-mono font-bold text-ink-tertiary uppercase tracking-eyebrow">Learn</p>
             {navItems.map((item) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+              return (
+                <NavLink
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  icon={item.icon}
+                  isActive={isActive}
+                  onNavigate={() => setSidebarOpen(false)}
+                />
+              );
+            })}
+
+            <div className="pt-4 pb-2">
+              <div className="h-px bg-border mx-3" />
+              <p className="px-3 pt-3 pb-2 text-2xs font-mono font-bold text-ink-tertiary uppercase tracking-eyebrow">School</p>
+            </div>
+            {schoolItems.map((item) => {
+              const isActive = pathname === item.href;
               return (
                 <NavLink
                   key={item.href}

@@ -4,6 +4,9 @@ const nextConfig = {
   // this app directory so the standalone output does not include unrelated
   // workspace files.
   outputFileTracingRoot: __dirname,
+  // The API owns trailing-slash canonicalisation. Letting Next normalise
+  // `/api/.../` first makes a proxied call bounce between the two layers.
+  skipTrailingSlashRedirect: true,
   // Allow the sandbox preview/tunnel hostnames to hit the dev server. The
   // loopback alias is what automated browser checks use.
   allowedDevOrigins: [

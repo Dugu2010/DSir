@@ -41,6 +41,8 @@ async function request<T = any>(endpoint: string, options: RequestOptions = {}):
   // If the response carries new auth tokens (e.g. after change-password),
   // store them so the user stays logged in.
   if (res.ok && typeof window !== "undefined") {
+    // 204 responses (deletes, toggles with no body) carry no JSON.
+    if (res.status === 204) return undefined as T;
     const data = await res.json();
     if (data.access_token) localStorage.setItem("access_token", data.access_token);
     if (data.refresh_token) localStorage.setItem("refresh_token", data.refresh_token);
@@ -333,4 +335,160 @@ export const api = {
   put: <T = any>(endpoint: string, body?: unknown) => request<T>(withPrefix(endpoint), { method: "PUT", body }),
   patch: <T = any>(endpoint: string, body?: unknown) => request<T>(withPrefix(endpoint), { method: "PATCH", body }),
   delete: <T = any>(endpoint: string) => request<T>(withPrefix(endpoint), { method: "DELETE" }),
+};
+
+// Classroom / school life
+
+export const classroom = {
+  feed: (params: { page?: number; course_id?: string; scope?: "course" | "school" } = {}) => {
+    const qs = new URLSearchParams();
+    qs.set("page", String(params.page ?? 1));
+    if (params.course_id) qs.set("course_id", params.course_id);
+    if (params.scope) qs.set("scope", params.scope);
+    return request<import("./types").PaginatedResponse<import("./types").FeedPost>>(
+      `/api/v1/classroom/feed?${qs.toString()}`
+    );
+  },
+  createPost: (data: {
+    body: string;
+    title?: string;
+    course_id?: string;
+    scope?: "course" | "school";
+    is_pinned?: boolean;
+    attachment_url?: string;
+  }) => request<import("./types").FeedPost>("/api/v1/classroom/feed", { method: "POST", body: data }),
+  getPost: (id: string) =>
+    request<import("./types").FeedPost>(`/api/v1/classroom/feed/${id}`),
+  comment: (id: string, body: string) =>
+    request<import("./types").FeedComment>(`/api/v1/classroom/feed/${id}/comments`, {
+      method: "POST",
+      body: { body },
+    }),
+  react: (id: string, reaction = "like") =>
+    request<{ reacted: boolean; reaction_count: number }>(
+      `/api/v1/classroom/feed/${id}/reactions`,
+      { method: "POST", body: { reaction } }
+    ),
+  deletePost: (id: string) =>
+    request(`/api/v1/classroom/feed/${id}`, { method: "DELETE" }),
+
+  threads: () =>
+    request<import("./types").PaginatedResponse<import("./types").MessageThread>>(
+      "/api/v1/classroom/threads"
+    ),
+  createThread: (data: { participant_ids: string[]; title?: string; course_id?: string }) =>
+    request<import("./types").MessageThread>("/api/v1/classroom/threads", {
+      method: "POST",
+      body: data,
+    }),
+  messages: (threadId: string) =>
+    request<import("./types").ChatMessage[]>(
+      `/api/v1/classroom/threads/${threadId}/messages`
+    ),
+  sendMessage: (threadId: string, body: string) =>
+    request<import("./types").ChatMessage>(
+      `/api/v1/classroom/threads/${threadId}/messages`,
+      { method: "POST", body: { body } }
+    ),
+  unreadMessages: () =>
+    request<{ unread_count: number }>("/api/v1/classroom/threads/unread-count"),
+  people: (q = "") =>
+    request<import("./types").PaginatedResponse<import("./types").PersonItem>>(
+      `/api/v1/classroom/people?q=${encodeURIComponent(q)}`
+    ),
+
+  calendar: (params: { start?: string; end?: string; course_id?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.start) qs.set("start", params.start);
+    if (params.end) qs.set("end", params.end);
+    if (params.course_id) qs.set("course_id", params.course_id);
+    return request<import("./types").CalendarEventItem[]>(
+      `/api/v1/classroom/calendar?${qs.toString()}`
+    );
+  },
+  createEvent: (data: {
+    title: string;
+    starts_at: string;
+    ends_at?: string;
+    description?: string;
+    event_type: "class" | "exam" | "assignment" | "holiday" | "event";
+    course_id?: string;
+    location?: string;
+    is_all_day?: boolean;
+  }) =>
+    request<import("./types").CalendarEventItem>("/api/v1/classroom/calendar", {
+      method: "POST",
+      body: data,
+    }),
+
+  assignments: (params: { status?: string; course_id?: string } = {}) => {
+    const qs = new URLSearchParams();
+    qs.set("status", params.status ?? "all");
+    if (params.course_id) qs.set("course_id", params.course_id);
+    return request<import("./types").PaginatedResponse<import("./types").AssignmentItem>>(
+      `/api/v1/classroom/assignments?${qs.toString()}`
+    );
+  },
+  assignment: (id: string) =>
+    request<import("./types").AssignmentItem>(`/api/v1/classroom/assignments/${id}`),
+  createAssignment: (data: {
+    course_id: string;
+    title: string;
+    instructions: string;
+    due_at: string;
+    max_points?: number;
+    allow_late?: boolean;
+    module_id?: string;
+  }) =>
+    request<import("./types").AssignmentItem>("/api/v1/classroom/assignments", {
+      method: "POST",
+      body: data,
+    }),
+  submitAssignment: (id: string, data: { content?: string; attachment_url?: string }) =>
+    request<import("./types").AssignmentSubmissionItem>(
+      `/api/v1/classroom/assignments/${id}/submit`,
+      { method: "POST", body: data }
+    ),
+  gradeSubmission: (submissionId: string, data: { score: number; feedback?: string }) =>
+    request<import("./types").AssignmentSubmissionItem>(
+      `/api/v1/classroom/assignments/submissions/${submissionId}/grade`,
+      { method: "PUT", body: data }
+    ),
+
+  resources: (params: { q?: string; resource_type?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.q) qs.set("q", params.q);
+    if (params.resource_type) qs.set("resource_type", params.resource_type);
+    return request<import("./types").PaginatedResponse<import("./types").LibraryResourceItem>>(
+      `/api/v1/classroom/resources?${qs.toString()}`
+    );
+  },
+  createResource: (data: {
+    title: string;
+    description?: string;
+    resource_type: "link" | "pdf" | "note" | "video" | "dataset";
+    course_id?: string;
+    url?: string;
+    content?: string;
+    tags?: string[];
+  }) =>
+    request<import("./types").LibraryResourceItem>("/api/v1/classroom/resources", {
+      method: "POST",
+      body: data,
+    }),
+
+  absences: (scope: "mine" | "review" = "mine") =>
+    request<import("./types").AbsenceItem[]>(
+      `/api/v1/classroom/absences?scope=${scope}`
+    ),
+  createAbsence: (data: { date_from: string; date_to: string; reason: string }) =>
+    request<import("./types").AbsenceItem>("/api/v1/classroom/absences", {
+      method: "POST",
+      body: data,
+    }),
+  reviewAbsence: (id: string, data: { status: "approved" | "rejected"; note?: string }) =>
+    request<import("./types").AbsenceItem>(`/api/v1/classroom/absences/${id}/review`, {
+      method: "PUT",
+      body: data,
+    }),
 };
