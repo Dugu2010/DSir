@@ -52,3 +52,53 @@ class ForwardedHeadersMiddleware:
         scope["headers"] = [
             (key, value) for key, value in headers if key.lower() != _HOST_HEADER
         ] + [(_HOST_HEADER, host.encode("latin-1"))]
+
+
+class RelativeRedirectMiddleware:
+    """Keep internal redirects relative so any proxy can serve them.
+
+    FastAPI answers a missing trailing slash with a 308 whose Location is an
+    absolute URL built from the request host. Behind Next.js rewrites that host
+    is the upstream loopback address, which the browser cannot follow. A
+    relative Location resolves against the public origin the browser is on and
+    is correct for every proxy configuration.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_wrapper(message):
+            if message.get("type") == "http.response.start":
+                headers = list(message.get("headers") or [])
+                rewritten = []
+                for key, value in headers:
+                    if key.lower() == b"location":
+                        value = _relative_location(value)
+                    rewritten.append((key, value))
+                message = {**message, "headers": rewritten}
+            await send(message)
+
+        await self.app(scope, receive, send_wrapper)
+
+
+_INTERNAL_HOSTS = (b"127.0.0.1", b"localhost", b"0.0.0.0", b"[::1]", b"::1")
+
+
+def _relative_location(value: bytes) -> bytes:
+    text = value.decode("latin-1")
+    if not text.startswith(("http://", "https://")):
+        return value
+    try:
+        scheme, rest = text.split("://", 1)
+        authority, _, path = rest.partition("/")
+    except ValueError:
+        return value
+    host = authority.rsplit(":", 1)[0].lower()
+    if host in {entry.decode() for entry in _INTERNAL_HOSTS} or ":" not in authority and "." not in host:
+        return ("/" + path).encode("latin-1")
+    return value

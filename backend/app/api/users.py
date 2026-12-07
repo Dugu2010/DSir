@@ -593,6 +593,7 @@ async def mark_all_read(
 
 # -- Admin Users --
 
+@router.get("", response_model=PaginatedResponse, include_in_schema=False)
 @router.get("/", response_model=PaginatedResponse)
 async def list_users(
     page: int = Query(default=1, ge=1),

@@ -352,6 +352,11 @@ class Quiz(Base):
     max_attempts = Column(Integer, nullable=True, default=3)
     question_count = Column(Integer, nullable=False, default=0)
     display_order = Column(Integer, nullable=False, default=0)
+    # "quiz" for a lesson/module checkpoint, "mock_exam" for a full timed paper.
+    kind = Column(String(20), nullable=False, default="quiz", server_default="quiz", index=True)
+    instructions = Column(Text, nullable=True)
+    # Mock paper metadata: sections, marks split and syllabus coverage.
+    blueprint = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
 
@@ -946,3 +951,196 @@ class SavedSnippet(Base):
     __table_args__ = (Index("ix_saved_snippets_user_updated", user_id, updated_at),)
 
     user = relationship("User")
+
+
+# ── Classroom / School Life (Aula-style) ────────────────────────
+#
+# The learning engines above cover study. This block covers the rest of a
+# school day: announcements, conversations, schedule, hand-ins with feedback,
+# a shared resource library, and absence reporting. String statuses are used
+# deliberately so these rows stay readable in SQL and need no enum migration
+# when a workflow gains a state.
+
+class FeedPost(Base):
+    __tablename__ = "feed_posts"
+
+    id = uuid_pk()
+    course_id = Column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="CASCADE"), nullable=True, index=True)
+    author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(255), nullable=True)
+    body = Column(Text, nullable=False)
+    # "course" posts belong to one class, "school" posts are campus-wide.
+    scope = Column(String(20), nullable=False, default="course", server_default="course")
+    is_pinned = Column(Boolean, nullable=False, default=False, server_default="false")
+    attachment_url = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, index=True)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    comments = relationship("FeedComment", back_populates="post", cascade="all, delete-orphan")
+    reactions = relationship("FeedReaction", back_populates="post", cascade="all, delete-orphan")
+
+
+class FeedComment(Base):
+    __tablename__ = "feed_comments"
+
+    id = uuid_pk()
+    post_id = Column(UUID(as_uuid=True), ForeignKey("feed_posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+    post = relationship("FeedPost", back_populates="comments")
+
+
+class FeedReaction(Base):
+    __tablename__ = "feed_reactions"
+
+    id = uuid_pk()
+    post_id = Column(UUID(as_uuid=True), ForeignKey("feed_posts.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    reaction = Column(String(20), nullable=False, default="like", server_default="like")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (UniqueConstraint("post_id", "user_id"),)
+
+    post = relationship("FeedPost", back_populates="reactions")
+
+
+class MessageThread(Base):
+    __tablename__ = "message_threads"
+
+    id = uuid_pk()
+    title = Column(String(255), nullable=True)
+    course_id = Column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="SET NULL"), nullable=True, index=True)
+    is_group = Column(Boolean, nullable=False, default=False, server_default="false")
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    last_message_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    participants = relationship("ThreadParticipant", back_populates="thread", cascade="all, delete-orphan")
+    messages = relationship("Message", back_populates="thread", cascade="all, delete-orphan")
+
+
+class ThreadParticipant(Base):
+    __tablename__ = "thread_participants"
+
+    id = uuid_pk()
+    thread_id = Column(UUID(as_uuid=True), ForeignKey("message_threads.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    last_read_at = Column(DateTime(timezone=True), nullable=True)
+    joined_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (UniqueConstraint("thread_id", "user_id"),)
+
+    thread = relationship("MessageThread", back_populates="participants")
+
+
+class Message(Base):
+    __tablename__ = "messages"
+
+    id = uuid_pk()
+    thread_id = Column(UUID(as_uuid=True), ForeignKey("message_threads.id", ondelete="CASCADE"), nullable=False, index=True)
+    sender_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    body = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, index=True)
+
+    thread = relationship("MessageThread", back_populates="messages")
+
+
+class CalendarEvent(Base):
+    __tablename__ = "calendar_events"
+
+    id = uuid_pk()
+    course_id = Column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="CASCADE"), nullable=True, index=True)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    # class | exam | assignment | holiday | event
+    event_type = Column(String(30), nullable=False, default="class", server_default="class")
+    starts_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    ends_at = Column(DateTime(timezone=True), nullable=True)
+    location = Column(String(255), nullable=True)
+    is_all_day = Column(Boolean, nullable=False, default=False, server_default="false")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (Index("ix_calendar_events_window", starts_at, ends_at),)
+
+
+class Assignment(Base):
+    __tablename__ = "assignments"
+
+    id = uuid_pk()
+    course_id = Column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True)
+    module_id = Column(UUID(as_uuid=True), ForeignKey("modules.id", ondelete="SET NULL"), nullable=True)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    title = Column(String(255), nullable=False)
+    instructions = Column(Text, nullable=False)
+    due_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    max_points = Column(Integer, nullable=False, default=100, server_default="100")
+    allow_late = Column(Boolean, nullable=False, default=True, server_default="true")
+    attachment_url = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    submissions = relationship("AssignmentSubmission", back_populates="assignment", cascade="all, delete-orphan")
+
+
+class AssignmentSubmission(Base):
+    __tablename__ = "assignment_submissions"
+
+    id = uuid_pk()
+    assignment_id = Column(UUID(as_uuid=True), ForeignKey("assignments.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    content = Column(Text, nullable=True)
+    attachment_url = Column(Text, nullable=True)
+    status = Column(String(20), nullable=False, default="submitted", server_default="submitted")
+    is_late = Column(Boolean, nullable=False, default=False, server_default="false")
+    score = Column(Numeric(5, 2), nullable=True)
+    feedback = Column(Text, nullable=True)
+    graded_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    graded_at = Column(DateTime(timezone=True), nullable=True)
+    submitted_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (UniqueConstraint("assignment_id", "user_id"),)
+
+    assignment = relationship("Assignment", back_populates="submissions")
+
+
+class LibraryResource(Base):
+    __tablename__ = "library_resources"
+
+    id = uuid_pk()
+    course_id = Column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="CASCADE"), nullable=True, index=True)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, nullable=True)
+    # link | pdf | note | video | dataset
+    resource_type = Column(String(30), nullable=False, default="link", server_default="link")
+    url = Column(Text, nullable=True)
+    content = Column(Text, nullable=True)
+    tags = Column(ARRAY(Text), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    __table_args__ = (Index("ix_library_resources_tags", tags, postgresql_using="gin"),)
+
+
+class AbsenceReport(Base):
+    __tablename__ = "absence_reports"
+
+    id = uuid_pk()
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    course_id = Column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="SET NULL"), nullable=True)
+    date_from = Column(Date, nullable=False)
+    date_to = Column(Date, nullable=False)
+    reason = Column(Text, nullable=False)
+    status = Column(String(20), nullable=False, default="pending", server_default="pending")
+    reviewer_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    review_note = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+
+    __table_args__ = (Index("ix_absence_reports_user_dates", user_id, date_from),)

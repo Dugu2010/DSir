@@ -87,3 +87,29 @@ async def test_rate_limit(client: AsyncClient):
             limit_reached = True
             break
     assert limit_reached
+
+
+@pytest.mark.asyncio
+async def test_root_list_routes_do_not_redirect(client: AsyncClient):
+    """Both slash spellings must answer directly.
+
+    Next.js strips a trailing slash before proxying /api, so a FastAPI
+    trailing-slash redirect would bounce forever behind the rewrite.
+    """
+    for path in ("/api/v1/courses", "/api/v1/courses/"):
+        response = await client.get(path)
+        assert response.status_code not in (307, 308), (path, response.text)
+        assert response.status_code in (200, 503), (path, response.text)
+
+
+def test_internal_redirect_locations_become_relative():
+    from app.middleware.proxy_headers import _relative_location
+
+    assert (
+        _relative_location(b"http://127.0.0.1:3000/api/v1/courses?page=1")
+        == b"/api/v1/courses?page=1"
+    )
+    assert (
+        _relative_location(b"https://dsir.example/api/v1/courses")
+        == b"https://dsir.example/api/v1/courses"
+    )

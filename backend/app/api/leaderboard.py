@@ -27,6 +27,7 @@ def period_bounds(period: str) -> tuple[date, date]:
 
 # ── Leaderboard ─────────────────────────────────────────────────
 
+@router.get("", response_model=list[LeaderboardEntryResponse], include_in_schema=False)
 @router.get("/", response_model=list[LeaderboardEntryResponse])
 async def get_leaderboard(
     period: str = Query(default="weekly", pattern="^(daily|weekly|monthly|all_time)$"),

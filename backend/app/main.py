@@ -9,7 +9,7 @@ from app.middleware import setup_middleware
 from app.observability import setup_opentelemetry, instrument_fastapi, ObservabilityMiddleware
 from app.chaos import setup_chaos_middleware
 from app.exceptions import setup_exception_handlers
-from app.api import auth, users, courses, learning, practice, revision, ai as ai_routes, admin, quizzes, discussions, leaderboard
+from app.api import auth, users, courses, learning, practice, revision, ai as ai_routes, admin, quizzes, discussions, leaderboard, classroom
 
 settings = get_settings()
 logger = structlog.get_logger()
@@ -162,3 +162,4 @@ app.include_router(admin.router, prefix="/api/v1")
 app.include_router(quizzes.router, prefix="/api/v1")
 app.include_router(discussions.router, prefix="/api/v1")
 app.include_router(leaderboard.router, prefix="/api/v1")
+app.include_router(classroom.router, prefix="/api/v1")

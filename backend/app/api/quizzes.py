@@ -77,20 +77,26 @@ def _start_payload(
 
 # ── Quiz Discovery ──────────────────────────────────────────────
 
+@router.get("", response_model=PaginatedResponse, include_in_schema=False)
 @router.get("/", response_model=PaginatedResponse)
 async def list_quizzes(
     page: int = Query(default=1, ge=1),
     size: int = Query(default=50, ge=1, le=100),
     course_id: UUID = Query(default=None),
+    kind: str | None = Query(default=None, pattern=r"^(quiz|mock_exam)$"),
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
     query = select(Quiz)
     if course_id:
         query = query.where(Quiz.course_id == course_id)
+    if kind:
+        query = query.where(Quiz.kind == kind)
     count_query = select(func.count(Quiz.id))
     if course_id:
         count_query = count_query.where(Quiz.course_id == course_id)
+    if kind:
+        count_query = count_query.where(Quiz.kind == kind)
 
     total = (await db.execute(count_query)).scalar() or 0
     result = await db.execute(
@@ -175,6 +181,9 @@ async def get_quiz_detail(
         attempts_remaining=quiz_rules.remaining_attempts(quiz.max_attempts, used),
         best_score=best_score,
         can_attempt=quiz_rules.can_start_attempt(quiz.max_attempts, used),
+        kind=quiz.kind or "quiz",
+        instructions=quiz.instructions,
+        blueprint=quiz.blueprint,
         questions=q_responses,
     )
 
