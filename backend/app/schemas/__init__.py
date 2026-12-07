@@ -1060,13 +1060,6 @@ class GradeSubmissionRequest(BaseModel):
 class ResubmissionGrantRequest(BaseModel):
     note: Optional[str] = Field(default=None, max_length=2_000)
 
-    @field_validator("note")
-    @classmethod
-    def non_empty_note(cls, value: Optional[str]):
-        if value is not None and not value.strip():
-            return None
-        return value
-
 
 class AssignmentSubmissionResponse(BaseModel):
     id: UUID

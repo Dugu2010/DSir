@@ -332,6 +332,18 @@ async def test_assignment_submission_grading_and_rules(client: AsyncClient):
     assert twice.status_code == 200
     assert twice.json()["status"] == "returned"
 
+    # An open resubmission leaves the graded queue for both the teacher and
+    # the learner, and shows under "submitted" while it awaits a new attempt.
+    for token in (teacher_token, student_token):
+        graded_after = await client.get(
+            "/api/v1/classroom/assignments?status=graded", headers=_auth(token)
+        )
+        submitted_after = await client.get(
+            "/api/v1/classroom/assignments?status=submitted", headers=_auth(token)
+        )
+        assert assignment_id not in {a["id"] for a in graded_after.json()["items"]}
+        assert assignment_id in {a["id"] for a in submitted_after.json()["items"]}
+
     open_view = await client.get(
         f"/api/v1/classroom/assignments/{assignment_id}", headers=_auth(student_token)
     )

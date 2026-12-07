@@ -114,7 +114,7 @@ function GradeRow({ submission, maxPoints }: { submission: AssignmentSubmissionI
         <Button size="sm" onClick={() => grade.mutate()} loading={grade.isPending} disabled={submission.status === "graded" && score === submission.score && feedback === (submission.feedback ?? "")}>
           {submission.status === "graded" ? "Update grade" : "Grade"}
         </Button>
-        {submission.score !== null && submission.status !== "returned" && (
+        {submission.status === "graded" && (
           <Button size="sm" variant="outline" onClick={() => reopen.mutate()} loading={reopen.isPending}>
             Allow resubmission
           </Button>
@@ -394,7 +394,6 @@ export default function AssignmentsPage() {
                             {(assignment.my_submission.status === "graded" || assignment.my_submission.status === "returned") && (
                               <Badge size="sm" variant={assignment.my_submission.status === "returned" ? "warning" : "success"}>
                                 {assignment.my_submission.score}/{assignment.max_points}
-                                {assignment.my_submission.status === "returned" ? " · reopen" : ""}
                               </Badge>
                             )}
                           </div>

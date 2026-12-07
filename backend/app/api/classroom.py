@@ -1054,7 +1054,9 @@ async def list_assignments(
         if not _is_staff(current_user):
             exists = exists.where(AssignmentSubmission.user_id == current_user.id)
         if status_filter == "graded":
-            exists = exists.where(AssignmentSubmission.score.is_not(None))
+            # A reopened hand-in is ungraded work awaiting the learner, so it
+            # belongs under "submitted", not in the graded queue.
+            exists = exists.where(AssignmentSubmission.status == "graded")
         conditions.append(exists.exists())
 
     total = (
@@ -1224,8 +1226,8 @@ async def submit_assignment(
         existing.submitted_at = now
         existing.is_late = late
         existing.status = "submitted"
-        # The replacement attempt is ungraded; the earlier score and feedback
-        # survive in the notification the learner already received.
+        # The replacement attempt starts ungraded; the learner keeps the old
+        # grade and feedback in their notification history.
         existing.score = None
         existing.feedback = None
         existing.graded_by = None
@@ -1330,7 +1332,7 @@ async def grant_resubmission(
         )
 
     submission.status = "returned"
-    note = (data.note or "").strip() if data is not None else ""
+    note = (data.note or "").strip() if data else ""
     body = (
         f"Your teacher reopened “{assignment.title}”. "
         f"Previous grade: {float(submission.score):g}/{assignment.max_points}."
