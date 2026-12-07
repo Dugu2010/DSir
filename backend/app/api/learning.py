@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import and_, func, or_, select
 from app.database import get_db
 from app.models import (
     Course, Module, Lesson, ContentStatus, LessonProgress,
@@ -408,7 +408,17 @@ async def get_lesson_quizzes(
     if not lesson:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
 
+    # Quizzes can hang off a single lesson or off a whole module (the authored
+    # module assessments do). A lesson page must offer both: the assessment is
+    # the checkpoint for the module the lesson belongs to.
     quizzes_result = await db.execute(
-        select(Quiz).where(Quiz.lesson_id == lesson.id).order_by(Quiz.display_order)
+        select(Quiz)
+        .where(
+            or_(
+                Quiz.lesson_id == lesson.id,
+                and_(Quiz.lesson_id.is_(None), Quiz.module_id == lesson.module_id),
+            )
+        )
+        .order_by(Quiz.display_order, Quiz.created_at)
     )
     return quizzes_result.scalars().all()
