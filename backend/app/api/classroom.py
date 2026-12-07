@@ -51,6 +51,7 @@ from app.schemas import (
     MessageResponse,
     PaginatedResponse,
     ReactionRequest,
+    ResubmissionGrantRequest,
     ResourceCreate,
     ResourceResponse,
     ThreadCreate,
@@ -1199,7 +1200,9 @@ async def submit_assignment(
             )
         )
     ).scalar_one_or_none()
-    if existing is not None and existing.score is not None:
+    # A graded hand-in is locked unless the teacher reopened it.
+    reopened = existing is not None and existing.status == "returned"
+    if existing is not None and not reopened and existing.score is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="This assignment has already been graded; ask your teacher for a resubmission.",
@@ -1207,7 +1210,9 @@ async def submit_assignment(
 
     now = _now()
     late = now > (_aware(assignment.due_at) or now)
-    if late and not assignment.allow_late:
+    # A granted resubmission overrides the late lock: the teacher chose to
+    # reopen the hand-in after the deadline.
+    if late and not assignment.allow_late and not reopened:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="The deadline has passed and late submissions are closed.",
@@ -1219,6 +1224,12 @@ async def submit_assignment(
         existing.submitted_at = now
         existing.is_late = late
         existing.status = "submitted"
+        # The replacement attempt is ungraded; the earlier score and feedback
+        # survive in the notification the learner already received.
+        existing.score = None
+        existing.feedback = None
+        existing.graded_by = None
+        existing.graded_at = None
         submission = existing
     else:
         submission = AssignmentSubmission(
@@ -1274,6 +1285,64 @@ async def grade_submission(
             type=NotificationType.COURSE,
             title=f"Feedback on {assignment.title}",
             body=f"{data.score:g}/{assignment.max_points} · {data.feedback[:160] if data.feedback else 'Open the assignment to review.'}",
+            data={"assignment_id": str(assignment.id)},
+        )
+    )
+    await db.commit()
+    await db.refresh(submission)
+    return await _submission_response(db, submission)
+
+
+@router.post(
+    "/assignments/submissions/{submission_id}/resubmission",
+    response_model=AssignmentSubmissionResponse,
+)
+async def grant_resubmission(
+    submission_id: UUID,
+    data: ResubmissionGrantRequest | None = None,
+    current_user: User = Depends(require_teacher),
+    db: AsyncSession = Depends(get_db),
+):
+    """Reopen a graded hand-in so the learner can submit a new attempt.
+
+    The score and feedback stay on the row while it is open, so the learner can
+    see what to fix; the next submission replaces them with a fresh attempt.
+    """
+    submission = (
+        await db.execute(
+            select(AssignmentSubmission).where(AssignmentSubmission.id == submission_id)
+        )
+    ).scalar_one_or_none()
+    if submission is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Submission not found")
+    assignment = (
+        await db.execute(select(Assignment).where(Assignment.id == submission.assignment_id))
+    ).scalar_one_or_none()
+    if assignment is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
+
+    if submission.status == "returned":
+        return await _submission_response(db, submission)
+    if submission.score is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This hand-in has not been graded yet; there is nothing to reopen.",
+        )
+
+    submission.status = "returned"
+    note = (data.note or "").strip() if data is not None else ""
+    body = (
+        f"Your teacher reopened “{assignment.title}”. "
+        f"Previous grade: {float(submission.score):g}/{assignment.max_points}."
+    )
+    if note:
+        body = f"{body} {note[:300]}"
+    db.add(
+        Notification(
+            user_id=submission.user_id,
+            type=NotificationType.COURSE,
+            title=f"Resubmission open: {assignment.title}",
+            body=body,
             data={"assignment_id": str(assignment.id)},
         )
     )

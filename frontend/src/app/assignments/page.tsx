@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/Badge";
 import type { AssignmentItem, AssignmentSubmissionItem } from "@/lib/types";
 import {
   ClipboardList, Clock, CheckCircle2, AlertTriangle, Plus, ChevronDown, ChevronUp,
-  Paperclip, CalendarOff, Send,
+  Paperclip, CalendarOff, Send, RotateCcw,
 } from "lucide-react";
 
 const FILTERS = [
@@ -43,6 +43,9 @@ function statusBadge(assignment: AssignmentItem, staff: boolean) {
     }
     return <Badge size="sm" variant="outline">Open</Badge>;
   }
+  if (assignment.my_submission?.status === "returned") {
+    return <Badge size="sm" variant="warning"><RotateCcw className="h-3 w-3" /> Resubmission open</Badge>;
+  }
   if (assignment.my_submission?.status === "graded") {
     return <Badge size="sm" variant="success"><CheckCircle2 className="h-3 w-3" /> {assignment.my_submission.score}/{assignment.max_points}</Badge>;
   }
@@ -63,11 +66,20 @@ function GradeRow({ submission, maxPoints }: { submission: AssignmentSubmissionI
     mutationFn: () => classroom.gradeSubmission(submission.id, { score: Number(score), feedback: feedback || undefined }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["classroom-assignments"] }),
   });
+  const reopen = useMutation({
+    mutationFn: () => classroom.grantResubmission(submission.id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["classroom-assignments"] }),
+  });
 
   return (
     <div className="rounded-lg border border-border dark:border-white/10 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium text-ink">{submission.student_name || "Student"}</p>
+        <div className="flex items-center gap-2">
+          <p className="text-sm font-medium text-ink">{submission.student_name || "Student"}</p>
+          {submission.status === "returned" && (
+            <Badge size="sm" variant="warning"><RotateCcw className="h-3 w-3" /> Resubmission open</Badge>
+          )}
+        </div>
         <span className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
           {new Date(submission.submitted_at).toLocaleDateString()} {submission.is_late ? "· late" : ""}
         </span>
@@ -102,8 +114,14 @@ function GradeRow({ submission, maxPoints }: { submission: AssignmentSubmissionI
         <Button size="sm" onClick={() => grade.mutate()} loading={grade.isPending} disabled={submission.status === "graded" && score === submission.score && feedback === (submission.feedback ?? "")}>
           {submission.status === "graded" ? "Update grade" : "Grade"}
         </Button>
+        {submission.score !== null && submission.status !== "returned" && (
+          <Button size="sm" variant="outline" onClick={() => reopen.mutate()} loading={reopen.isPending}>
+            Allow resubmission
+          </Button>
+        )}
       </div>
       {grade.isError && <p role="alert" className="text-xs text-red-600">{(grade.error as Error)?.message}</p>}
+      {reopen.isError && <p role="alert" className="text-xs text-red-600">{(reopen.error as Error)?.message}</p>}
     </div>
   );
 }
@@ -373,8 +391,11 @@ export default function AssignmentsPage() {
                         <div className="rounded-lg border border-border dark:border-white/10 p-3">
                           <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-medium text-ink">Your submission</p>
-                            {assignment.my_submission.status === "graded" && (
-                              <Badge size="sm" variant="success">{assignment.my_submission.score}/{assignment.max_points}</Badge>
+                            {(assignment.my_submission.status === "graded" || assignment.my_submission.status === "returned") && (
+                              <Badge size="sm" variant={assignment.my_submission.status === "returned" ? "warning" : "success"}>
+                                {assignment.my_submission.score}/{assignment.max_points}
+                                {assignment.my_submission.status === "returned" ? " · reopen" : ""}
+                              </Badge>
                             )}
                           </div>
                           {assignment.my_submission.content && <p className="text-sm text-ink-secondary mt-1 whitespace-pre-line">{assignment.my_submission.content}</p>}
@@ -449,7 +470,7 @@ export default function AssignmentsPage() {
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400">Submission rules</p>
             <ul className="mt-2 space-y-1.5 text-xs text-ink-secondary">
               <li>• Resubmission replaces your earlier attempt until it is graded.</li>
-              <li>• A graded hand-in is locked; ask your teacher to reopen it.</li>
+              <li>• A graded hand-in is locked until your teacher reopens it for a resubmission.</li>
               <li>• Late work is accepted only if the teacher allowed it.</li>
             </ul>
           </div>

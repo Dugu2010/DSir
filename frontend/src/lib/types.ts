@@ -553,7 +553,7 @@ export interface AssignmentSubmissionItem {
   student_name: string;
   content: string | null;
   attachment_url: string | null;
-  status: "submitted" | "graded";
+  status: "submitted" | "graded" | "returned";
   is_late: boolean;
   score: number | null;
   feedback: string | null;

@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.database import async_session_factory
 from app.main import app
@@ -27,11 +27,37 @@ from app.utils.security import create_access_token, hash_password
 
 PASSWORD = "Str0ng!Passw0rd"
 
+# Fixture rows created during the current test, removed again on teardown.
+_CREATED_USER_IDS: list[uuid.UUID] = []
+_CREATED_COURSE_IDS: list[uuid.UUID] = []
+
 
 @pytest.fixture
 async def client():
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as api:
         yield api
+
+
+@pytest.fixture(autouse=True)
+async def cleanup_classroom_fixtures():
+    """Delete the accounts and courses each test minted.
+
+    Without this the dev database accumulates a throwaway class and two or
+    three accounts per test per run. Courses cascade to their assignments,
+    submissions, feed posts, events, resources and enrolments; user rows
+    cascade to messages, notifications and quiz attempts.
+    """
+    yield
+    if not _CREATED_USER_IDS and not _CREATED_COURSE_IDS:
+        return
+    async with async_session_factory() as db:
+        if _CREATED_USER_IDS:
+            await db.execute(delete(User).where(User.id.in_(_CREATED_USER_IDS)))
+        if _CREATED_COURSE_IDS:
+            await db.execute(delete(Course).where(Course.id.in_(_CREATED_COURSE_IDS)))
+        await db.commit()
+    _CREATED_USER_IDS.clear()
+    _CREATED_COURSE_IDS.clear()
 
 
 async def _database_available() -> bool:
@@ -64,6 +90,7 @@ async def _make_user(label: str, role: UserRole = UserRole.STUDENT) -> tuple[str
         await db.commit()
         await db.refresh(user)
         user_id = str(user.id)
+        _CREATED_USER_IDS.append(user.id)
     return create_access_token(user_id, role.value), user_id
 
 
@@ -83,6 +110,7 @@ async def _fixture_course(db, label: str) -> Course:
     )
     db.add(course)
     await db.flush()
+    _CREATED_COURSE_IDS.append(course.id)
     return course
 
 
@@ -278,6 +306,65 @@ async def test_assignment_submission_grading_and_rules(client: AsyncClient):
         "/api/v1/classroom/assignments?status=graded", headers=_auth(student_token)
     )
     assert any(a["id"] == assignment_id for a in graded_list.json()["items"])
+
+    # A learner may not reopen their own graded hand-in.
+    forbidden_reopen = await client.post(
+        f"/api/v1/classroom/assignments/submissions/{submission_id}/resubmission",
+        headers=_auth(student_token),
+    )
+    assert forbidden_reopen.status_code == 403, forbidden_reopen.text
+
+    reopened = await client.post(
+        f"/api/v1/classroom/assignments/submissions/{submission_id}/resubmission",
+        headers=_auth(teacher_token),
+        json={"note": "Revise the discount entry and resubmit."},
+    )
+    assert reopened.status_code == 200, reopened.text
+    assert reopened.json()["status"] == "returned"
+    # The graded attempt stays visible while it is open.
+    assert reopened.json()["score"] == 18
+
+    # Granting again is idempotent rather than an error or a second notice.
+    twice = await client.post(
+        f"/api/v1/classroom/assignments/submissions/{submission_id}/resubmission",
+        headers=_auth(teacher_token),
+    )
+    assert twice.status_code == 200
+    assert twice.json()["status"] == "returned"
+
+    open_view = await client.get(
+        f"/api/v1/classroom/assignments/{assignment_id}", headers=_auth(student_token)
+    )
+    assert open_view.json()["my_submission"]["status"] == "returned"
+    assert open_view.json()["my_submission"]["feedback"].startswith("Narration")
+
+    # The reopened hand-in accepts a new attempt, which replaces the grade.
+    revised = await client.post(
+        f"/api/v1/classroom/assignments/{assignment_id}/submit",
+        headers=_auth(student_token),
+        json={"content": "Discount entry corrected; narration unchanged."},
+    )
+    assert revised.status_code == 201, revised.text
+    assert revised.json()["id"] == submission_id
+    assert revised.json()["status"] == "submitted"
+    assert revised.json()["score"] is None
+    assert revised.json()["feedback"] is None
+
+    # Nothing to reopen until the new attempt is graded.
+    nothing_to_reopen = await client.post(
+        f"/api/v1/classroom/assignments/submissions/{submission_id}/resubmission",
+        headers=_auth(teacher_token),
+    )
+    assert nothing_to_reopen.status_code == 409, nothing_to_reopen.text
+
+    regraded = await client.put(
+        f"/api/v1/classroom/assignments/submissions/{submission_id}/grade",
+        headers=_auth(teacher_token),
+        json={"score": 19, "feedback": "Discount entry fixed."},
+    )
+    assert regraded.status_code == 200, regraded.text
+    assert regraded.json()["status"] == "graded"
+    assert regraded.json()["score"] == 19
 
 
 @pytest.mark.asyncio

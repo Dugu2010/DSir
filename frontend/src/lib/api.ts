@@ -454,6 +454,11 @@ export const classroom = {
       `/api/v1/classroom/assignments/submissions/${submissionId}/grade`,
       { method: "PUT", body: data }
     ),
+  grantResubmission: (submissionId: string, data: { note?: string } = {}) =>
+    request<import("./types").AssignmentSubmissionItem>(
+      `/api/v1/classroom/assignments/submissions/${submissionId}/resubmission`,
+      { method: "POST", body: data }
+    ),
 
   resources: (params: { q?: string; resource_type?: string } = {}) => {
     const qs = new URLSearchParams();
