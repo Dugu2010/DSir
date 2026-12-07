@@ -82,6 +82,8 @@ export interface Module {
   display_order: number;
   lesson_count: number;
   estimated_duration_minutes: number | null;
+  // Present on the course modules endpoint so a module can link into its first lesson.
+  lessons?: LessonListItem[];
 }
 
 export interface LessonListItem {

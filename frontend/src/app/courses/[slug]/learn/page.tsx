@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { courses as coursesApi, learning, users } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
@@ -36,15 +36,22 @@ export default function LearnPage() {
     queryFn: () => coursesApi.getLessons(slug),
   });
 
-  // Auto-select first lesson
+  // Open the lesson the course page linked to, else resume where the learner
+  // stopped, else start at the first lesson.
+  const searchParams = useSearchParams();
+  const requestedLesson = searchParams.get("lesson");
+  const { data: courseProgress } = useQuery({
+    queryKey: ["course-progress", slug],
+    queryFn: () => learning.getCourseProgress(slug),
+  });
+
   useEffect(() => {
     if (courseStructure && courseStructure.length > 0 && !activeLesson) {
-      const firstModule = courseStructure[0];
-      if (firstModule.lessons && firstModule.lessons.length > 0) {
-        setActiveLesson(firstModule.lessons[0].slug);
-      }
+      const firstLesson = courseStructure[0].lessons?.[0]?.slug;
+      const nextLesson = courseProgress?.next_lesson?.lesson_slug;
+      setActiveLesson(requestedLesson || nextLesson || firstLesson || null);
     }
-  }, [courseStructure, activeLesson]);
+  }, [courseStructure, activeLesson, requestedLesson, courseProgress]);
 
   // Open the curriculum sidebar by default on desktop
   useEffect(() => {

@@ -179,6 +179,10 @@ export const learning = {
   updateProgress: (courseSlug: string, moduleSlug: string, lessonSlug: string, data: Record<string, unknown>) =>
     request(`/api/v1/learn/${courseSlug}/${moduleSlug}/${lessonSlug}/progress`, { method: "PUT", body: data }),
   getRecentlyViewed: () => request("/api/v1/learn/me/recently-viewed"),
+  getCourseProgress: (courseSlug: string) =>
+    request<{ next_lesson: { lesson_slug: string } | null; completed_lessons: number; total_lessons: number }>(
+      `/api/v1/learn/me/course-progress/${courseSlug}`
+    ),
   getExercises: (courseSlug: string, moduleSlug: string, lessonSlug: string) =>
     request<import("./types").Exercise[]>(`/api/v1/learn/${courseSlug}/${moduleSlug}/${lessonSlug}/exercises`),
 };
