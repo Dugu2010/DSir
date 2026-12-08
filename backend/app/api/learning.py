@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import and_, func, or_, select
 from app.database import get_db
 from app.models import (
     Course, Module, Lesson, ContentStatus, LessonProgress,
@@ -145,6 +145,9 @@ async def get_lesson(
             Module.slug == module_slug,
             Lesson.slug == lesson_slug,
             Lesson.status == ContentStatus.PUBLISHED,
+            Lesson.deleted_at.is_(None),
+            Module.deleted_at.is_(None),
+            Course.deleted_at.is_(None),
         )
     )
     lesson = result.scalar_one_or_none()
@@ -253,7 +256,9 @@ async def update_lesson_progress(
         if data.is_completed and not progress.completed_at:
             progress.completed_at = datetime.now(timezone.utc)
     if data.time_spent_seconds is not None:
-        progress.time_spent_seconds += data.time_spent_seconds
+        # Clamp per-request time so a buggy or hostile client cannot inflate a
+        # learner's study statistics with a single enormous value.
+        progress.time_spent_seconds += max(0, min(int(data.time_spent_seconds), 3600))
     if data.completion_percentage is not None:
         progress.completion_percentage = data.completion_percentage
     if data.last_position is not None:
@@ -286,21 +291,30 @@ async def _recalculate_course_progress(user_id: UUID, module_id: UUID, db: Async
     if not module:
         return
 
-    # Count total lessons in course
+    # Count total lessons in course. Soft-deleted modules and lessons are
+    # excluded from both sides of the ratio, otherwise a course with archived
+    # content can never report 100% (or can exceed it).
     total_result = await db.execute(
         select(func.count(Lesson.id))
-        .join(Module).where(Module.course_id == module.course_id, Lesson.status == ContentStatus.PUBLISHED)
+        .join(Module).where(
+            Module.course_id == module.course_id,
+            Module.deleted_at.is_(None),
+            Lesson.status == ContentStatus.PUBLISHED,
+            Lesson.deleted_at.is_(None),
+        )
     )
     total_lessons = total_result.scalar() or 0
 
-    # Count completed lessons
+    # Count completed lessons using the same population as the denominator.
     completed_result = await db.execute(
         select(func.count(LessonProgress.id))
         .join(Lesson).join(Module)
         .where(
             Module.course_id == module.course_id,
+            Module.deleted_at.is_(None),
             LessonProgress.user_id == user_id,
             LessonProgress.is_completed == True,
+            Lesson.status == ContentStatus.PUBLISHED,
             Lesson.deleted_at.is_(None),
         )
     )
@@ -394,7 +408,17 @@ async def get_lesson_quizzes(
     if not lesson:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found")
 
+    # Quizzes can hang off a single lesson or off a whole module (the authored
+    # module assessments do). A lesson page must offer both: the assessment is
+    # the checkpoint for the module the lesson belongs to.
     quizzes_result = await db.execute(
-        select(Quiz).where(Quiz.lesson_id == lesson.id).order_by(Quiz.display_order)
+        select(Quiz)
+        .where(
+            or_(
+                Quiz.lesson_id == lesson.id,
+                and_(Quiz.lesson_id.is_(None), Quiz.module_id == lesson.module_id),
+            )
+        )
+        .order_by(Quiz.display_order, Quiz.created_at)
     )
     return quizzes_result.scalars().all()

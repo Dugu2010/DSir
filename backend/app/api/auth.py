@@ -59,18 +59,21 @@ async def signup(data: UserCreate, db: AsyncSession = Depends(get_db)):
     )
     db.add(user)
 
-    # Flush so the DB generates user.id before we create the stats row.
-    await db.flush()
-
-    stats = UserStats(user_id=user.id)
-    db.add(stats)
-
-    # Commit before replying so the new account is visible to the token's very
-    # next request and cannot look like a 401 during the dependency teardown.
+    # Flush so the DB generates user.id before we create the stats row, then
+    # commit so the new account is visible to the token's very next request and
+    # cannot look like a 401 during dependency teardown.
+    #
+    # The flush is inside this guard on purpose: a duplicate email or username
+    # raises the unique violation here, not at commit. Letting it escape made
+    # registration answer 503 (a dependency failure) instead of a 409 the
+    # client can act on.
     try:
+        await db.flush()
+        stats = UserStats(user_id=user.id)
+        db.add(stats)
         await db.commit()
     except Exception as exc:
-        # sqlalchemy's IntegrityError from unique constraint → 409
+        await db.rollback()
         if "UNIQUE constraint failed" in str(exc) or "duplicate key" in str(exc).lower():
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email or username already registered")
         raise

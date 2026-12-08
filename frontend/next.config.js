@@ -53,10 +53,17 @@ const nextConfig = {
     ];
   },
   async rewrites() {
+    // Server-side proxy target. NEXT_PUBLIC_API_URL is inlined into the client
+    // bundle, so it must stay empty for same-origin /api calls (required when
+    // the app is reached through a tunnel); the proxy itself needs a real host.
+    const apiTarget =
+      process.env.API_PROXY_TARGET ||
+      process.env.NEXT_PUBLIC_API_URL ||
+      "http://localhost:8000";
     return [
       {
         source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/api/:path*`,
+        destination: `${apiTarget}/api/:path*`,
       },
     ];
   },

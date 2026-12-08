@@ -19,6 +19,7 @@ router = APIRouter(prefix="/discussions", tags=["Discussions"])
 
 # ── List Discussions ────────────────────────────────────────────
 
+@router.get("", response_model=PaginatedResponse, include_in_schema=False)
 @router.get("/", response_model=PaginatedResponse)
 async def list_discussions(
     page: int = Query(default=1, ge=1),
@@ -73,6 +74,7 @@ async def list_discussions(
 
 # ── Create Discussion ───────────────────────────────────────────
 
+@router.post("", response_model=DiscussionResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)
 @router.post("/", response_model=DiscussionResponse, status_code=status.HTTP_201_CREATED)
 async def create_discussion(
     data: DiscussionCreate,

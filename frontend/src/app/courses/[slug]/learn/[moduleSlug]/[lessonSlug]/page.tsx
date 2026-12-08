@@ -271,13 +271,13 @@ export default function LessonPage() {
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            <button
+            {starter && <button
               onClick={scrollToSandbox}
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold uppercase tracking-wide bg-coral-500 text-white hover:bg-coral-600 transition-colors"
               title="Jump to the code playground"
             >
               <Play className="h-3 w-3 fill-current" /> Run Code
-            </button>
+            </button>}
             {lesson.estimated_duration_minutes && (
               <span className="hidden md:flex items-center gap-1 font-mono text-[11px] text-ink-tertiary px-2 py-1 rounded-md bg-surface-tertiary dark:bg-white/5">
                 <Clock className="h-3 w-3" /> {lesson.estimated_duration_minutes}m
@@ -328,7 +328,7 @@ export default function LessonPage() {
                 <div className="flex items-center gap-2 mb-4">
                   <Lightbulb className="h-4 w-4 text-coral-500" />
                   <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
-                    Key Architectural Competencies
+                    What you will learn
                   </h3>
                 </div>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -347,7 +347,8 @@ export default function LessonPage() {
               {renderContent(lesson.content)}
             </div>
 
-            {/* Try it Yourself */}
+            {/* Try it Yourself — only when the lesson contains runnable code. */}
+            {starter && (
             <div ref={sandboxRef} className="mt-10 pt-8 border-t border-border">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
@@ -361,11 +362,12 @@ export default function LessonPage() {
                 </span>
               </div>
               <Sandbox
-                language={starter?.language ?? "python"}
-                initialCode={starter?.code || '# Experiment with what you just learned!\nprint("Hello, DSir!")\n'}
+                language={starter.language}
+                initialCode={starter.code}
                 height="280px"
               />
             </div>
+            )}
 
             {/* Bottom actions */}
             <div className="mt-10 pt-8 border-t border-border">
@@ -442,7 +444,9 @@ function inline(text: string): string {
   return out;
 }
 
-/** Simple markdown renderer. Code fences are extracted before this runs. */
+/** Simple markdown renderer. Code fences are extracted before this runs.
+ *  Supports headings, lists, quotes, rules and GFM pipe tables — tables matter
+ *  for accountancy lessons, where ledger and statement formats are tabular. */
 function renderMarkdown(md: string): string {
   const lines = md.split('\n');
   const out: string[] = [];
@@ -452,8 +456,33 @@ function renderMarkdown(md: string): string {
     if (listType) { out.push(`</${listType}>`); listType = null; }
   };
 
-  for (const raw of lines) {
-    const line = raw.trimEnd();
+  const splitRow = (row: string) =>
+    row.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map((cell) => cell.trim());
+
+  const isSeparator = (row: string) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(row);
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd();
+    // GFM pipe table: a header row followed by a |---|---| separator row.
+    if (line.trim().startsWith('|') && i + 1 < lines.length && isSeparator(lines[i + 1])) {
+      closeList();
+      const header = splitRow(line.trim());
+      const body: string[][] = [];
+      let j = i + 2;
+      while (j < lines.length && lines[j].trim().startsWith('|')) {
+        body.push(splitRow(lines[j].trim()));
+        j++;
+      }
+      out.push(
+        '<div class="overflow-x-auto"><table><thead><tr>' +
+          header.map((cell) => `<th>${inline(cell)}</th>`).join('') +
+          '</tr></thead><tbody>' +
+          body.map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('') +
+          '</tbody></table></div>'
+      );
+      i = j - 1;
+      continue;
+    }
     if (line.startsWith('- ')) {
       if (listType !== 'ul') { closeList(); out.push('<ul>'); listType = 'ul'; }
       out.push(`<li>${inline(line.slice(2))}</li>`);

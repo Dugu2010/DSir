@@ -13,13 +13,15 @@ from app.schemas import (
     ExerciseResponse, ExerciseDetailResponse, SubmissionResponse,
     PaginatedResponse, ProjectDetailResponse, ProjectSubmitRequest,
     ProjectSubmissionResponse, SavedSnippetCreate, SavedSnippetUpdate,
-    SavedSnippetResponse,
+    SavedSnippetResponse, MistakeResponse,
 )
 from app.utils.deps import get_current_active_user
 from app.services import gamification
 from app.services import code_runner
+from app.services import numeric_grader
+from app.services import mistakes, mastery
 from uuid import UUID
-from datetime import date
+from datetime import date, datetime, timezone
 
 router = APIRouter(prefix="/practice", tags=["Practice"])
 # Keep concurrent child-process graders bounded on small Render instances.
@@ -54,6 +56,8 @@ async def get_exercise(exercise_id: UUID, current_user: User = Depends(get_curre
     hints = [{"level": h.hint_level, "content": h.content, "cost_percentage": h.cost_percentage} for h in hints_result.scalars().all()]
     payload = ExerciseDetailResponse(**ExerciseResponse.model_validate(exercise).model_dump(), hints=hints, test_count=len(exercise.test_code.splitlines()) if exercise.test_code else 0).model_dump()
     payload["test_code"] = exercise.test_code or ""
+    # Presentation metadata only; the expected value stays server-side.
+    payload["answer_format"] = numeric_grader.public_spec(exercise.answer_spec)
     return payload
 
 @router.post("/exercises/{exercise_id}/submit", response_model=SubmissionResponse)
@@ -70,14 +74,26 @@ async def submit_solution(exercise_id: UUID, data: dict, current_user: User = De
         raise HTTPException(status_code=404, detail="Exercise not found")
 
     code = data.get("code") if isinstance(data, dict) else None
+    raw_answer = data.get("answer") if isinstance(data, dict) else None
     language = data.get("language", "python") if isinstance(data, dict) else "python"
-    if not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > 64 * 1024:
-        raise HTTPException(status_code=422, detail="Invalid code or code exceeds the 64 KB limit")
-    if str(language).lower() != "python":
-        raise HTTPException(status_code=422, detail="Python exercises only")
+    exercise_language = str(exercise.language or "python").lower()
+    is_numeric = exercise_language != "python"
 
-    async with _GRADING_SLOTS:
-        grading = await asyncio.to_thread(code_runner.run_tests, code, exercise.test_code or "")
+    if is_numeric:
+        # Accountancy-style practice: the learner types a final figure. No code
+        # is executed, so grading is instant and cannot run anything.
+        submitted = raw_answer if isinstance(raw_answer, str) else code
+        if not isinstance(submitted, str) or not submitted.strip() or len(submitted.encode("utf-8")) > 8 * 1024:
+            raise HTTPException(status_code=422, detail="Write an answer (maximum 8 KB) before submitting")
+        grading = numeric_grader.grade(submitted, exercise.answer_spec)
+    else:
+        if not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > 64 * 1024:
+            raise HTTPException(status_code=422, detail="Invalid code or code exceeds the 64 KB limit")
+        if str(language).lower() != "python":
+            raise HTTPException(status_code=422, detail="Python exercises only")
+        submitted = code
+        async with _GRADING_SLOTS:
+            grading = await asyncio.to_thread(code_runner.run_tests, code, exercise.test_code or "")
 
     total = int(grading.get("total", 0) or 0)
     passed = int(grading.get("passed", 0) or 0)
@@ -85,11 +101,16 @@ async def submit_solution(exercise_id: UUID, data: dict, current_user: User = De
     score = round(passed / total * 100, 1) if total else 0.0
 
     attempts = (await db.execute(select(func.count(Submission.id)).where(Submission.user_id == current_user.id, Submission.exercise_id == exercise_id))).scalar() or 0
-    submission = Submission(user_id=current_user.id, exercise_id=exercise_id, code=code, language="python", attempt_number=attempts + 1)
+    prior_passes = (await db.execute(select(func.count(Submission.id)).where(
+        Submission.user_id == current_user.id,
+        Submission.exercise_id == exercise_id,
+        Submission.status == SubmissionStatus.PASSED,
+    ))).scalar() or 0
+    submission = Submission(user_id=current_user.id, exercise_id=exercise_id, code=submitted, language=exercise_language, attempt_number=attempts + 1)
     submission.status = SubmissionStatus.PASSED if score >= 80 else SubmissionStatus.FAILED
     submission.score = score
     submission.test_results = {
-        "verification_mode": "server_sandbox",
+        "verification_mode": grading.get("verification_mode", "server_sandbox"),
         "passed": passed,
         "failed": failed,
         "total": total,
@@ -98,14 +119,78 @@ async def submit_solution(exercise_id: UUID, data: dict, current_user: User = De
     submission.error_message = str(grading.get("error"))[:2000] if grading.get("error") else None
     db.add(submission)
     await db.flush()
+
+    # One graded attempt feeds both learning engines: a miss opens (or advances)
+    # the mistake notebook, and every attempt moves the topic's mastery posterior.
+    now = datetime.now(timezone.utc)
+    await mistakes.record_outcome(
+        db,
+        user_id=current_user.id,
+        exercise_id=exercise_id,
+        submission=submission,
+        passed=submission.status == SubmissionStatus.PASSED,
+        now=now,
+    )
+    await gamification.record_mastery(
+        db,
+        current_user,
+        exercise.skill_tags,
+        credit=score / 100.0,
+        weight=mastery.attempt_weight(
+            "practice",
+            hints_used=int(data.get("hints_used") or 0),
+            seconds=data.get("time_spent_seconds"),
+            expected_seconds=(exercise.estimated_duration_minutes or 5) * 60,
+        ),
+        now=now,
+    )
+
     if submission.status == SubmissionStatus.PASSED:
-        await gamification.add_xp(db, current_user, exercise.points)
-        stats = await gamification.record_activity(db, current_user, exercises=1, minutes=exercise.estimated_duration_minutes or 5)
-        stats.exercises_completed += 1
+        # XP and the completion counter are earned once per exercise; repeated
+        # passes are still recorded but cannot farm XP.
+        if prior_passes == 0:
+            await gamification.add_xp(db, current_user, exercise.points)
+            stats = await gamification.record_activity(db, current_user, exercises=1, minutes=exercise.estimated_duration_minutes or 5)
+            stats.exercises_completed += 1
+        else:
+            await gamification.record_activity(db, current_user)
     else:
         await gamification.record_activity(db, current_user)
     await db.commit()
     return submission
+
+@router.get("/mistakes", response_model=list[MistakeResponse])
+async def list_mistakes(
+    due_only: bool = Query(default=True, description="Only the mistakes due now"),
+    limit: int = Query(default=50, ge=1, le=200),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """The mistake notebook, read straight off real submissions.
+
+    A wrong answer resurfaces 1, 3, 7, 16 then 35 days later; answering the
+    exercise correctly clears it automatically in the submit endpoint.
+    """
+    now = datetime.now(timezone.utc)
+    rows = await mistakes.active_mistakes(
+        db, user_id=current_user.id, now=now, due_only=due_only, limit=limit
+    )
+    return [
+        MistakeResponse(
+            submission_id=submission.id,
+            exercise_id=submission.exercise_id,
+            exercise_title=exercise.title,
+            lesson_id=exercise.lesson_id,
+            score=float(submission.score) if submission.score is not None else None,
+            attempt_number=submission.attempt_number,
+            failed_at=submission.submitted_at,
+            review_stage=submission.review_stage,
+            interval_days=mistakes.interval_for_stage(submission.review_stage),
+            resurface_at=submission.resurface_at,
+            days_overdue=max(0, (now - submission.resurface_at).days),
+        )
+        for submission, exercise in rows
+    ]
 
 @router.get("/exercises/{exercise_id}/solution")
 async def reveal_solution(

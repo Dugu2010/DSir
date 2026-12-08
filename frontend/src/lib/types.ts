@@ -82,6 +82,8 @@ export interface Module {
   display_order: number;
   lesson_count: number;
   estimated_duration_minutes: number | null;
+  // Present on the course modules endpoint so a module can link into its first lesson.
+  lessons?: LessonListItem[];
 }
 
 export interface LessonListItem {
@@ -279,6 +281,8 @@ export interface QuizListItem {
   question_count: number;
   course_title?: string | null;
   course_slug?: string | null;
+  kind?: "quiz" | "mock_exam";
+  instructions?: string | null;
 }
 
 export interface QuizDetail {
@@ -292,6 +296,12 @@ export interface QuizDetail {
   attempts_remaining: number | null;
   best_score: number;
   can_attempt: boolean;
+  kind?: "quiz" | "mock_exam";
+  instructions?: string | null;
+  blueprint?: {
+    sections?: { name: string; marks: number; questions?: number }[];
+    syllabus?: string[];
+  } | null;
   questions: Question[];
 }
 
@@ -450,4 +460,158 @@ export interface KnowledgeItem {
   mastery_level: number;
   confidence: number;
   assessment_count: number;
+  /** unseen | learning | practicing | solid | mastered */
+  level: string;
+  /** True when the estimate has faded since the last successful attempt. */
+  is_stale: boolean;
+}
+
+// ── Mistake notebook ───────────────────────────────────────────
+
+export interface Mistake {
+  submission_id: string;
+  exercise_id: string;
+  exercise_title: string;
+  lesson_id: string | null;
+  score: number | null;
+  attempt_number: number;
+  failed_at: string;
+  review_stage: number;
+  interval_days: number;
+  resurface_at: string;
+  days_overdue: number;
+}
+
+// ── Classroom / School Life ─────────────────────────────────────
+
+export interface FeedComment {
+  id: string;
+  author_id: string;
+  author_name: string;
+  body: string;
+  created_at: string;
+}
+
+export interface FeedPost {
+  id: string;
+  course_id: string | null;
+  course_title: string | null;
+  author_id: string;
+  author_name: string;
+  title: string | null;
+  body: string;
+  scope: "course" | "school";
+  is_pinned: boolean;
+  attachment_url: string | null;
+  created_at: string;
+  comment_count: number;
+  reaction_count: number;
+  reacted: boolean;
+  comments: FeedComment[];
+}
+
+export interface MessageThread {
+  id: string;
+  title: string | null;
+  course_id: string | null;
+  is_group: boolean;
+  participant_ids: string[];
+  participant_names: string[];
+  last_message: string | null;
+  last_message_at: string | null;
+  unread_count: number;
+  created_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  thread_id: string;
+  sender_id: string;
+  sender_name: string;
+  body: string;
+  created_at: string;
+}
+
+export interface CalendarEventItem {
+  id: string;
+  course_id: string | null;
+  course_title: string | null;
+  created_by: string | null;
+  created_by_name: string;
+  title: string;
+  description: string | null;
+  event_type: "class" | "exam" | "assignment" | "holiday" | "event";
+  starts_at: string;
+  ends_at: string | null;
+  location: string | null;
+  is_all_day: boolean;
+}
+
+export interface AssignmentSubmissionItem {
+  id: string;
+  user_id: string;
+  student_name: string;
+  content: string | null;
+  attachment_url: string | null;
+  status: "submitted" | "graded" | "returned";
+  is_late: boolean;
+  score: number | null;
+  feedback: string | null;
+  submitted_at: string;
+  graded_at: string | null;
+}
+
+export interface AssignmentItem {
+  id: string;
+  course_id: string;
+  course_title: string | null;
+  module_id: string | null;
+  title: string;
+  instructions: string;
+  due_at: string;
+  max_points: number;
+  allow_late: boolean;
+  attachment_url: string | null;
+  created_at: string;
+  is_overdue: boolean;
+  submission_count: number;
+  my_submission: AssignmentSubmissionItem | null;
+  submissions: AssignmentSubmissionItem[];
+}
+
+export interface LibraryResourceItem {
+  id: string;
+  course_id: string | null;
+  course_title: string | null;
+  created_by: string | null;
+  created_by_name: string;
+  title: string;
+  description: string | null;
+  resource_type: "link" | "pdf" | "note" | "video" | "dataset";
+  url: string | null;
+  content: string | null;
+  tags: string[];
+  created_at: string;
+}
+
+export interface AbsenceItem {
+  id: string;
+  user_id: string;
+  student_name: string;
+  course_id: string | null;
+  date_from: string;
+  date_to: string;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  review_note: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface PersonItem {
+  id: string;
+  display_name: string;
+  username: string;
+  role: string;
+  avatar_url: string | null;
 }

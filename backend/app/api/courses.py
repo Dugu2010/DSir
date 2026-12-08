@@ -24,6 +24,7 @@ router = APIRouter(prefix="/courses", tags=["Courses"])
 
 # ── Courses CRUD ────────────────────────────────────────────────
 
+@router.get("", response_model=PaginatedResponse, include_in_schema=False)
 @router.get("/", response_model=PaginatedResponse)
 async def list_courses(
     page: int = Query(default=1, ge=1),
@@ -142,6 +143,7 @@ async def get_course_detail(course_slug: str, db: AsyncSession = Depends(get_db)
     return course
 
 
+@router.post("", response_model=CourseResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)
 @router.post("/", response_model=CourseResponse, status_code=status.HTTP_201_CREATED)
 async def create_course(
     data: CourseCreate,

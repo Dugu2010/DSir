@@ -33,7 +33,9 @@ pip install -r requirements.txt
 cp .env.example .env          # fill in DATABASE_URL, JWT_SECRET_KEY, AI keys
 alembic upgrade head
 python -m app.seed
-python -m app.seed_curriculum   # 20 modules, 40 lessons, 45 exercises, 20 assessments
+python -m app.seed_curriculum              # every course (Python + Accountancy)
+python -m app.seed_curriculum --course python
+python -m app.seed_curriculum --course accountancy
 uvicorn app.main:app --reload --port 8000
 
 # Frontend
@@ -54,6 +56,24 @@ authored content by stable slugs and never deletes progress, submissions, or acc
 Its sequence is informed by MIT OCW 6.100L, the official Python Tutorial and
 documentation, python.org's beginner resources, and CodeWithHarry's Python handbook;
 all lesson prose and exercises are original DSir material.
+
+## CBSE Class 11 Accountancy
+
+The second course, **CBSE Class 11 Accountancy — Full Course**, follows the CBSE
+Senior Secondary Accountancy (Code 055) syllabus and the NCERT *Financial
+Accounting* textbooks for Class XI. It contains 12 modules and 26 lessons:
+theory base, the accounting equation, journal, ledger, subsidiary books, cash
+book, bank reconciliation, trial balance and rectification, depreciation,
+provisions and reserves, financial statements with adjustments, and
+computerised accounting, followed by a project workbook and exam strategy.
+There are 28 numerical exercises, 12 module assessments (72 questions) and four
+documented projects including a capstone final-accounts project.
+
+Numerical exercises are graded by `app/services/numeric_grader.py`, which parses
+a typed answer (currency symbols, Indian comma grouping and workings are
+accepted) and compares it with the authored value in `Exercise.answer_spec`.
+No learner submission is ever executed. Re-running the seeder updates content
+by stable slugs and never deletes progress or submissions.
 
 ## Production
 

@@ -10,11 +10,12 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
-import { Code2, Bug, Wrench, Zap, Search, Clock, Star, Play, Filter, ArrowRight, TerminalSquare } from "lucide-react";
-import type { Exercise } from "@/lib/types";
+import { Code2, Bug, Wrench, Zap, Clock, Star, ArrowRight, TerminalSquare, Calculator, RotateCcw } from "lucide-react";
+import type { Mistake } from "@/lib/types";
 import toast from "react-hot-toast";
 
 const typeIcons: Record<string, React.ElementType> = {
+  numeric_answer: Calculator,
   output_prediction: Zap,
   debugging: Bug,
   code_completion: Code2,
@@ -24,6 +25,7 @@ const typeIcons: Record<string, React.ElementType> = {
 };
 
 const typeLabels: Record<string, string> = {
+  numeric_answer: "Numerical Problem",
   output_prediction: "Output Prediction",
   debugging: "Debugging",
   code_completion: "Code Completion",
@@ -47,6 +49,11 @@ export default function PracticePage() {
     queryFn: () => practiceApi.listExercises({ ...(difficulty && { difficulty }), ...(exerciseType && { exercise_type: exerciseType }) }),
   });
 
+  const { data: mistakes } = useQuery<Mistake[]>({
+    queryKey: ["mistakes", "due"],
+    queryFn: () => practiceApi.getMistakes({ due_only: true, limit: 12 }),
+  });
+
   return (
     <div className="max-w-7xl mx-auto space-y-8">
       {/* Hero */}
@@ -62,7 +69,7 @@ export default function PracticePage() {
                 Practice{" "}
                 <span className="italic text-coral-600 dark:text-coral-400">Hub.</span>
               </h1>
-              <p className="text-ink-secondary mt-3 max-w-xl">Sharpen your skills with hands-on coding exercises.</p>
+              <p className="text-ink-secondary mt-3 max-w-xl">Sharpen your skills with hands-on coding and numerical exercises.</p>
             </div>
             <Link
               href="/practice/workspace"
@@ -73,6 +80,45 @@ export default function PracticePage() {
           </div>
         </div>
       </header>
+
+      {/* Mistake notebook — wrong answers resurfaced on the 1/3/7/16/35-day ladder */}
+      {mistakes && mistakes.length > 0 && (
+        <section aria-labelledby="mistake-notebook-heading">
+          <div className="flex items-end justify-between gap-3 mb-3">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Spaced retrieval</p>
+              <h2 id="mistake-notebook-heading" className="font-display text-xl font-medium tracking-tight text-ink flex items-center gap-2">
+                <RotateCcw className="h-4 w-4 text-coral-500" aria-hidden="true" /> Due for Review
+              </h2>
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary flex-shrink-0">
+              {mistakes.length} exercise{mistakes.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {mistakes.map((mistake) => (
+              <Link key={mistake.submission_id} href={`/practice/${mistake.exercise_id}`} className="group block">
+                <Card hover padding="md" className="h-full">
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <p className="text-sm font-medium text-ink leading-snug line-clamp-2 group-hover:text-coral-700 dark:group-hover:text-coral-400 transition-colors">
+                      {mistake.exercise_title}
+                    </p>
+                    <Badge size="sm" variant={mistake.days_overdue > 0 ? "danger" : "warning"}>
+                      {mistake.days_overdue > 0 ? `${mistake.days_overdue}d late` : "Due"}
+                    </Badge>
+                  </div>
+                  <p className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
+                    Attempt {mistake.attempt_number} · stage {mistake.review_stage} of 5 · {mistake.interval_days}-day interval
+                  </p>
+                  <div className="mt-3 pt-3 border-t border-border dark:border-white/10 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-coral-600 dark:text-coral-400">
+                    Retry <ArrowRight className="h-3 w-3" />
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter exercises">
@@ -91,7 +137,7 @@ export default function PracticePage() {
           </button>
         ))}
         <div className="w-px h-8 bg-border dark:bg-white/10 mx-1 self-center" aria-hidden="true" />
-        {["", "code_completion", "debugging", "output_prediction", "refactoring", "bug_fixing"].map((t) => (
+        {["", "code_completion", "debugging", "output_prediction", "refactoring", "bug_fixing", "numeric_answer"].map((t) => (
           <button
             key={t || "all-types"}
             onClick={() => setExerciseType(t)}

@@ -57,6 +57,18 @@ export const exerciseTypeLabel: Record<string, string> = {
   bug_fixing: "Bug Fixing",
   refactoring: "Refactoring",
   optimization: "Optimization",
+  numeric_answer: "Numerical Problem",
+};
+
+// Non-programming subjects (accountancy, commerce) carry language
+// "accounting" and are graded from a typed numerical answer.
+export function isNumericExercise(language: string | null | undefined): boolean {
+  return !!language && language !== "python";
+}
+
+export function labeledExerciseType(exercise: { exercise_type: string; language?: string }): string {
+  if (isNumericExercise(exercise.language)) return "Numerical Problem";
+  return exerciseTypeLabel[exercise.exercise_type] || exercise.exercise_type;
 }
 
 export type SandboxLanguage = "python" | "javascript" | "html";

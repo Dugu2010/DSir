@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { courses as coursesApi, users as usersApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -39,6 +40,15 @@ export default function CoursePage() {
     queryKey: ["reviews", slug],
     queryFn: () => coursesApi.getReviews(slug),
   });
+
+  // An enrolled learner must not be asked to enrol again, and the course page
+  // is the natural place to continue from.
+  const { data: enrollments } = useQuery({
+    queryKey: ["enrollments"],
+    queryFn: () => usersApi.getEnrollments(),
+    enabled: isAuthenticated,
+  });
+  const enrolled = !!enrollments?.some((e) => e.course?.slug === slug);
 
   const reviewMutation = useMutation({
     mutationFn: (data: { rating: number; review?: string }) => coursesApi.createReview(slug, data),
@@ -123,8 +133,12 @@ export default function CoursePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 mt-8">
-            <Button size="lg" onClick={handleEnroll} rightIcon={<ArrowRight className="h-4 w-4" />}>
-              {isAuthenticated ? "Enroll Now" : "Start Learning"}
+            <Button
+              size="lg"
+              onClick={() => (enrolled ? router.push(`/courses/${slug}/learn`) : handleEnroll())}
+              rightIcon={<ArrowRight className="h-4 w-4" />}
+            >
+              {enrolled ? "Continue learning" : isAuthenticated ? "Enroll Now" : "Start Learning"}
             </Button>
             <a
               href="#curriculum"
@@ -185,8 +199,14 @@ export default function CoursePage() {
 
             {modules ? (
               <div className="rounded-xl border border-border dark:border-white/10 overflow-hidden divide-y divide-border dark:divide-white/10">
-                {modules.map((mod, idx) => (
-                  <div key={mod.id} className="flex items-center justify-between gap-4 p-4 bg-surface dark:bg-night-500 hover:bg-surface-secondary dark:hover:bg-night-400/40 transition-colors">
+                {modules.map((mod, idx) => {
+                  const firstLesson = mod.lessons?.[0]?.slug;
+                  return (
+                  <Link
+                    key={mod.id}
+                    href={`/courses/${slug}/learn${firstLesson ? `?lesson=${firstLesson}` : ""}`}
+                    className="flex items-center justify-between gap-4 p-4 bg-surface dark:bg-night-500 hover:bg-surface-secondary dark:hover:bg-night-400/40 transition-colors"
+                  >
                     <div className="flex items-center gap-4 min-w-0">
                       <span className="h-9 w-9 rounded-lg border border-border dark:border-white/10 bg-surface-secondary dark:bg-night-600 flex items-center justify-center font-mono text-xs text-coral-600 dark:text-coral-400 flex-shrink-0">
                         {String(idx + 1).padStart(2, "0")}
@@ -200,8 +220,9 @@ export default function CoursePage() {
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 text-ink-tertiary flex-shrink-0" aria-hidden="true" />
-                  </div>
-                ))}
+                  </Link>
+                  );
+                })}
               </div>
             ) : modulesLoading ? (
               <div className="rounded-xl border border-border dark:border-white/10 overflow-hidden divide-y divide-border dark:divide-white/10">
@@ -251,8 +272,12 @@ export default function CoursePage() {
                 </div>
               </dl>
               <div className="mt-4 pt-4 border-t border-border dark:border-white/10">
-                <Button className="w-full" size="lg" onClick={handleEnroll}>
-                  Enroll Now
+                <Button
+                  className="w-full"
+                  size="lg"
+                  onClick={() => (enrolled ? router.push(`/courses/${slug}/learn`) : handleEnroll())}
+                >
+                  {enrolled ? "Continue learning" : "Enroll Now"}
                 </Button>
               </div>
             </Card>

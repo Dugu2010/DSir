@@ -316,6 +316,8 @@ class QuizResponse(BaseModel):
     time_limit_minutes: Optional[int]
     max_attempts: Optional[int] = None
     question_count: int
+    kind: str = "quiz"
+    instructions: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -375,6 +377,9 @@ class QuizDetailResponse(BaseModel):
     attempts_remaining: Optional[int] = None
     best_score: float = 0
     can_attempt: bool = True
+    kind: str = "quiz"
+    instructions: Optional[str] = None
+    blueprint: Optional[dict] = None
     questions: list["QuestionResponse"] = []
 
     class Config:
@@ -513,6 +518,7 @@ class ExerciseResponse(BaseModel):
     title: str
     description: str
     instructions: str
+    language: str = "python"
     exercise_type: str
     difficulty: str
     starter_code: Optional[str]
@@ -528,6 +534,20 @@ class ExerciseResponse(BaseModel):
 class ExerciseDetailResponse(ExerciseResponse):
     hints: list[dict] = []
     test_count: int = 0
+
+
+class MistakeResponse(BaseModel):
+    submission_id: UUID
+    exercise_id: UUID
+    exercise_title: str
+    lesson_id: Optional[UUID] = None
+    score: Optional[float] = None
+    attempt_number: int
+    failed_at: datetime
+    review_stage: int
+    interval_days: int
+    resurface_at: datetime
+    days_overdue: int = 0
 
 
 class CodeSubmission(BaseModel):
@@ -635,6 +655,11 @@ class FlashcardResponse(BaseModel):
     ease_factor: float
     interval_days: int
     repetitions: int
+    # FSRS memory state; None until the card has been reviewed once.
+    stability: Optional[float] = None
+    difficulty: Optional[float] = None
+    learning_step: int = 0
+    lapses: int = 0
     last_reviewed_at: Optional[datetime]
     next_review_at: Optional[datetime]
 
@@ -643,7 +668,10 @@ class FlashcardResponse(BaseModel):
 
 
 class FlashcardReviewSubmit(BaseModel):
-    quality: int = Field(ge=0, le=5)
+    # FSRS rating: 1 again, 2 hard, 3 good, 4 easy. ``quality`` stays for
+    # older clients (SM-2 0-5) and is mapped onto a rating when rating is absent.
+    rating: Optional[int] = Field(default=None, ge=1, le=4)
+    quality: Optional[int] = Field(default=None, ge=0, le=5)
     time_spent_seconds: Optional[int] = None
 
 
@@ -821,6 +849,10 @@ class KnowledgeItemResponse(BaseModel):
     mastery_level: float
     confidence: float
     assessment_count: int
+    # Decayed level (unseen/learning/practicing/solid/mastered) and whether the
+    # estimate has faded since the last attempt.
+    level: str = "unseen"
+    is_stale: bool = False
 
 
 # ── Independent Practice Snippets ────────────────────────────────
@@ -866,3 +898,281 @@ ModuleResponse.model_rebuild()
 QuestionResponse.model_rebuild()
 QuizDetailResponse.model_rebuild()
 DiscussionResponse.model_rebuild()
+
+
+# ── Classroom / School Life ──────────────────────────────────────
+#
+# Response models include the resolved display names the UI renders, so a
+# feed never costs one request per author.
+
+class FeedPostCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=20_000)
+    title: Optional[str] = Field(default=None, max_length=255)
+    course_id: Optional[UUID] = None
+    scope: str = Field(default="course", pattern=r"^(course|school)$")
+    is_pinned: bool = False
+    attachment_url: Optional[str] = Field(default=None, max_length=2_000)
+
+
+class FeedCommentCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=5_000)
+
+
+class ReactionRequest(BaseModel):
+    reaction: str = Field(default="like", pattern=r"^(like|celebrate|support|insightful)$")
+
+
+class FeedCommentResponse(BaseModel):
+    id: UUID
+    author_id: UUID
+    author_name: str = ""
+    body: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class FeedPostResponse(BaseModel):
+    id: UUID
+    course_id: Optional[UUID] = None
+    course_title: Optional[str] = None
+    author_id: UUID
+    author_name: str = ""
+    title: Optional[str] = None
+    body: str
+    scope: str = "course"
+    is_pinned: bool = False
+    attachment_url: Optional[str] = None
+    created_at: datetime
+    comment_count: int = 0
+    reaction_count: int = 0
+    reacted: bool = False
+    comments: list[FeedCommentResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class ThreadCreate(BaseModel):
+    participant_ids: list[UUID] = Field(min_length=1, max_length=50)
+    title: Optional[str] = Field(default=None, max_length=255)
+    course_id: Optional[UUID] = None
+
+
+class MessageCreate(BaseModel):
+    body: str = Field(min_length=1, max_length=20_000)
+
+
+class MessageResponse(BaseModel):
+    id: UUID
+    thread_id: UUID
+    sender_id: UUID
+    sender_name: str = ""
+    body: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ThreadResponse(BaseModel):
+    id: UUID
+    title: Optional[str] = None
+    course_id: Optional[UUID] = None
+    is_group: bool = False
+    participant_ids: list[UUID] = []
+    participant_names: list[str] = []
+    last_message: Optional[str] = None
+    last_message_at: Optional[datetime] = None
+    unread_count: int = 0
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class CalendarEventCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    starts_at: datetime
+    ends_at: Optional[datetime] = None
+    description: Optional[str] = Field(default=None, max_length=10_000)
+    event_type: str = Field(default="class", pattern=r"^(class|exam|assignment|holiday|event)$")
+    course_id: Optional[UUID] = None
+    location: Optional[str] = Field(default=None, max_length=255)
+    is_all_day: bool = False
+
+    @field_validator("ends_at")
+    @classmethod
+    def ends_after_start(cls, value: Optional[datetime], info):
+        starts = info.data.get("starts_at")
+        if value is not None and starts is not None and value < starts:
+            raise ValueError("ends_at must not be before starts_at")
+        return value
+
+
+class CalendarEventResponse(BaseModel):
+    id: UUID
+    course_id: Optional[UUID] = None
+    course_title: Optional[str] = None
+    created_by: Optional[UUID] = None
+    created_by_name: str = ""
+    title: str
+    description: Optional[str] = None
+    event_type: str = "class"
+    starts_at: datetime
+    ends_at: Optional[datetime] = None
+    location: Optional[str] = None
+    is_all_day: bool = False
+
+    class Config:
+        from_attributes = True
+
+
+class AssignmentCreate(BaseModel):
+    course_id: UUID
+    module_id: Optional[UUID] = None
+    title: str = Field(min_length=1, max_length=255)
+    instructions: str = Field(min_length=1, max_length=30_000)
+    due_at: datetime
+    max_points: int = Field(default=100, ge=1, le=1000)
+    allow_late: bool = True
+    attachment_url: Optional[str] = Field(default=None, max_length=2_000)
+
+
+class AssignmentSubmissionCreate(BaseModel):
+    content: Optional[str] = Field(default=None, max_length=50_000)
+    attachment_url: Optional[str] = Field(default=None, max_length=2_000)
+
+    @field_validator("content", "attachment_url")
+    @classmethod
+    def non_empty_text(cls, value: Optional[str]):
+        if value is not None and not value.strip():
+            return None
+        return value
+
+
+class GradeSubmissionRequest(BaseModel):
+    score: float = Field(ge=0)
+    feedback: Optional[str] = Field(default=None, max_length=10_000)
+
+
+class ResubmissionGrantRequest(BaseModel):
+    note: Optional[str] = Field(default=None, max_length=2_000)
+
+
+class AssignmentSubmissionResponse(BaseModel):
+    id: UUID
+    user_id: UUID
+    student_name: str = ""
+    content: Optional[str] = None
+    attachment_url: Optional[str] = None
+    status: str = "submitted"
+    is_late: bool = False
+    score: Optional[float] = None
+    feedback: Optional[str] = None
+    submitted_at: datetime
+    graded_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class AssignmentResponse(BaseModel):
+    id: UUID
+    course_id: UUID
+    course_title: Optional[str] = None
+    module_id: Optional[UUID] = None
+    title: str
+    instructions: str
+    due_at: datetime
+    max_points: int = 100
+    allow_late: bool = True
+    attachment_url: Optional[str] = None
+    created_at: datetime
+    is_overdue: bool = False
+    submission_count: int = 0
+    my_submission: Optional[AssignmentSubmissionResponse] = None
+    # Only populated for teachers reviewing a class list.
+    submissions: list[AssignmentSubmissionResponse] = []
+
+    class Config:
+        from_attributes = True
+
+
+class ResourceCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=255)
+    description: Optional[str] = Field(default=None, max_length=10_000)
+    resource_type: str = Field(default="link", pattern=r"^(link|pdf|note|video|dataset)$")
+    course_id: Optional[UUID] = None
+    url: Optional[str] = Field(default=None, max_length=2_000)
+    content: Optional[str] = Field(default=None, max_length=100_000)
+    tags: list[str] = Field(default_factory=list, max_length=20)
+
+    @field_validator("url", "content")
+    @classmethod
+    def non_empty(cls, value: Optional[str]):
+        return value.strip() if value and value.strip() else None
+
+
+class ResourceResponse(BaseModel):
+    id: UUID
+    course_id: Optional[UUID] = None
+    course_title: Optional[str] = None
+    created_by: Optional[UUID] = None
+    created_by_name: str = ""
+    title: str
+    description: Optional[str] = None
+    resource_type: str = "link"
+    url: Optional[str] = None
+    content: Optional[str] = None
+    tags: list[str] = []
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AbsenceCreate(BaseModel):
+    date_from: date
+    date_to: date
+    reason: str = Field(min_length=3, max_length=5_000)
+    course_id: Optional[UUID] = None
+
+    @field_validator("date_to")
+    @classmethod
+    def range_ordered(cls, value: date, info):
+        start = info.data.get("date_from")
+        if start is not None and value < start:
+            raise ValueError("date_to must not be before date_from")
+        return value
+
+
+class AbsenceReviewRequest(BaseModel):
+    status: str = Field(pattern=r"^(approved|rejected)$")
+    note: Optional[str] = Field(default=None, max_length=5_000)
+
+
+class AbsenceResponse(BaseModel):
+    id: UUID
+    user_id: UUID
+    student_name: str = ""
+    course_id: Optional[UUID] = None
+    date_from: date
+    date_to: date
+    reason: str
+    status: str = "pending"
+    review_note: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class UserSearchItem(BaseModel):
+    id: UUID
+    display_name: str
+    username: str
+    role: str
+    avatar_url: Optional[str] = None
