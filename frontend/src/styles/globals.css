@@ -1,0 +1,419 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 42 33% 97%;
+    --foreground: 135 15% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 135 15% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 135 15% 13%;
+    --primary: 155 45% 24%;
+    --primary-foreground: 42 33% 97%;
+    --primary-muted: 155 25% 45%;
+    --secondary: 36 55% 48%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-muted: 36 35% 65%;
+    --muted: 42 20% 90%;
+    --muted-foreground: 135 10% 45%;
+    --accent: 42 20% 90%;
+    --accent-foreground: 135 15% 13%;
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 155 55% 30%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 75% 50%;
+    --warning-foreground: 0 0% 100%;
+    --border: 42 15% 85%;
+    --input: 42 15% 88%;
+    --ring: 155 45% 24%;
+    --radius: 0.5rem;
+    --font-sans: 'Geist', 'Inter', system-ui, sans-serif;
+    --font-serif: 'Newsreader', 'Source Serif 4', Georgia, serif;
+    --font-mono: 'Geist Mono', 'JetBrains Mono', Menlo, Monaco, monospace;
+    --sidebar-background: 42 33% 98.5%;
+    --sidebar-foreground: 135 15% 13%;
+    --sidebar-primary: 155 45% 24%;
+    --sidebar-primary-foreground: 42 33% 97%;
+    --sidebar-accent: 42 20% 90%;
+    --sidebar-accent-foreground: 135 15% 13%;
+    --sidebar-border: 42 15% 85%;
+    --sidebar-ring: 155 45% 24%;
+  }
+
+  .dark {
+    --background: 135 15% 8%;
+    --foreground: 42 33% 95%;
+    --card: 135 15% 10%;
+    --card-foreground: 42 33% 95%;
+    --popover: 135 15% 10%;
+    --popover-foreground: 42 33% 95%;
+    --primary: 155 40% 55%;
+    --primary-foreground: 135 15% 8%;
+    --primary-muted: 155 25% 45%;
+    --secondary: 36 50% 55%;
+    --secondary-foreground: 135 15% 8%;
+    --secondary-muted: 36 30% 45%;
+    --muted: 135 10% 15%;
+    --muted-foreground: 42 15% 60%;
+    --accent: 135 10% 15%;
+    --accent-foreground: 42 33% 95%;
+    --destructive: 0 60% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 155 45% 50%;
+    --success-foreground: 135 15% 8%;
+    --warning: 36 70% 55%;
+    --warning-foreground: 135 15% 8%;
+    --border: 135 10% 20%;
+    --input: 135 10% 20%;
+    --ring: 155 40% 55%;
+    --sidebar-background: 135 15% 9%;
+    --sidebar-foreground: 42 33% 95%;
+    --sidebar-primary: 155 40% 55%;
+    --sidebar-primary-foreground: 135 15% 8%;
+    --sidebar-accent: 135 10% 15%;
+    --sidebar-accent-foreground: 42 33% 95%;
+    --sidebar-border: 135 10% 20%;
+    --sidebar-ring: 155 40% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    @apply bg-primary/20 text-primary;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+  ::-webkit-scrollbar-corner {
+    @apply bg-transparent;
+  }
+}
+
+@layer components {
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+  .focus-ring-inset {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset;
+  }
+  .focus-ring-offset-0 {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .animate-in {
+    animation: fade-in 150ms ease-out, slide-in-from-top 150ms ease-out;
+  }
+  .animate-out {
+    animation: fade-out 150ms ease-in, slide-in-from-top 150ms ease-in reverse;
+  }
+}
+
+@layer utilities {
+  .prose-custom {
+    @apply text-body-md text-foreground/90;
+  }
+  .prose-custom h1 {
+    @apply text-display-sm font-semibold text-foreground tracking-tight mb-4 mt-8 first:mt-0;
+  }
+  .prose-custom h2 {
+    @apply text-heading-xl font-semibold text-foreground tracking-tight mb-3 mt-6 first:mt-0;
+  }
+  .prose-custom h3 {
+    @apply text-heading-lg font-medium text-foreground mb-2 mt-5 first:mt-0;
+  }
+  .prose-custom h4 {
+    @apply text-heading-md font-medium text-foreground mb-2 mt-4 first:mt-0;
+  }
+  .prose-custom p {
+    @apply mb-4 leading-relaxed;
+  }
+  .prose-custom ul {
+    @apply list-disc list-inside mb-4 space-y-2;
+  }
+  .prose-custom ol {
+    @apply list-decimal list-inside mb-4 space-y-2;
+  }
+  .prose-custom li {
+    @apply text-body-md text-foreground/90;
+  }
+  .prose-custom blockquote {
+    @apply border-l-4 border-primary pl-4 italic text-foreground/80 my-4;
+  }
+  .prose-custom code {
+    @apply font-mono text-code-sm bg-muted px-1.5 py-0.5 rounded text-primary;
+  }
+  .prose-custom pre {
+    @apply bg-muted/50 p-4 rounded-lg overflow-x-auto mb-4;
+  }
+  .prose-custom pre code {
+    @apply bg-transparent p-0 text-body-sm text-foreground;
+  }
+  .prose-custom a {
+    @apply text-primary underline underline-offset-2 hover:text-primary/80;
+  }
+  .prose-custom table {
+    @apply w-full border-collapse mb-4 text-sm;
+  }
+  .prose-custom th {
+    @apply border border-border bg-muted px-3 py-2 text-left font-medium;
+  }
+  .prose-custom td {
+    @apply border border-border px-3 py-2;
+  }
+  .prose-custom hr {
+    @apply border-border my-8;
+  }
+  .prose-custom kbd {
+    @apply font-mono text-xs px-1.5 py-0.5 bg-muted border border-border rounded;
+  }
+  .prose-custom strong {
+    @apply font-semibold text-foreground;
+  }
+  .prose-custom em {
+    @apply italic;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-fast
+    focus-ring disabled:opacity-50 disabled:pointer-events-none
+    whitespace-nowrap;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary h-10 px-4 text-body-sm;
+  }
+  .btn-secondary {
+    @apply btn bg-secondary text-secondary-foreground hover:bg-secondary/90 active:bg-secondary h-10 px-4 text-body-sm;
+  }
+  .btn-outline {
+    @apply btn border border-border bg-background hover:bg-accent active:bg-accent h-10 px-4 text-body-sm;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent hover:bg-accent active:bg-accent h-10 px-4 text-body-sm;
+  }
+  .btn-destructive {
+    @apply btn bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive h-10 px-4 text-body-sm;
+  }
+  .btn-success {
+    @apply btn bg-success text-success-foreground hover:bg-success/90 active:bg-success h-10 px-4 text-body-sm;
+  }
+  .btn-sm {
+    @apply h-9 px-3 text-body-xs;
+  }
+  .btn-lg {
+    @apply h-11 px-6 text-body-md;
+  }
+  .btn-xl {
+    @apply h-12 px-8 text-body-lg;
+  }
+  .btn-icon {
+    @apply btn h-10 w-10 p-0;
+  }
+  .btn-icon-sm {
+    @apply btn h-9 w-9 p-0;
+  }
+  .btn-icon-lg {
+    @apply btn h-11 w-11 p-0;
+  }
+
+  .input {
+    @apply flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-body-sm
+    placeholder:text-muted-foreground focus-ring transition-colors
+    disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .input-lg {
+    @apply h-11 px-4 text-body-md;
+  }
+  .input-sm {
+    @apply h-9 px-2.5 text-body-xs;
+  }
+
+  .label {
+    @apply text-body-sm font-medium text-foreground mb-1.5 block;
+  }
+
+  .card {
+    @apply rounded-xl border border-border bg-card text-card-foreground shadow-subtle;
+  }
+  .card-hover {
+    @apply card transition-shadow hover:shadow-soft;
+  }
+  .card-header {
+    @apply flex flex-col space-y-1.5 p-6;
+  }
+  .card-title {
+    @apply text-heading-lg font-semibold tracking-tight;
+  }
+  .card-description {
+    @apply text-body-sm text-muted-foreground;
+  }
+  .card-content {
+    @apply p-6 pt-0;
+  }
+  .card-footer {
+    @apply flex items-center p-6 pt-0;
+  }
+
+  .sidebar-link {
+    @apply flex items-center gap-3 rounded-lg px-3 py-2.5 text-body-sm font-medium
+    transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
+    focus-ring relative;
+  }
+  .sidebar-link-active {
+    @apply bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90;
+  }
+  .sidebar-link-muted {
+    @apply text-sidebar-foreground/60 hover:text-sidebar-foreground;
+  }
+
+  .table-container {
+    @apply overflow-x-auto rounded-lg border border-border;
+  }
+  .table {
+    @apply w-full caption-bottom text-sm;
+  }
+  .table-header {
+    @apply border-border;
+  }
+  .table-body {
+    @apply border-border;
+  }
+  .table-row {
+    @apply border-border transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted;
+  }
+  .table-head {
+    @apply h-11 px-3 text-left align-middle font-medium text-muted-foreground bg-muted/50 border-b border-border;
+  }
+  .table-cell {
+    @apply p-3 align-middle border-b border-border;
+  }
+  .table-footer {
+    @apply border-t border-border bg-muted/50 font-medium;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-caption font-medium transition-colors;
+  }
+  .badge-primary {
+    @apply badge bg-primary/10 text-primary;
+  }
+  .badge-secondary {
+    @apply badge bg-secondary/10 text-secondary;
+  }
+  .badge-success {
+    @apply badge bg-success/10 text-success;
+  }
+  .badge-warning {
+    @apply badge bg-warning/10 text-warning;
+  }
+  .badge-destructive {
+    @apply badge bg-destructive/10 text-destructive;
+  }
+  .badge-muted {
+    @apply badge bg-muted text-muted-foreground;
+  }
+  .badge-outline {
+    @apply badge border border-border bg-transparent;
+  }
+
+  .divider {
+    @apply border-t border-border;
+  }
+  .divider-vertical {
+    @apply border-l border-border h-full;
+  }
+
+  .scroll-area {
+    @apply overflow-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border;
+  }
+
+  .prose-lesson {
+    @apply max-w-lesson prose-custom;
+  }
+
+  .accounting-table {
+    @apply w-full border-collapse text-sm font-mono;
+  }
+  .accounting-table th {
+    @apply border border-border px-3 py-2 text-left bg-muted font-medium;
+  }
+  .accounting-table td {
+    @apply border border-border px-3 py-2;
+  }
+  .accounting-table td.amount {
+    @apply text-right tabular-nums;
+  }
+  .accounting-table td.particulars {
+    @apply pl-8;
+  }
+  .accounting-table tr.total-row {
+    @apply bg-muted font-semibold;
+  }
+  .accounting-table tr.final-total {
+    @apply bg-muted/50 border-t-2 border-border font-bold;
+  }
+
+  .katex-display {
+    @apply overflow-x-auto my-4;
+  }
+  .katex {
+    @apply text-primary;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  @apply relative overflow-hidden bg-muted;
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--muted) / 0.5) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.toaster-custom {
+  @apply fixed bottom-6 right-6 z-50 flex flex-col gap-2;
+}
+
+@media (max-width: 640px) {
+  .toaster-custom {
+    @apply left-4 right-4 bottom-4;
+  }
+}
