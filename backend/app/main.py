@@ -1,9 +1,10 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import structlog
 import time
+from collections import defaultdict
 
 from app.core.config import settings
 from app.core.database import init_db, close_db
@@ -28,6 +29,9 @@ structlog.configure(
 )
 
 logger = structlog.get_logger()
+
+
+rate_limit_store: dict = defaultdict(list)
 
 
 @asynccontextmanager
@@ -55,20 +59,44 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Rate limiting middleware
+rate_limit_store: dict = defaultdict(list)
+
+
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    if settings.ENVIRONMENT == "production":
+        client_ip = request.client.host if request.client else "unknown"
+        current_time = time.time()
+
+        # Clean old entries
+        cutoff = current_time - settings.RATE_LIMIT_WINDOW
+        rate_limit_store[client_ip] = [t for t in rate_limit_store[client_ip] if t > cutoff]
+
+        if len(rate_limit_store[client_ip]) >= settings.RATE_LIMIT_REQUESTS:
+            raise HTTPException(
+                status_code=429,
+                detail="Rate limit exceeded. Please try again later."
+            )
+
+        rate_limit_store[client_ip].append(current_time)
+
+    return await call_next(request)
+
 
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start_time = time.time()
-    
+
     logger.info(
         "request_started",
         method=request.method,
         url=str(request.url),
         client_ip=request.client.host if request.client else None,
     )
-    
+
     response = await call_next(request)
-    
+
     process_time = time.time() - start_time
     logger.info(
         "request_completed",
@@ -77,7 +105,7 @@ async def log_requests(request: Request, call_next):
         status_code=response.status_code,
         process_time_ms=round(process_time * 1000, 2),
     )
-    
+
     return response
 
 

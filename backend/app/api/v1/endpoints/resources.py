@@ -57,6 +57,34 @@ async def upload_resource(
     if len(content) > settings.MAX_FILE_SIZE:
         raise HTTPException(status_code=400, detail="File too large")
 
+    # Validate MIME type
+    mime_type = file.content_type or "application/octet-stream"
+    if mime_type not in settings.ALLOWED_FILE_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"File type not allowed. Allowed types: {', '.join(settings.ALLOWED_FILE_TYPES)}"
+        )
+
+    # Validate file extension matches MIME type
+    file_ext = os.path.splitext(file.filename)[1].lower()
+    expected_extensions = {
+        "application/pdf": [".pdf"],
+        "image/png": [".png"],
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/gif": [".gif"],
+        "application/msword": [".doc"],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation": [".pptx"],
+        "text/plain": [".txt"],
+        "text/markdown": [".md"],
+    }
+    if mime_type in expected_extensions:
+        if file_ext not in expected_extensions[mime_type]:
+            raise HTTPException(
+                status_code=400,
+                detail=f"File extension {file_ext} does not match MIME type {mime_type}"
+            )
+
     with open(file_path, "wb") as f:
         f.write(content)
 
