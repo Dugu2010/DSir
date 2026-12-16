@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, Newsreader } from 'next/font/google';
-import './styles/globals.css';
+import '@/styles/globals.css';
 import { Providers } from './providers';
 
 const geistSans = Geist({

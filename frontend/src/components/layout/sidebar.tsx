@@ -37,14 +37,15 @@ const navigation = [
   { name: 'Resources', href: '/resources', icon: FolderOpen },
 ];
 
-export function Sidebar({ collapsed = false, onToggle }: { collapsed?: boolean; onToggle: () => void }) {
+export function Sidebar({ collapsed = false, onToggle, className }: { collapsed?: boolean; onToggle: () => void; className?: string }) {
   const pathname = usePathname();
 
   return (
     <aside
       className={cn(
         'fixed left-0 top-0 z-40 h-full border-r border-border bg-sidebar transition-all duration-normal',
-        collapsed ? 'w-[72px]' : 'w-[280px]'
+        collapsed ? 'w-[72px]' : 'w-[280px]',
+        className
       )}
       aria-label="Main navigation"
     >

@@ -350,7 +350,7 @@
   }
 
   .scroll-area {
-    @apply overflow-auto scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border;
+    @apply overflow-auto;
   }
 
   .prose-lesson {

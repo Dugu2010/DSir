@@ -8,6 +8,8 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   transpilePackages: ['@monaco-editor/react'],
+  // Silence Turbopack warning about webpack config
+  turbopack: {},
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {

@@ -681,7 +681,7 @@ export interface AIMessageMetadata {
   tokensUsed?: number;
   model?: string;
   provider?: string;
-  latencyMs?: number?
+  latencyMs?: number;
   confidence?: number;
   sources?: SourceReference[];
   suggestedActions?: AISuggestedAction[];

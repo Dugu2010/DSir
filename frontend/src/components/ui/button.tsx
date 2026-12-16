@@ -5,15 +5,15 @@ import { Slot } from '@radix-ui/react-slot';
 import { cn } from '@/lib/utils';
 
 export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    React.ComponentPropsWithoutRef<typeof Slot> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success';
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'icon';
   loading?: boolean;
+  asChild?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', loading, children, disabled, ...props }, ref) => {
+  ({ className, variant = 'primary', size = 'md', loading, asChild = false, children, disabled, ...props }, ref) => {
     const baseStyles = 'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-fast focus-ring disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
     
     const variants = {
@@ -33,10 +33,17 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       icon: 'h-10 w-10 p-0',
     };
 
+    const Comp = asChild ? Slot : 'button';
+
     return (
-      <ButtonPrimitive
+      <Comp
         ref={ref}
-        className={cn(baseStyles, variants[variant], sizes[size], className)}
+        className={cn(
+          'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-fast focus-ring disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap',
+          variants[variant],
+          sizes[size],
+          className
+        )}
         disabled={disabled || loading}
         {...props}
       >
@@ -64,20 +71,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           </svg>
         )}
         {children}
-      </ButtonPrimitive>
+      </Comp>
     );
   }
 );
 
-const ButtonPrimitive = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ className, children, ...props }, ref) => (
-    <button ref={ref} className={cn('btn', className)} {...props}>
-      {children}
-    </button>
-  )
-);
-
-ButtonPrimitive.displayName = 'ButtonPrimitive';
 Button.displayName = 'Button';
 
 export { Button };

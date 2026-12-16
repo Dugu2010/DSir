@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-const config: Config = {
+export default {
   darkMode: ['class'],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -96,8 +96,8 @@ const config: Config = {
         'body-sm': ['0.875rem', { lineHeight: '1.55' }],
         'body-xs': ['0.8125rem', { lineHeight: '1.5' }],
         'caption': ['0.75rem', { lineHeight: '1.5', letterSpacing: '0.01em' }],
-        'code-sm': ['0.8125rem', { lineHeight: '1.6', fontFamily: 'var(--font-mono)' }],
-        'code-md': ['0.875rem', { lineHeight: '1.65', fontFamily: 'var(--font-mono)' }],
+        'code-sm': ['0.8125rem', { lineHeight: '1.6' }],
+        'code-md': ['0.875rem', { lineHeight: '1.65' }],
       },
       spacing: {
         '0.5': '0.125rem',
@@ -228,9 +228,19 @@ const config: Config = {
       backgroundImage: {
         'shimmer': 'linear-gradient(90deg, transparent, hsl(var(--muted) / 0.5), transparent)',
       },
+      scrollbarWidth: {
+        thin: 'thin',
+        none: 'none',
+        auto: 'auto',
+      },
+      scrollbarColor: {
+        default: 'hsl(var(--border)) transparent',
+        thumb: 'hsl(var(--border))',
+        track: 'transparent',
+      },
     },
   },
-  plugins: [require('tailwindcss-animate')],
-};
-
-export default config;
+  plugins: [
+    require('tailwindcss-animate'),
+  ],
+} satisfies Config;

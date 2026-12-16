@@ -176,11 +176,15 @@ export default function TodayPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/planner">View Full Planner</Link>
+          <Button variant="outline" size="sm">
+            <a href="/planner" className="flex items-center gap-2">
+              <span className="underline">View Full Planner</span>
+            </a>
           </Button>
-          <Button size="sm" asChild>
-            <Link href="/practice">Start Practice</Link>
+          <Button size="sm">
+            <a href="/practice" className="flex items-center gap-2">
+              <span className="underline">Start Practice</span>
+            </a>
           </Button>
         </div>
       </div>
@@ -299,7 +303,7 @@ export default function TodayPage() {
               <CardContent className="p-4 pt-0">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Badge variant={subjectColors[todayData.continue_learning.subject_code] || 'outline'}>
+                    <Badge className={subjectColors[todayData.continue_learning.subject_code] || 'badge-outline'}>
                       {todayData.continue_learning.subject_code.replace('_', ' ')}
                     </Badge>
                     <div className="hidden sm:block w-32">
@@ -314,8 +318,10 @@ export default function TodayPage() {
                       {todayData.continue_learning.progress_percentage}%
                     </span>
                   </div>
-                  <Button size="sm" asChild>
-                    <Link href={`/learn/${todayData.continue_learning.id}`}>Continue</Link>
+                  <Button size="sm">
+                    <a href={`/learn/${todayData.continue_learning.id}`} className="flex items-center gap-2">
+                      <span className="underline">Continue</span>
+                    </a>
                   </Button>
                 </div>
               </CardContent>
@@ -338,7 +344,7 @@ export default function TodayPage() {
                         <div className="flex-1 min-w-0">
                           <h4 className="font-medium text-body-md">{topic.topic_name}</h4>
                           <div className="flex items-center gap-2 mt-1">
-                            <Badge variant={subjectColors[topic.subject_code] || 'outline'}>
+                            <Badge className={subjectColors[topic.subject_code] || 'badge-outline'}>
                               {topic.subject_code.replace('_', ' ')}
                             </Badge>
                             <Badge variant="outline">{topic.mastery_level.replace('_', ' ')}</Badge>
@@ -387,16 +393,16 @@ export default function TodayPage() {
                               {formatRelativeTime(exam.start_at)}
                             </span>
                             {exam.subject_code && (
-                              <Badge variant={subjectColors[exam.subject_code] || 'outline'} className="ml-2">
+                              <Badge className={subjectColors[exam.subject_code] || 'badge-outline ml-2'}>
                                 {exam.subject_code.replace('_', ' ')}
                               </Badge>
                             )}
                           </div>
                         </div>
-                        <Button variant="ghost" size="icon" asChild>
-                          <Link href={`/examinations/${exam.id}`}>
+                        <Button variant="ghost" size="icon">
+                          <a href={`/examinations/${exam.id}`} className="flex items-center gap-2">
                             <ChevronRight className="h-4 w-4" />
-                          </Link>
+                          </a>
                         </Button>
                       </div>
                     </li>
@@ -436,8 +442,10 @@ export default function TodayPage() {
                 </div>
               </div>
               <Separator />
-              <Button variant="outline" className="w-full" asChild>
-                <Link href="/revision">Start Revision Session</Link>
+              <Button variant="outline" className="w-full">
+                <a href="/revision" className="flex items-center justify-center">
+                  <span className="underline">Start Revision Session</span>
+                </a>
               </Button>
             </CardContent>
           </Card>
@@ -450,8 +458,10 @@ export default function TodayPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <Button variant="outline" className="w-full" asChild>
-                <Link href="/mistakes">Review Mistake Notebook</Link>
+              <Button variant="outline" className="w-full">
+                <a href="/mistakes" className="flex items-center justify-center">
+                  <span className="underline">Review Mistake Notebook</span>
+                </a>
               </Button>
             </CardContent>
           </Card>
