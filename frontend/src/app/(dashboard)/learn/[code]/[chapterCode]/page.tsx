@@ -1,12 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, BookOpen, Play, FileText } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChevronRight, Play, FileText } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface ChapterPageProps {
   params: { code: string; chapterCode: string };

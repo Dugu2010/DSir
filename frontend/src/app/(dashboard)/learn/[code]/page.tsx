@@ -1,12 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, BookOpen, AlertTriangle } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChevronRight, AlertTriangle } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 const SUBJECT_CHAPTERS: Record<string, Array<{ code: string; name: string; topics: number; marks?: number }>> = {
   ACCOUNTANCY: [

@@ -82,7 +82,7 @@ export default function PlannerPage() {
               {allSubjects.map((s) => (
                 <Button
                   key={s}
-                  variant={subjects.includes(s) ? 'default' : 'outline'}
+                  variant={subjects.includes(s) ? 'outline' : 'ghost'}
                   size="sm"
                   onClick={() => toggleSubject(s)}
                   className="text-left justify-start w-full"

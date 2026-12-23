@@ -23,7 +23,7 @@ export default function PracticePage() {
         subject_code: subject || undefined,
         question_count: count,
       });
-      setQuestions(res || []);
+      setQuestions(Array.isArray(res) ? res : []);
     } catch (e) {
       console.error('Failed to start practice', e);
     } finally {

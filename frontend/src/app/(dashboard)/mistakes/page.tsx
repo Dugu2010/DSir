@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,7 +19,7 @@ export default function MistakesPage() {
   const loadMistakes = async () => {
     try {
       const data = await progressApi.mistakes();
-      setMistakes(data || []);
+      setMistakes(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error('Failed to load mistakes', e);
     } finally {

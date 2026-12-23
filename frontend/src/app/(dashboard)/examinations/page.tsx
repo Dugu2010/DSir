@@ -2,13 +2,17 @@
 
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { FileText, Clock, RefreshCw } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { examinationApi } from '@/lib/api';
 
-export default function ExaminationsPage() {
+interface ExaminationsPageProps {
+  searchParams?: { [key: string]: string | string[] | undefined };
+}
+
+export default function ExaminationsPage({ searchParams }: ExaminationsPageProps) {
   const [exams, setExams] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -19,7 +23,7 @@ export default function ExaminationsPage() {
   const loadExams = async () => {
     try {
       const data = await examinationApi.list();
-      setExams(data || []);
+      setExams(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error('Failed to load examinations', e);
     } finally {

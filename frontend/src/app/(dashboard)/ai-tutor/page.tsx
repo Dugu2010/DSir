@@ -1,21 +1,21 @@
 'use client';
 
 import * as React from 'react';
-import { useEffect, useState, ref } from 'react';
-import { Bot, Send, Image, FileText, Maximize, Minimize, MessageCircle } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useEffect, useState } from 'react';
+import { Send, MessageCircle } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
-  images?: any[];
+  images?: string[];
 }
 
 export default function AITutorPage() {
@@ -89,10 +89,10 @@ export default function AITutorPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={visionCapable === true ? 'default' : 'secondary'}>
+          <Badge variant={visionCapable === true ? 'secondary' : 'outline'}>
             {visionCapable === true ? 'Vision Enabled' : 'Text Mode'}
           </Badge>
-          <Select value={mode} onValueChange={setMode} className="w-48">
+          <Select value={mode} onValueChange={setMode}>
             <SelectTrigger>
               <SelectValue placeholder={mode} />
             </SelectTrigger>

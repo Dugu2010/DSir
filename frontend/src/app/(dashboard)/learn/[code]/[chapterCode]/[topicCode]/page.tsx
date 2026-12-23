@@ -1,10 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, BookOpen, FileText, Play, CheckCircle2 } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChevronRight, FileText, Play } from 'lucide-react';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -17,7 +16,6 @@ interface TopicPageProps {
 export default function TopicPage({ params }: TopicPageProps) {
   const subjectCode = params.code;
   const chapterCode = params.chapterCode;
-  const topicCode = params.topicCode;
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">

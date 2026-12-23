@@ -1,16 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  BookOpen,
-  Briefcase,
-  TrendingUp,
-  Book,
-  Code,
-  ChevronRight,
-} from 'lucide-react';
+import { BookOpen, Briefcase, TrendingUp, Book, Code } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
