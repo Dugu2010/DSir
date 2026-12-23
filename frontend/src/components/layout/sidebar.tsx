@@ -16,6 +16,7 @@ import {
   FolderOpen,
   ChevronLeft,
   ChevronRight,
+  AlertTriangle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -30,6 +31,7 @@ const navigation = [
   { name: 'Planner', href: '/planner', icon: Calendar },
   { name: 'AI Tutor', href: '/ai-tutor', icon: Bot },
   { name: 'Progress', href: '/progress', icon: BarChart3 },
+  { name: 'Mistakes', href: '/mistakes', icon: AlertTriangle },
   { name: 'Resources', href: '/resources', icon: FolderOpen },
 ];
 
