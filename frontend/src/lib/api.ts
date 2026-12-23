@@ -52,4 +52,34 @@ export const api = {
   delete: <T>(endpoint: string) => fetchApi<T>(endpoint, { method: 'DELETE' }),
 };
 
+export const progressApi = {
+  dashboard: () => api.get('/progress/dashboard'),
+  stats: () => api.get('/progress/stats'),
+  mastery: () => api.get('/progress/mastery'),
+  subjectMastery: (subjectCode: string) =>
+    api.get(`/progress/mastery/${subjectCode}`),
+  activity: (days?: number) =>
+    api.get(`/progress/activity?days=${days ?? 30}`),
+  mistakes: (resolved?: boolean) =>
+    api.get(`/progress/mistakes${resolved !== undefined ? `?resolved=${resolved}` : ''}`),
+  resolveMistake: (mistakeId: string) =>
+    api.post(`/progress/mistakes/${mistakeId}/resolve`, {}),
+};
+
+export const practiceApi = {
+  session: (body: unknown) => api.post('/practice/session', body),
+  attempt: (body: unknown) => api.post('/practice/attempt', body),
+  getAttempt: (attemptId: string) => api.get(`/practice/attempts/${attemptId}`),
+};
+
+export const examinationApi = {
+  create: (body: unknown) => api.post('/examinations', body),
+  list: (status?: string) =>
+    api.get(`/examinations${status ? `?status=${status}` : ''}`),
+  get: (examId: string) => api.get(`/examinations/${examId}`),
+  start: (examId: string) => api.post(`/examinations/${examId}/start`, {}),
+  submit: (examId: string, answers: unknown[]) =>
+    api.post(`/examinations/${examId}/submit`, { answers }),
+};
+
 export { ApiError };

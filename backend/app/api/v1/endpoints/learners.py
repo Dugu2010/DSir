@@ -8,12 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.api.v1.endpoints.auth import get_current_user_id
 from app.models.learner import LearnerProfile
-from app.models.curriculum import MasteryRecord
+from app.models.curriculum import MasteryRecord, CurriculumNode
 from app.models.question import Attempt
 from app.models.revision import RevisionCard
 from app.models.mistake import MistakeRecord
 from app.models.planner import StudyPlan, PlanItem
 from app.models.planner import CalendarEvent
+from app.models.enums import SubjectCode, CurriculumNodeType
 
 router = APIRouter()
 
@@ -215,6 +216,66 @@ async def get_dashboard_data(
     )
     continue_learning = continue_learning_result.scalar_one_or_none()
     
+    # ---- Weak topics ----
+    weak_topics_result = await db.execute(
+        select(MasteryRecord, CurriculumNode).join(
+            CurriculumNode, MasteryRecord.node_id == CurriculumNode.id
+        ).where(
+            MasteryRecord.learner_id == learner.id,
+            MasteryRecord.evidence_count >= 2,
+            CurriculumNode.type == "TOPIC",
+        ).order_by(MasteryRecord.score.asc()).limit(5)
+    )
+    weak_topics = []
+    for mastery_row, node_row in weak_topics_result.all():
+        weak_topics.append({
+            "topic_id": str(node_row.id),
+            "topic_name": node_row.name,
+            "subject_code": node_row.subject_code.value,
+            "mastery_level": mastery_row.level.value,
+            "mistake_count": 0,
+            "last_attempt_at": mastery_row.last_assessed_at.isoformat() if mastery_row.last_assessed_at else None,
+        })
+
+    # ---- Study streak ----
+    now = datetime.now(timezone.utc)
+    today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    week_start = today_start - timedelta(days=today_start.weekday())
+    
+    # Activity dates (last 30 days)
+    activity_result = await db.execute(
+        select(Attempt.started_at).where(
+            Attempt.learner_id == learner.id,
+            Attempt.started_at >= today_start - timedelta(days=30),
+        )
+    )
+    activity_dates = set()
+    for a in activity_result.scalars().all():
+        activity_dates.add(a.started_at.date())
+
+    streak = 0
+    check_date = now.date()
+    while check_date in activity_dates:
+        streak += 1
+        check_date -= timedelta(days=1)
+
+    # ---- Time spent today/week ----
+    time_today_result = await db.execute(
+        select(func.sum(Attempt.time_spent_seconds)).where(
+            Attempt.learner_id == learner.id,
+            Attempt.started_at >= today_start,
+        )
+    )
+    time_today = time_today_result.scalar() or 0
+
+    time_week_result = await db.execute(
+        select(func.sum(Attempt.time_spent_seconds)).where(
+            Attempt.learner_id == learner.id,
+            Attempt.started_at >= week_start,
+        )
+    )
+    time_week = time_week_result.scalar() or 0
+
     return {
         "learner": {
             "name": learner.name,
@@ -230,7 +291,11 @@ async def get_dashboard_data(
             "due_revision_count": due_revision,
             "overdue_revision_count": overdue_revision,
             "unresolved_mistakes": unresolved_mistakes,
+            "study_streak_days": streak,
+            "total_study_minutes_today": round(time_today / 60, 1),
+            "total_study_minutes_week": round(time_week / 60, 1),
         },
+        "weak_topics": weak_topics,
         "upcoming_exams": [
             {
                 "id": str(e.id),
