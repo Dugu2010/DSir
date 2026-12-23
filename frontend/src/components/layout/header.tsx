@@ -2,12 +2,10 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel } from '@radix-ui/react-dropdown-menu';
 import { Settings, User, LogOut, Bell, HelpCircle, Command } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
 
 export function Header({ onMenuClick }: { onMenuClick: () => void }) {
   return (

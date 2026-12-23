@@ -14,16 +14,12 @@ import {
   Bot,
   BarChart3,
   FolderOpen,
-  Settings,
   ChevronLeft,
   ChevronRight,
-  User,
-  Bell,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 
 const navigation = [
   { name: 'Today', href: '/dashboard', icon: Home },

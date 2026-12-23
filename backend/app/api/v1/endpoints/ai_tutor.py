@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -364,7 +364,7 @@ async def send_message_sync(
     )
     db.add(assistant_message)
 
-    conversation.updated_at = datetime.utcnow()
+    conversation.updated_at = datetime.now(timezone.utc)
     await db.commit()
     await db.refresh(user_message)
     await db.refresh(assistant_message)

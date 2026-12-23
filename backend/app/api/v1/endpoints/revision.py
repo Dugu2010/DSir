@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -39,7 +39,7 @@ async def get_due_revision(
     if not learner:
         raise HTTPException(status_code=404, detail="Learner profile not found")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     result = await db.execute(
         select(RevisionCard).where(
             RevisionCard.learner_id == learner.id,
@@ -91,7 +91,7 @@ async def submit_review(
 
     # Simple FSRS update (simplified)
     new_state = {
-        "due": datetime.utcnow().isoformat(),
+        "due": datetime.now(timezone.utc).isoformat(),
         "stability": previous_state.get("stability", 0),
         "difficulty": previous_state.get("difficulty", 0),
         "elapsed_days": previous_state.get("elapsed_days", 0),
@@ -99,7 +99,7 @@ async def submit_review(
         "reps": previous_state.get("reps", 0) + 1,
         "lapses": previous_state.get("lapses", 0) + (1 if rating < 3 else 0),
         "state": previous_state.get("state", 0),
-        "last_review": datetime.utcnow().isoformat(),
+        "last_review": datetime.now(timezone.utc).isoformat(),
     }
 
     card.fsrs_state = new_state
@@ -128,7 +128,7 @@ async def get_revision_stats(user_id: str = Depends(get_current_user_id), db: As
     if not learner:
         raise HTTPException(status_code=404, detail="Learner profile not found")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
 
     due_today_result = await db.execute(

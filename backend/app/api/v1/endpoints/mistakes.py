@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -145,7 +145,7 @@ async def resolve_mistake(
         raise HTTPException(status_code=404, detail="Mistake record not found")
 
     mistake.is_resolved = True
-    mistake.resolved_at = datetime.utcnow()
+    mistake.resolved_at = datetime.now(timezone.utc)
     mistake.resolution_note = resolution_note
 
     await db.commit()

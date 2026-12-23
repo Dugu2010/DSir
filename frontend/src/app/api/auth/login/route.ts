@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       token_type: data.token_type,
       expires_in: data.expires_in,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { success: false, error: { code: 'SERVER_ERROR', message: 'Internal server error' } },
       { status: 500 }

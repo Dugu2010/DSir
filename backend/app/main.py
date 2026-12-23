@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 import structlog
 import time
 from collections import defaultdict
+from datetime import timezone, datetime
 
 from app.core.config import settings
 from app.core.database import init_db, close_db
@@ -29,9 +30,6 @@ structlog.configure(
 )
 
 logger = structlog.get_logger()
-
-
-rate_limit_store: dict = defaultdict(list)
 
 
 @asynccontextmanager
@@ -61,6 +59,7 @@ app.add_middleware(
 
 # Rate limiting middleware
 rate_limit_store: dict = defaultdict(list)
+auth_rate_limit_store: dict = defaultdict(list)
 
 
 @app.middleware("http")
@@ -69,19 +68,45 @@ async def rate_limit_middleware(request: Request, call_next):
         client_ip = request.client.host if request.client else "unknown"
         current_time = time.time()
 
-        # Clean old entries
-        cutoff = current_time - settings.RATE_LIMIT_WINDOW
-        rate_limit_store[client_ip] = [t for t in rate_limit_store[client_ip] if t > cutoff]
+        # Auth endpoints have stricter rate limiting
+        is_auth_endpoint = request.url.path.startswith(f"{settings.API_V1_STR}/auth/")
+        store = auth_rate_limit_store if is_auth_endpoint else rate_limit_store
+        limit = settings.AUTH_RATE_LIMIT_REQUESTS if is_auth_endpoint else settings.RATE_LIMIT_REQUESTS
+        window = settings.AUTH_RATE_LIMIT_WINDOW if is_auth_endpoint else settings.RATE_LIMIT_WINDOW
 
-        if len(rate_limit_store[client_ip]) >= settings.RATE_LIMIT_REQUESTS:
+        # Clean old entries
+        cutoff = current_time - window
+        store[client_ip] = [t for t in store[client_ip] if t > cutoff]
+
+        if len(store[client_ip]) >= limit:
             raise HTTPException(
                 status_code=429,
                 detail="Rate limit exceeded. Please try again later."
             )
 
-        rate_limit_store[client_ip].append(current_time)
+        store[client_ip].append(current_time)
 
     return await call_next(request)
+
+
+# Security headers middleware
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    if settings.SECURITY_HEADERS:
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: https:; "
+            "connect-src 'self' http://localhost:8000 ws://localhost:8000;"
+        )
+    return response
 
 
 @app.middleware("http")

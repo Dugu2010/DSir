@@ -14,8 +14,6 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'md', loading, asChild = false, children, disabled, ...props }, ref) => {
-    const baseStyles = 'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-fast focus-ring disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap';
-    
     const variants = {
       primary: 'bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary',
       secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/90 active:bg-secondary',

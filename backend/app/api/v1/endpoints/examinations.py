@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -203,7 +203,7 @@ async def start_examination(
     if exam.status not in ["DRAFT", "SCHEDULED"]:
         raise HTTPException(status_code=400, detail="Examination already started or completed")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     exam.status = "IN_PROGRESS"
     exam.started_at = now
     exam.time_remaining_seconds = exam.duration_minutes * 60
@@ -237,7 +237,7 @@ async def submit_examination(
         raise HTTPException(status_code=400, detail="Examination not in progress")
 
     exam.status = "COMPLETED"
-    exam.completed_at = datetime.utcnow()
+    exam.completed_at = datetime.now(timezone.utc)
     exam.time_remaining_seconds = 0
     await db.commit()
     await db.refresh(exam)

@@ -32,7 +32,7 @@ async function proxyRequest(request: NextRequest, path: string) {
         'Content-Type': response.headers.get('Content-Type') || 'application/json',
       },
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { success: false, error: { code: 'PROXY_ERROR', message: 'Failed to reach backend' } },
       { status: 502 }
@@ -65,6 +65,6 @@ export async function PATCH(request: NextRequest) {
   return proxyRequest(request, path.substring(1) || '');
 }
 
-export async function OPTIONS(request: NextRequest) {
+export async function OPTIONS(_request: NextRequest) {
   return new NextResponse(null, { status: 200 });
 }

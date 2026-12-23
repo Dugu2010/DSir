@@ -22,7 +22,8 @@ class Settings(BaseSettings):
         description="Redis connection string"
     )
     
-    SECRET_KEY: str = Field(
+    SECRET_KEY: Optional[str] = Field(
+        default=None,
         description="Secret key for JWT tokens (required in production)"
     )
     
@@ -57,6 +58,8 @@ class Settings(BaseSettings):
     # Security
     RATE_LIMIT_REQUESTS: int = Field(default=100, description="Requests per minute per IP")
     RATE_LIMIT_WINDOW: int = Field(default=60, description="Rate limit window in seconds")
+    AUTH_RATE_LIMIT_REQUESTS: int = Field(default=5, description="Auth requests per minute per IP")
+    AUTH_RATE_LIMIT_WINDOW: int = Field(default=60, description="Auth rate limit window in seconds")
     
     # Demo Mode
     DEMO_MODE: bool = Field(default=False, description="Enable demo user creation")
@@ -65,6 +68,9 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = Field(default="development", description="Environment: development, staging, production")
     
     LOG_LEVEL: str = "INFO"
+    
+    # Security Headers
+    SECURITY_HEADERS: bool = Field(default=True, description="Enable security headers middleware")
     
     @field_validator("SECRET_KEY")
     @classmethod
@@ -75,6 +81,10 @@ class Settings(BaseSettings):
                 raise ValueError("SECRET_KEY is required in production environment")
             # Generate a random key for development
             return secrets.token_urlsafe(32)
+        # Warn if using default/insecure key in production
+        env = os.getenv("ENVIRONMENT", "development")
+        if env == "production" and v in ("your-super-secret-key-change-in-production", "dev-secret-key"):
+            raise ValueError("SECRET_KEY must not use default value in production")
         return v
     
     @field_validator("CORS_ORIGINS")

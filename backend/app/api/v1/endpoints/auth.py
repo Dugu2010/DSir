@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from jose import jwt, JWTError
 from passlib.context import CryptContext
 import structlog
@@ -80,9 +80,9 @@ def get_password_hash(password: str) -> str:
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     to_encode = data.copy()
     if expires_delta:
-        expire = datetime.utcnow() + expires_delta
+        expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
     return encoded_jwt
@@ -233,7 +233,7 @@ async def login(
     if not user.is_active:
         raise HTTPException(status_code=400, detail="Account is deactivated")
     
-    user.last_login_at = datetime.utcnow()
+    user.last_login_at = datetime.now(timezone.utc)
     await db.commit()
     
     access_token = create_access_token(data={"sub": str(user.id)})
@@ -278,7 +278,7 @@ async def complete_onboarding(
     learner.stream = profile_data.stream
     learner.subjects = profile_data.subjects
     learner.onboarding_completed = True
-    learner.onboarding_completed_at = datetime.utcnow()
+    learner.onboarding_completed_at = datetime.now(timezone.utc)
     
     await db.commit()
     await db.refresh(learner)

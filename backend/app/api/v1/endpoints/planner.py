@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -136,7 +136,7 @@ async def get_today_plan(
     if not learner:
         raise HTTPException(status_code=404, detail="Learner profile not found")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     today_end = today_start + timedelta(days=1)
 
@@ -192,7 +192,7 @@ async def update_plan_item(
 
     update_data = {"status": PlanItemStatus(status)}
     if status == "COMPLETED":
-        item.completed_at = datetime.utcnow()
+        item.completed_at = datetime.now(timezone.utc)
         if actual_minutes:
             item.actual_minutes = actual_minutes
 

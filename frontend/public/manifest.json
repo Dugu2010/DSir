@@ -1,0 +1,22 @@
+{
+  "name": "DSir — Learn. Practice. Master.",
+  "short_name": "DSir",
+  "description": "AI-powered adaptive learning platform for CBSE Commerce students",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#3B8354",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "32x32",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

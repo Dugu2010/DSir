@@ -531,14 +531,3 @@ def get_ai_service() -> AITutoringService:
     if _ai_service is None:
         _ai_service = AITutoringService()
     return _ai_service
-
-
-# Global service instance
-_ai_service: Optional[AITutoringService] = None
-
-
-def get_ai_service() -> AITutoringService:
-    global _ai_service
-    if _ai_service is None:
-        _ai_service = AITutoringService()
-    return _ai_service

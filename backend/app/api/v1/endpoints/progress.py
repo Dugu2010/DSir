@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -154,7 +154,7 @@ async def get_activity_heatmap(
     if not learner:
         raise HTTPException(status_code=404, detail="Learner profile not found")
 
-    start_date = datetime.utcnow() - timedelta(days=days)
+    start_date = datetime.now(timezone.utc) - timedelta(days=days)
 
     attempts_result = await db.execute(
         select(Attempt.started_at).where(
@@ -184,7 +184,7 @@ async def get_progress_stats(
     if not learner:
         raise HTTPException(status_code=404, detail="Learner profile not found")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     week_start = now - timedelta(days=now.weekday())
     month_start = now.replace(day=1)
 

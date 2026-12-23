@@ -1,13 +1,14 @@
 import asyncio
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timezone
 from passlib.context import CryptContext
 
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
 from app.core.database import ASYNC_DATABASE_URL
+from app.core.config import settings
 from app.models.base import Base
 from app.models.user import User
 from app.models.learner import LearnerProfile
@@ -192,49 +193,332 @@ ACCOUNTANCY_CURRICULUM = {
     ],
 }
 
-# Placeholder curricula for other subjects - to be populated with official syllabus
+# Placeholder curricula for other subjects - based on CBSE Class XI syllabus
 OTHER_SUBJECTS_CURRICULUM = {
     "BUSINESS_STUDIES": {
         "code": "BUSINESS_STUDIES",
         "name": "Business Studies",
         "units": [
-            {"code": "UNIT_1", "name": "Nature and Purpose of Business", "chapters": []},
-            {"code": "UNIT_2", "name": "Forms of Business Organisations", "chapters": []},
-            {"code": "UNIT_3", "name": "Private, Public and Global Enterprises", "chapters": []},
-            {"code": "UNIT_4", "name": "Business Services", "chapters": []},
-            {"code": "UNIT_5", "name": "Emerging Modes of Business", "chapters": []},
-            {"code": "UNIT_6", "name": "Social Responsibility and Business Ethics", "chapters": []},
+            {
+                "code": "UNIT_1",
+                "name": "Nature and Purpose of Business",
+                "chapters": [
+                    {
+                        "code": "CH_1",
+                        "name": "Nature and Purpose of Business",
+                        "topics": [
+                            {"code": "T_1_1", "name": "Concept of Business"},
+                            {"code": "T_1_2", "name": "Business, Profession and Employment"},
+                            {"code": "T_1_3", "name": "Objectives of Business"},
+                            {"code": "T_1_4", "name": "Business Risks"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_2",
+                "name": "Forms of Business Organisations",
+                "chapters": [
+                    {
+                        "code": "CH_2",
+                        "name": "Forms of Business Organisations",
+                        "topics": [
+                            {"code": "T_2_1", "name": "Sole Proprietorship"},
+                            {"code": "T_2_2", "name": "Partnership"},
+                            {"code": "T_2_3", "name": "Joint Hindu Family Business"},
+                            {"code": "T_2_4", "name": "Cooperative Societies"},
+                            {"code": "T_2_5", "name": "Company"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_3",
+                "name": "Private, Public and Global Enterprises",
+                "chapters": [
+                    {
+                        "code": "CH_3",
+                        "name": "Private, Public and Global Enterprises",
+                        "topics": [
+                            {"code": "T_3_1", "name": "Private Sector and Public Sector"},
+                            {"code": "T_3_2", "name": "Forms of Public Sector Enterprises"},
+                            {"code": "T_3_3", "name": "Global Enterprises"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_4",
+                "name": "Business Services",
+                "chapters": [
+                    {
+                        "code": "CH_4",
+                        "name": "Business Services",
+                        "topics": [
+                            {"code": "T_4_1", "name": "Nature of Business Services"},
+                            {"code": "T_4_2", "name": "Banking"},
+                            {"code": "T_4_3", "name": "Insurance"},
+                            {"code": "T_4_4", "name": "Communication Services"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_5",
+                "name": "Emerging Modes of Business",
+                "chapters": [
+                    {
+                        "code": "CH_5",
+                        "name": "Emerging Modes of Business",
+                        "topics": [
+                            {"code": "T_5_1", "name": "E-Business"},
+                            {"code": "T_5_2", "name": "Outsourcing"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_6",
+                "name": "Social Responsibility and Business Ethics",
+                "chapters": [
+                    {
+                        "code": "CH_6",
+                        "name": "Social Responsibility and Business Ethics",
+                        "topics": [
+                            {"code": "T_6_1", "name": "Social Responsibility"},
+                            {"code": "T_6_2", "name": "Business Ethics"},
+                        ],
+                    },
+                ],
+            },
         ],
     },
     "ECONOMICS": {
         "code": "ECONOMICS",
         "name": "Economics",
         "units": [
-            {"code": "UNIT_1", "name": "Introduction to Microeconomics", "chapters": []},
-            {"code": "UNIT_2", "name": "Consumer Equilibrium and Demand", "chapters": []},
-            {"code": "UNIT_3", "name": "Producer Behaviour and Supply", "chapters": []},
-            {"code": "UNIT_4", "name": "Forms of Market and Price Determination", "chapters": []},
-            {"code": "UNIT_5", "name": "Simple Applications of Demand and Supply", "chapters": []},
+            {
+                "code": "UNIT_1",
+                "name": "Introduction to Microeconomics",
+                "chapters": [
+                    {
+                        "code": "CH_1",
+                        "name": "Introduction",
+                        "topics": [
+                            {"code": "T_1_1", "name": "Meaning of Economics"},
+                            {"code": "T_1_2", "name": "Central Problems of an Economy"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_2",
+                "name": "Consumer Equilibrium and Demand",
+                "chapters": [
+                    {
+                        "code": "CH_2",
+                        "name": "Consumer Equilibrium and Demand",
+                        "topics": [
+                            {"code": "T_2_1", "name": "Consumer's Equilibrium"},
+                            {"code": "T_2_2", "name": "Demand"},
+                            {"code": "T_2_3", "name": "Elasticity of Demand"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_3",
+                "name": "Producer Behaviour and Supply",
+                "chapters": [
+                    {
+                        "code": "CH_3",
+                        "name": "Producer Behaviour and Supply",
+                        "topics": [
+                            {"code": "T_3_1", "name": "Production Function"},
+                            {"code": "T_3_2", "name": "Cost"},
+                            {"code": "T_3_3", "name": "Revenue"},
+                            {"code": "T_3_4", "name": "Supply"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_4",
+                "name": "Forms of Market and Price Determination",
+                "chapters": [
+                    {
+                        "code": "CH_4",
+                        "name": "Forms of Market and Price Determination",
+                        "topics": [
+                            {"code": "T_4_1", "name": "Perfect Competition"},
+                            {"code": "T_4_2", "name": "Monopoly"},
+                            {"code": "T_4_3", "name": "Price Determination"},
+                        ],
+                    },
+                ],
+            },
         ],
     },
     "ENGLISH_CORE": {
         "code": "ENGLISH_CORE",
         "name": "English Core",
         "units": [
-            {"code": "UNIT_1", "name": "Reading Comprehension", "chapters": []},
-            {"code": "UNIT_2", "name": "Creative Writing Skills", "chapters": []},
-            {"code": "UNIT_3", "name": "Literature - Hornbill", "chapters": []},
-            {"code": "UNIT_4", "name": "Literature - Snapshots", "chapters": []},
+            {
+                "code": "UNIT_1",
+                "name": "Reading Comprehension",
+                "chapters": [
+                    {
+                        "code": "CH_1",
+                        "name": "Reading Comprehension",
+                        "topics": [
+                            {"code": "T_1_1", "name": "Unseen Passage"},
+                            {"code": "T_1_2", "name": "Note Making"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_2",
+                "name": "Creative Writing Skills",
+                "chapters": [
+                    {
+                        "code": "CH_2",
+                        "name": "Creative Writing Skills",
+                        "topics": [
+                            {"code": "T_2_1", "name": "Notice Writing"},
+                            {"code": "T_2_2", "name": "Advertisement"},
+                            {"code": "T_2_3", "name": "Letter Writing"},
+                            {"code": "T_2_4", "name": "Article Writing"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_3",
+                "name": "Literature - Hornbill",
+                "chapters": [
+                    {
+                        "code": "CH_3",
+                        "name": "Hornbill Prose",
+                        "topics": [
+                            {"code": "T_3_1", "name": "The Portrait of a Lady"},
+                            {"code": "T_3_2", "name": "We're Not Afraid to Die"},
+                            {"code": "T_3_3", "name": "Discovering Tut"},
+                        ],
+                    },
+                    {
+                        "code": "CH_4",
+                        "name": "Hornbill Poetry",
+                        "topics": [
+                            {"code": "T_4_1", "name": "A Photograph"},
+                            {"code": "T_4_2", "name": "The Laburnum Top"},
+                            {"code": "T_4_3", "name": "The Voice of the Rain"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_4",
+                "name": "Literature - Snapshots",
+                "chapters": [
+                    {
+                        "code": "CH_5",
+                        "name": "Snapshots Prose",
+                        "topics": [
+                            {"code": "T_5_1", "name": "The Summer of the Beautiful White Horse"},
+                            {"code": "T_5_2", "name": "The Address"},
+                            {"code": "T_5_3", "name": "Ranga's Marriage"},
+                        ],
+                    },
+                ],
+            },
         ],
     },
     "COMPUTER_SCIENCE": {
         "code": "COMPUTER_SCIENCE",
         "name": "Computer Science",
         "units": [
-            {"code": "UNIT_1", "name": "Computer Systems and Organisation", "chapters": []},
-            {"code": "UNIT_2", "name": "Computational Thinking and Programming", "chapters": []},
-            {"code": "UNIT_3", "name": "Data Management", "chapters": []},
-            {"code": "UNIT_4", "name": "Society, Law and Ethics", "chapters": []},
+            {
+                "code": "UNIT_1",
+                "name": "Computer Systems and Organisation",
+                "chapters": [
+                    {
+                        "code": "CH_1",
+                        "name": "Computer System",
+                        "topics": [
+                            {"code": "T_1_1", "name": "Basic Computer Organisation"},
+                            {"code": "T_1_2", "name": "Types of Software"},
+                        ],
+                    },
+                    {
+                        "code": "CH_2",
+                        "name": "Data Representation",
+                        "topics": [
+                            {"code": "T_2_1", "name": "Number Systems"},
+                            {"code": "T_2_2", "name": "Encoding Schemes"},
+                        ],
+                    },
+                    {
+                        "code": "CH_3",
+                        "name": "Boolean Algebra",
+                        "topics": [
+                            {"code": "T_3_1", "name": "Logic Gates"},
+                            {"code": "T_3_2", "name": "Boolean Expressions"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_2",
+                "name": "Computational Thinking and Programming",
+                "chapters": [
+                    {
+                        "code": "CH_4",
+                        "name": "Introduction to Python",
+                        "topics": [
+                            {"code": "T_4_1", "name": "Python Basics"},
+                            {"code": "T_4_2", "name": "Data Types"},
+                            {"code": "T_4_3", "name": "Operators"},
+                        ],
+                    },
+                    {
+                        "code": "CH_5",
+                        "name": "Control Flow",
+                        "topics": [
+                            {"code": "T_5_1", "name": "Conditional Statements"},
+                            {"code": "T_5_2", "name": "Loops"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_3",
+                "name": "Data Management",
+                "chapters": [
+                    {
+                        "code": "CH_6",
+                        "name": "Data Management",
+                        "topics": [
+                            {"code": "T_6_1", "name": "Database Concepts"},
+                            {"code": "T_6_2", "name": "SQL Basics"},
+                        ],
+                    },
+                ],
+            },
+            {
+                "code": "UNIT_4",
+                "name": "Society, Law and Ethics",
+                "chapters": [
+                    {
+                        "code": "CH_7",
+                        "name": "Society, Law and Ethics",
+                        "topics": [
+                            {"code": "T_7_1", "name": "Digital Footprints"},
+                            {"code": "T_7_2", "name": "Cyber Safety"},
+                        ],
+                    },
+                ],
+            },
         ],
     },
 }
@@ -365,76 +649,97 @@ async def seed_database():
                                 version=1,
                             )
                             db.add(chapter_node)
+                            await db.flush()
                             print(f"  Created chapter: {chapter_node.name}")
+                            
+                            # Create topics for each chapter
+                            for topic_data in chapter_data.get("topics", []):
+                                topic_node = CurriculumNode(
+                                    id=uuid.uuid4(),
+                                    type=CurriculumNodeType.TOPIC,
+                                    code=topic_data["code"],
+                                    name=topic_data["name"],
+                                    board=EducationBoard.CBSE,
+                                    class_level=11,
+                                    subject_code=SubjectCode(subject_code),
+                                    parent_id=chapter_node.id,
+                                    order=chapter_data["topics"].index(topic_data) + 1,
+                                    estimated_hours=2,
+                                    is_active=True,
+                                    version=1,
+                                )
+                                db.add(topic_node)
+                                print(f"    Created topic: {topic_node.name}")
             
-            # Create a demo user
-            demo_user = User(
-                id=uuid.uuid4(),
-                email="demo@dsir.app",
-                password_hash=pwd_context.hash("demo123"),
-                name="Demo Student",
-                is_active=True,
-                is_verified=True,
-            )
-            db.add(demo_user)
-            await db.flush()
-            
-            demo_learner = LearnerProfile(
-                id=uuid.uuid4(),
-                user_id=demo_user.id,
-                name="Demo Student",
-                email="demo@dsir.app",
-                board=EducationBoard.CBSE,
-                current_class=11,
-                academic_session="2026-27",
-                stream="COMMERCE",
-                subjects=[
-                    SubjectCode.ACCOUNTANCY,
-                    SubjectCode.BUSINESS_STUDIES,
-                    SubjectCode.ECONOMICS,
-                    SubjectCode.ENGLISH_CORE,
-                    SubjectCode.COMPUTER_SCIENCE,
-                ],
-                onboarding_completed=True,
-                onboarding_completed_at=datetime.now(timezone.utc),
-                preferences={
-                    "theme": "system",
-                    "language": "en",
-                    "dailyStudyGoalMinutes": 180,
-                    "preferredStudyHours": {"start": "09:00", "end": "21:00"},
-                    "notifications": {
-                        "enabled": True,
-                        "studyReminders": True,
-                        "revisionDue": True,
-                        "examApproaching": True,
-                        "planUpdates": True,
-                        "achievements": True,
-                        "email": True,
-                        "push": False,
-                    },
-                    "aiTutor": {
-                        "personality": "friendly",
-                        "explanationDepth": "standard",
-                        "hintStyle": "progressive",
+            # Create a demo user (only in DEMO_MODE)
+            if settings.DEMO_MODE:
+                demo_user = User(
+                    id=uuid.uuid4(),
+                    email="demo@dsir.app",
+                    password_hash=pwd_context.hash("demo123"),
+                    name="Demo Student",
+                    is_active=True,
+                    is_verified=True,
+                )
+                db.add(demo_user)
+                await db.flush()
+                
+                demo_learner = LearnerProfile(
+                    id=uuid.uuid4(),
+                    user_id=demo_user.id,
+                    name="Demo Student",
+                    email="demo@dsir.app",
+                    board=EducationBoard.CBSE,
+                    current_class=11,
+                    academic_session="2026-27",
+                    stream="COMMERCE",
+                    subjects=[
+                        SubjectCode.ACCOUNTANCY,
+                        SubjectCode.BUSINESS_STUDIES,
+                        SubjectCode.ECONOMICS,
+                        SubjectCode.ENGLISH_CORE,
+                        SubjectCode.COMPUTER_SCIENCE,
+                    ],
+                    onboarding_completed=True,
+                    onboarding_completed_at=datetime.now(timezone.utc),
+                    preferences={
+                        "theme": "system",
                         "language": "en",
-                        "autoSuggestHints": True,
-                        "showConfidence": True,
+                        "dailyStudyGoalMinutes": 180,
+                        "preferredStudyHours": {"start": "09:00", "end": "21:00"},
+                        "notifications": {
+                            "enabled": True,
+                            "studyReminders": True,
+                            "revisionDue": True,
+                            "examApproaching": True,
+                            "planUpdates": True,
+                            "achievements": True,
+                            "email": True,
+                            "push": False,
+                        },
+                        "aiTutor": {
+                            "personality": "friendly",
+                            "explanationDepth": "standard",
+                            "hintStyle": "progressive",
+                            "language": "en",
+                            "autoSuggestHints": True,
+                            "showConfidence": True,
+                        },
+                        "accessibility": {
+                            "reducedMotion": False,
+                            "highContrast": False,
+                            "largeText": False,
+                            "screenReaderOptimized": False,
+                            "keyboardNavigation": True,
+                        },
                     },
-                    "accessibility": {
-                        "reducedMotion": False,
-                        "highContrast": False,
-                        "largeText": False,
-                        "screenReaderOptimized": False,
-                        "keyboardNavigation": True,
-                    },
-                },
-            )
-            db.add(demo_learner)
-            
-            await db.commit()
-            
-            print(f"Created demo user: {demo_user.email} (password: demo123)")
-            print("Database seeding completed!")
+                )
+                db.add(demo_learner)
+                
+                await db.commit()
+                
+                print(f"Created demo user: {demo_user.email} (password: demo123)")
+                print("Database seeding completed!")
             
         finally:
             await db.close()
