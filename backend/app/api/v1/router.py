@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import auth, learners, curriculum, lessons, practice, examinations, revision, mistakes, planner, ai_tutor, progress, resources
+from app.api.v1.endpoints import auth, learners, curriculum, lessons, practice, examinations, revision, mistakes, planner, ai_tutor, progress, resources, ai_infrastructure
 
 api_router = APIRouter()
 
@@ -16,3 +16,4 @@ api_router.include_router(planner.router, prefix="/planner", tags=["Planner"])
 api_router.include_router(ai_tutor.router, prefix="/ai-tutor", tags=["AI Tutor"])
 api_router.include_router(progress.router, prefix="/progress", tags=["Progress"])
 api_router.include_router(resources.router, prefix="/resources", tags=["Resources"])
+api_router.include_router(ai_infrastructure.router, prefix="", tags=["AI Infrastructure"])
