@@ -6,7 +6,15 @@ import { ChevronRight, AlertTriangle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-const SUBJECT_CHAPTERS: Record<string, Array<{ code: string; name: string; topics: number; marks?: number }>> = {
+const SUBJECT_META: Record<string, { name: string; code: string; color: string }> = {
+  ACCOUNTANCY: { name: 'Accountancy', code: '055', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' },
+  BUSINESS_STUDIES: { name: 'Business Studies', code: '054', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
+  ECONOMICS: { name: 'Economics', code: '030', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' },
+  ENGLISH_CORE: { name: 'English Core', code: '301', color: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400' },
+  COMPUTER_SCIENCE: { name: 'Computer Science', code: '083', color: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400' },
+};
+
+const FALLBACK_CHAPTERS: Record<string, Array<{ code: string; name: string; topics: number; marks?: number }>> = {
   ACCOUNTANCY: [
     { code: 'CH_1', name: 'Introduction to Accounting', topics: 4, marks: 12 },
     { code: 'CH_2', name: 'Theory Base of Accounting', topics: 4, marks: 12 },
@@ -49,13 +57,13 @@ const SUBJECT_CHAPTERS: Record<string, Array<{ code: string; name: string; topic
   ],
 };
 
-const SUBJECT_META: Record<string, { name: string; code: string; color: string }> = {
-  ACCOUNTANCY: { name: 'Accountancy', code: '055', color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' },
-  BUSINESS_STUDIES: { name: 'Business Studies', code: '054', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' },
-  ECONOMICS: { name: 'Economics', code: '030', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' },
-  ENGLISH_CORE: { name: 'English Core', code: '301', color: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400' },
-  COMPUTER_SCIENCE: { name: 'Computer Science', code: '083', color: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400' },
-};
+interface ChapterNode {
+  id: string;
+  code: string;
+  name: string;
+  order: number;
+  children: any[];
+}
 
 interface SubjectPageProps {
   params: { code: string };
@@ -64,7 +72,42 @@ interface SubjectPageProps {
 export default function SubjectPage({ params }: SubjectPageProps) {
   const subjectCode = params.code;
   const subject = SUBJECT_META[subjectCode];
-  const chapters = SUBJECT_CHAPTERS[subjectCode] || [];
+  const [chapters, setChapters] = React.useState<Array<{ code: string; name: string; topics: number; marks?: number }>>([]);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    async function fetchChapters() {
+      if (!subject) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`/api/proxy/curriculum/subjects/${subjectCode}`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (response.ok) {
+          const data = await response.json();
+          const unitNodes: ChapterNode[] = data.units || [];
+          const allChapters = unitNodes.flatMap((unit) =>
+            (unit.children || []).map((ch: ChapterNode) => ({
+              code: ch.code,
+              name: ch.name,
+              topics: (ch.children || []).length,
+            }))
+          );
+          setChapters(allChapters);
+        } else {
+          setChapters(FALLBACK_CHAPTERS[subjectCode] || []);
+        }
+      } catch {
+        setChapters(FALLBACK_CHAPTERS[subjectCode] || []);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchChapters();
+  }, [subjectCode, subject]);
 
   if (!subject) {
     return (
@@ -75,6 +118,8 @@ export default function SubjectPage({ params }: SubjectPageProps) {
       </div>
     );
   }
+
+  const displayChapters = chapters.length > 0 ? chapters : FALLBACK_CHAPTERS[subjectCode] || [];
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -95,28 +140,38 @@ export default function SubjectPage({ params }: SubjectPageProps) {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {chapters.map((chapter) => (
-          <Card key={chapter.code} className="hover:border-primary transition-colors">
-            <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-heading-md">{chapter.name}</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <div className="flex items-center justify-between text-body-sm text-muted-foreground mb-3">
-                <span>{chapter.topics} topics</span>
-                {chapter.marks && <span>{chapter.marks} marks</span>}
-              </div>
-              <Link
-                href={`/learn/${subjectCode}/${chapter.code}`}
-                className="flex items-center justify-between w-full"
-              >
-                <span className="text-primary">Open chapter</span>
-                <ChevronRight className="h-4 w-4" />
-              </Link>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {loading && (
+        <div className="animate-pulse space-y-4">
+          <div className="h-8 w-1/3 bg-muted rounded" />
+          <div className="h-8 w-2/3 bg-muted rounded" />
+          <div className="h-8 w-1/2 bg-muted rounded" />
+        </div>
+      )}
+
+      {!loading && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {displayChapters.map((chapter) => (
+            <Card key={chapter.code} className="hover:border-primary transition-colors">
+              <CardHeader className="p-4 pb-2">
+                <CardTitle className="text-heading-md">{chapter.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 pt-0">
+                <div className="flex items-center justify-between text-body-sm text-muted-foreground mb-3">
+                  <span>{chapter.topics} topics</span>
+                  {chapter.marks && <span>{chapter.marks} marks</span>}
+                </div>
+                <Link
+                  href={`/learn/${subjectCode}/${chapter.code}`}
+                  className="flex items-center justify-between w-full"
+                >
+                  <span className="text-primary">Open chapter</span>
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ from app.models.mistake import MistakeRecord
 from app.models.learner import LearnerProfile
 from app.models.curriculum import MasteryRecord
 from app.models.enums import (
-    DifficultyLevel, MistakeCategory, AttemptStatus,
+    DifficultyLevel, MistakeCategory, AttemptStatus, MasteryLevel,
 )
 
 router = APIRouter()
