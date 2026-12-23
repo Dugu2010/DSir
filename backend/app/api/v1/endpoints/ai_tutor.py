@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from typing import Optional, List, Dict, Any
 from datetime import datetime, timezone
 import json
+import base64
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,7 +17,11 @@ from app.models.curriculum import CurriculumNode, MasteryRecord
 from app.models.lesson import Lesson
 from app.models.question import Question
 from app.models.mistake import MistakeRecord
-from app.services.ai_tutor import get_ai_service, AITutoringService, TutoringContext, AITutorMode as ServiceAITutorMode
+from app.services.ai_tutor import (
+    get_ai_service, AITutoringService, TutoringContext,
+    AITutorMode as ServiceAITutorMode, TutoringMessage, ImageContent, DocumentContent,
+    supports_vision, get_vision_capability, VisionCapability,
+)
 
 router = APIRouter()
 
@@ -27,9 +32,26 @@ class ConversationCreate(BaseModel):
     title: str
 
 
+class ImageUpload(BaseModel):
+    image_url: Optional[str] = None
+    base64_data: Optional[str] = None
+    mime_type: str = "image/jpeg"
+    description: Optional[str] = None
+
+
+class DocumentUpload(BaseModel):
+    file_url: Optional[str] = None
+    file_name: Optional[str] = None
+    mime_type: str = "application/pdf"
+    extracted_text: Optional[str] = None
+
+
 class MessageCreate(BaseModel):
     content: str
     mode: Optional[str] = None
+    subject_code: Optional[str] = None
+    images: List[ImageUpload] = []
+    documents: List[DocumentUpload] = []
 
 
 class PracticeQuestionsRequest(BaseModel):
@@ -40,6 +62,18 @@ class PracticeQuestionsRequest(BaseModel):
 class EvaluateRequest(BaseModel):
     question_id: str
     response: Dict[str, Any]
+
+
+class ImageAnalysisRequest(BaseModel):
+    images: List[ImageUpload]
+    subject_code: Optional[str] = None
+    question_text: Optional[str] = None
+
+
+class VisionCapabilitiesResponse(BaseModel):
+    supports_vision: bool
+    capability: str
+    provider: str
 
 
 def map_mode(mode: str) -> ServiceAITutorMode:
@@ -257,6 +291,11 @@ async def send_message(
         role="user",
         content=message_data.content,
         mode=message_data.mode or conversation.mode,
+        message_metadata={
+            "subject_code": message_data.subject_code,
+            "images": [img.model_dump() for img in message_data.images],
+            "documents": [doc.model_dump() for doc in message_data.documents],
+        },
     )
     db.add(user_message)
 
@@ -266,6 +305,31 @@ async def send_message(
         learner_id=learner.id,
         mode=message_data.mode or conversation.mode,
         conversation_context=conversation.context,
+    )
+    context.subject_code = message_data.subject_code
+
+    # Build multimodal user message
+    tutoring_user_message = TutoringMessage(
+        role="user",
+        text=message_data.content,
+        images=[
+            ImageContent(
+                image_url=img.image_url,
+                base64_data=img.base64_data,
+                mime_type=img.mime_type,
+                description=img.description,
+            )
+            for img in message_data.images
+        ],
+        documents=[
+            DocumentContent(
+                file_url=doc.file_url,
+                file_name=doc.file_name,
+                mime_type=doc.mime_type,
+                extracted_text=doc.extracted_text,
+            )
+            for doc in message_data.documents
+        ],
     )
 
     # Get AI response
@@ -277,23 +341,25 @@ async def send_message(
         async for chunk in ai_service.tutor(
             mode=map_mode(message_data.mode or conversation.mode),
             context=context,
-            user_message=message_data.content,
+            user_message=tutoring_user_message,
             stream=True,
         ):
             full_response += chunk
             yield f"data: {json.dumps({'content': chunk, 'done': False})}\n\n"
         
-        # Save assistant message
+        # Save assistant message after stream completes
         assistant_message = AIMessage(
             conversation_id=conversation_id,
             learner_id=learner.id,
             role="assistant",
             content=full_response,
             mode=map_mode(message_data.mode or conversation.mode),
-            message_metadata={"provider": "ai_service", "streamed": True},
+            message_metadata={"provider": "ai_service", "streamed": True, "subject_code": message_data.subject_code},
         )
+        db.add(assistant_message)
+        conversation.updated_at = datetime.now(timezone.utc)
+        await db.commit()
         
-        # We can't easily save here in streaming, so we'll save after
         yield f"data: {json.dumps({'content': '', 'done': True, 'full_response': full_response})}\n\n"
 
     return StreamingResponse(generate(), media_type="text/event-stream")
@@ -330,6 +396,11 @@ async def send_message_sync(
         role="user",
         content=message_data.content,
         mode=message_data.mode or conversation.mode,
+        message_metadata={
+            "subject_code": message_data.subject_code,
+            "images": [img.model_dump() for img in message_data.images],
+            "documents": [doc.model_dump() for doc in message_data.documents],
+        },
     )
     db.add(user_message)
 
@@ -340,6 +411,31 @@ async def send_message_sync(
         mode=message_data.mode or conversation.mode,
         conversation_context=conversation.context,
     )
+    context.subject_code = message_data.subject_code
+
+    # Build multimodal user message
+    tutoring_user_message = TutoringMessage(
+        role="user",
+        text=message_data.content,
+        images=[
+            ImageContent(
+                image_url=img.image_url,
+                base64_data=img.base64_data,
+                mime_type=img.mime_type,
+                description=img.description,
+            )
+            for img in message_data.images
+        ],
+        documents=[
+            DocumentContent(
+                file_url=doc.file_url,
+                file_name=doc.file_name,
+                mime_type=doc.mime_type,
+                extracted_text=doc.extracted_text,
+            )
+            for doc in message_data.documents
+        ],
+    )
 
     # Get AI response
     ai_service = get_ai_service()
@@ -348,7 +444,7 @@ async def send_message_sync(
     async for chunk in ai_service.tutor(
         mode=map_mode(message_data.mode or conversation.mode),
         context=context,
-        user_message=message_data.content,
+        user_message=tutoring_user_message,
         stream=False,
     ):
         full_response += chunk
@@ -360,7 +456,7 @@ async def send_message_sync(
         role="assistant",
         content=full_response,
         mode=map_mode(message_data.mode or conversation.mode),
-        message_metadata={"provider": "ai_service"},
+        message_metadata={"provider": "ai_service", "subject_code": message_data.subject_code},
     )
     db.add(assistant_message)
 
@@ -458,3 +554,50 @@ async def evaluate_response(
     )
 
     return evaluation
+
+
+@router.post("/analyze-image")
+async def analyze_image(
+    request: ImageAnalysisRequest,
+    user_id: str = Depends(get_current_user_id),
+    db: AsyncSession = Depends(get_db),
+):
+    """Analyze uploaded images (textbook questions, handwritten solutions, diagrams)."""
+    result = await db.execute(
+        select(LearnerProfile).where(LearnerProfile.user_id == user_id)
+    )
+    learner = result.scalar_one_or_none()
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner profile not found")
+
+    ai_service = get_ai_service()
+
+    images = [
+        ImageContent(
+            image_url=img.image_url,
+            base64_data=img.base64_data,
+            mime_type=img.mime_type,
+            description=img.description,
+        )
+        for img in request.images
+    ]
+
+    analysis = await ai_service.analyze_image(
+        images=images,
+        subject_code=request.subject_code,
+        question_text=request.question_text,
+    )
+
+    return {"analysis": analysis}
+
+
+@router.get("/vision-capabilities", response_model=VisionCapabilitiesResponse)
+async def get_vision_capabilities():
+    """Return the vision capability of the configured AI provider."""
+    provider = settings.DEFAULT_AI_PROVIDER
+    capability = get_vision_capability(provider)
+    return VisionCapabilitiesResponse(
+        supports_vision=supports_vision(provider),
+        capability=capability.value,
+        provider=provider,
+    )

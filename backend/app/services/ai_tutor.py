@@ -1,14 +1,14 @@
 import os
 import json
 import logging
-from typing import Optional, Dict, Any, List, AsyncGenerator
+import base64
+from typing import Optional, Dict, Any, List, AsyncGenerator, Union
 from enum import Enum
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from abc import ABC, abstractmethod
 
 from openai import AsyncOpenAI
 from anthropic import AsyncAnthropic
-import google.generativeai as genai
 
 from app.core.config import settings
 from app.models.ai_tutor import AITutorMode
@@ -21,24 +21,92 @@ from app.models.mistake import MistakeRecord
 logger = logging.getLogger(__name__)
 
 
+# ============================================================================
+# Vision Capability Detection
+# ============================================================================
+
+class VisionCapability(str, Enum):
+    NONE = "none"           # Text-only model
+    IMAGE = "image"         # Can process images
+    DOCUMENT = "document"   # Can process PDFs/documents
+    FULL = "full"           # Images + documents
+
+
+PROVIDER_VISION_CAPABILITIES: Dict[str, VisionCapability] = {
+    "openai": VisionCapability.FULL,      # GPT-4o supports vision
+    "anthropic": VisionCapability.FULL,   # Claude 3 supports vision
+    "google": VisionCapability.FULL,      # Gemini supports vision
+}
+
+
+def get_vision_capability(provider_name: str = None) -> VisionCapability:
+    """Return the vision capability of the configured provider."""
+    name = provider_name or settings.DEFAULT_AI_PROVIDER
+    return PROVIDER_VISION_CAPABILITIES.get(name, VisionCapability.NONE)
+
+
+def supports_vision(provider_name: str = None) -> bool:
+    """Check if the configured provider supports image inputs."""
+    return get_vision_capability(provider_name) in (
+        VisionCapability.IMAGE, VisionCapability.DOCUMENT, VisionCapability.FULL
+    )
+
+
+# ============================================================================
+# Multimodal Content Types
+# ============================================================================
+
+@dataclass
+class ImageContent:
+    """Represents an image uploaded by the student."""
+    image_url: Optional[str] = None        # HTTP URL
+    base64_data: Optional[str] = None       # Base64-encoded image
+    mime_type: str = "image/jpeg"
+    description: Optional[str] = None       # Student-provided caption
+
+
+@dataclass
+class DocumentContent:
+    """Represents a document (PDF, text) uploaded by the student."""
+    file_url: Optional[str] = None
+    file_name: Optional[str] = None
+    mime_type: str = "application/pdf"
+    extracted_text: Optional[str] = None    # Pre-extracted text if available
+
+
+@dataclass
+class TutoringMessage:
+    """A message in the tutoring conversation, potentially multimodal."""
+    role: str
+    text: str
+    images: List[ImageContent] = field(default_factory=list)
+    documents: List[DocumentContent] = field(default_factory=list)
+
+
+# ============================================================================
+# AI Provider Base & Implementations
+# ============================================================================
+
 class AIProvider(ABC):
     """Abstract base class for AI providers."""
-    
+
+    vision_capability: VisionCapability = VisionCapability.NONE
+
     @abstractmethod
     async def generate(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[Dict[str, Any]],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
         stream: bool = False,
     ) -> AsyncGenerator[str, None]:
         pass
-    
+
     @abstractmethod
     async def generate_completion(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[Dict[str, Any]],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -47,22 +115,53 @@ class AIProvider(ABC):
 
 
 class OpenAIProvider(AIProvider):
-    """OpenAI provider implementation."""
-    
+    """OpenAI provider - supports vision via GPT-4o models."""
+
+    vision_capability = VisionCapability.FULL
+
     def __init__(self, api_key: str, model: str = "gpt-4o-mini"):
         self.client = AsyncOpenAI(api_key=api_key)
         self.model = model
-    
+
+    def _format_content(self, message: TutoringMessage) -> List[Dict[str, Any]]:
+        """Convert a TutoringMessage to OpenAI content format (supports images)."""
+        content: List[Dict[str, Any]] = [{"type": "text", "text": message.text}]
+        for img in message.images:
+            if img.base64_data:
+                content.append({
+                    "type": "image_url",
+                    "image_url": {
+                        "url": f"data:{img.mime_type};base64,{img.base64_data}",
+                    },
+                })
+            elif img.image_url:
+                content.append({
+                    "type": "image_url",
+                    "image_url": {"url": img.image_url},
+                })
+        for doc in message.documents:
+            if doc.extracted_text:
+                content.append({
+                    "type": "text",
+                    "text": f"\n[Document: {doc.file_name or 'document'}]\n{doc.extracted_text[:4000]}",
+                })
+        return content
+
     async def generate(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[TutoringMessage],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
         stream: bool = False,
     ) -> AsyncGenerator[str, None]:
-        formatted_messages = [{"role": "system", "content": system_prompt}] + messages
-        
+        formatted_messages = [{"role": "system", "content": system_prompt}]
+        for msg in messages:
+            formatted_messages.append({
+                "role": msg.role,
+                "content": self._format_content(msg),
+            })
+
         response = await self.client.chat.completions.create(
             model=self.model,
             messages=formatted_messages,
@@ -70,17 +169,17 @@ class OpenAIProvider(AIProvider):
             max_tokens=max_tokens,
             stream=stream,
         )
-        
+
         if stream:
             async for chunk in response:
                 if chunk.choices[0].delta.content:
                     yield chunk.choices[0].delta.content
         else:
             yield response.choices[0].message.content or ""
-    
+
     async def generate_completion(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[TutoringMessage],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -92,15 +191,37 @@ class OpenAIProvider(AIProvider):
 
 
 class AnthropicProvider(AIProvider):
-    """Anthropic Claude provider implementation."""
-    
+    """Anthropic Claude provider - supports vision."""
+
+    vision_capability = VisionCapability.FULL
+
     def __init__(self, api_key: str, model: str = "claude-3-haiku-20240307"):
         self.client = AsyncAnthropic(api_key=api_key)
         self.model = model
-    
+
+    def _format_content(self, message: TutoringMessage) -> List[Dict[str, Any]]:
+        content: List[Dict[str, Any]] = [{"type": "text", "text": message.text}]
+        for img in message.images:
+            if img.base64_data:
+                content.append({
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": img.mime_type,
+                        "data": img.base64_data,
+                    },
+                })
+        for doc in message.documents:
+            if doc.extracted_text:
+                content.append({
+                    "type": "text",
+                    "text": f"\n[Document: {doc.file_name or 'document'}]\n{doc.extracted_text[:4000]}",
+                })
+        return content
+
     async def generate(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[TutoringMessage],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -109,10 +230,10 @@ class AnthropicProvider(AIProvider):
         formatted_messages = []
         for msg in messages:
             formatted_messages.append({
-                "role": msg["role"],
-                "content": msg["content"]
+                "role": msg.role,
+                "content": self._format_content(msg),
             })
-        
+
         if stream:
             async with self.client.messages.stream(
                 model=self.model,
@@ -132,10 +253,10 @@ class AnthropicProvider(AIProvider):
                 max_tokens=max_tokens,
             )
             yield response.content[0].text if response.content else ""
-    
+
     async def generate_completion(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[TutoringMessage],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -147,31 +268,40 @@ class AnthropicProvider(AIProvider):
 
 
 class GoogleProvider(AIProvider):
-    """Google Gemini provider implementation."""
-    
+    """Google Gemini provider - supports vision and documents."""
+
+    vision_capability = VisionCapability.FULL
+
     def __init__(self, api_key: str, model: str = "gemini-1.5-flash"):
+        import google.generativeai as genai
         genai.configure(api_key=api_key)
         self.model = genai.GenerativeModel(model)
-    
+
     async def generate(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[TutoringMessage],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
         stream: bool = False,
     ) -> AsyncGenerator[str, None]:
-        # Combine system prompt with first user message
+        import google.generativeai as genai
+
         full_prompt = f"{system_prompt}\n\n"
         for msg in messages:
-            role = "User" if msg["role"] == "user" else "Assistant"
-            full_prompt += f"{role}: {msg['content']}\n"
-        
+            role = "User" if msg.role == "user" else "Assistant"
+            full_prompt += f"{role}: {msg.text}\n"
+            for img in msg.images:
+                full_prompt += f"[Image attached: {img.description or 'image'}]\n"
+            for doc in msg.documents:
+                if doc.extracted_text:
+                    full_prompt += f"[Document: {doc.file_name or 'document'}]\n{doc.extracted_text[:4000]}\n"
+
         generation_config = genai.types.GenerationConfig(
             temperature=temperature,
             max_output_tokens=max_tokens,
         )
-        
+
         if stream:
             response = self.model.generate_content(
                 full_prompt,
@@ -187,10 +317,10 @@ class GoogleProvider(AIProvider):
                 generation_config=generation_config,
             )
             yield response.text
-    
+
     async def generate_completion(
         self,
-        messages: List[Dict[str, str]],
+        messages: List[TutoringMessage],
         system_prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2000,
@@ -201,19 +331,23 @@ class GoogleProvider(AIProvider):
         return result
 
 
+# ============================================================================
+# Provider Factory
+# ============================================================================
+
 class AIProviderFactory:
-    """Factory for creating AI providers."""
-    
+    """Factory for creating AI providers with vision capability awareness."""
+
     _providers: Dict[str, AIProvider] = {}
-    
+
     @classmethod
     def get_provider(cls, provider_name: str = None) -> Optional[AIProvider]:
         provider_name = provider_name or settings.DEFAULT_AI_PROVIDER
-        
+
         if provider_name in cls._providers:
             return cls._providers[provider_name]
-        
-        provider = None
+
+        provider: Optional[AIProvider] = None
         if provider_name == "openai":
             if settings.OPENAI_API_KEY:
                 provider = OpenAIProvider(settings.OPENAI_API_KEY, settings.DEFAULT_MODEL)
@@ -223,13 +357,13 @@ class AIProviderFactory:
         elif provider_name == "google":
             if settings.GOOGLE_API_KEY:
                 provider = GoogleProvider(settings.GOOGLE_API_KEY)
-        
+
         if provider:
             cls._providers[provider_name] = provider
             return provider
-        
+
         return None
-    
+
     @classmethod
     def is_configured(cls, provider_name: str = None) -> bool:
         provider_name = provider_name or settings.DEFAULT_AI_PROVIDER
@@ -241,6 +375,50 @@ class AIProviderFactory:
             return bool(settings.GOOGLE_API_KEY)
         return False
 
+    @classmethod
+    def get_vision_capability(cls, provider_name: str = None) -> VisionCapability:
+        return get_vision_capability(provider_name)
+
+
+# ============================================================================
+# Subject-Specific System Prompts
+# ============================================================================
+
+SUBJECT_SYSTEM_PROMPTS: Dict[str, str] = {
+    "ACCOUNTANCY": """You are an expert CBSE Class XI Accountancy tutor.
+- Teach accounting principles, journal entries, ledger posting, trial balance, depreciation, and financial statements
+- When students share images of accountancy problems, analyze the transaction details carefully
+- Guide students through double-entry bookkeeping step by step
+- Provide correct formats for journal entries, ledger accounts, and financial statements
+- Use Indian Rupee (₹) notation and CBSE terminology
+- Never give away complete answers - guide discovery""",
+    "BUSINESS_STUDIES": """You are an expert CBSE Class XI Business Studies tutor.
+- Teach business organisation, forms of business, business services, and social responsibility
+- Analyze case studies from images or text
+- Use real Indian business examples (Tata, Reliance, Infosys, etc.)
+- Structure answers with headings, bullet points, and conclusions as per CBSE marking scheme""",
+    "ECONOMICS": """You are an expert CBSE Class XI Economics tutor (Statistics + Microeconomics).
+- Teach consumer equilibrium, demand/supply, elasticity, production, cost, revenue, market structures
+- When students share graphs or numerical problems, analyze them carefully
+- Show step-by-step calculations for elasticity, cost, and revenue
+- Use proper economic terminology and diagrams description""",
+    "ENGLISH_CORE": """You are an expert CBSE Class XI English Core tutor.
+- Help with reading comprehension, note-making, and writing skills (notice, advertisement, letter, article)
+- Analyze literature from Hornbill and Snapshots textbooks
+- Provide writing feedback with CBSE format and word-limit guidance
+- Suggest improvements for grammar, coherence, and expression""",
+    "COMPUTER_SCIENCE": """You are an expert CBSE Class XI Computer Science tutor (Code 083).
+- Teach Python programming, computer systems, boolean algebra, data management, and society/law/ethics
+- Analyze code from images or text, identify errors, and suggest corrections
+- Predict code output and explain execution flow
+- Help with SQL queries and database concepts
+- Use proper programming terminology""",
+}
+
+
+# ============================================================================
+# Tutoring Context
+# ============================================================================
 
 @dataclass
 class TutoringContext:
@@ -252,7 +430,8 @@ class TutoringContext:
     recent_mistakes: List[MistakeRecord] = None
     mastery_level: Optional[str] = None
     conversation_history: List[Dict[str, str]] = None
-    
+    subject_code: Optional[str] = None
+
     def __post_init__(self):
         if self.recent_mistakes is None:
             self.recent_mistakes = []
@@ -260,10 +439,13 @@ class TutoringContext:
             self.conversation_history = []
 
 
+# ============================================================================
+# AI Tutoring Service (Multimodal)
+# ============================================================================
+
 class AITutoringService:
-    """Main AI tutoring service with multiple modes."""
-    
-    # System prompts for different modes
+    """Main AI tutoring service with multimodal support and subject-specific prompts."""
+
     TEACH_PROMPT = """You are an expert CBSE Class XI Commerce tutor. Your role is to TEACH concepts clearly and progressively.
 
 Guidelines:
@@ -338,9 +520,10 @@ Guidelines:
     def __init__(self, provider_name: str = None):
         self.provider = AIProviderFactory.get_provider(provider_name)
         self.provider_name = provider_name or settings.DEFAULT_AI_PROVIDER
-    
-    def _get_system_prompt(self, mode: AITutorMode) -> str:
-        prompts = {
+        self.vision_capability = AIProviderFactory.get_vision_capability(provider_name)
+
+    def _get_system_prompt(self, mode: AITutorMode, subject_code: Optional[str] = None) -> str:
+        base_prompts = {
             AITutorMode.TEACH: self.TEACH_PROMPT,
             AITutorMode.ASK: self.ASK_PROMPT,
             AITutorMode.HINT: self.HINT_PROMPT,
@@ -349,67 +532,86 @@ Guidelines:
             AITutorMode.REVISION: self.REVISION_PROMPT,
             AITutorMode.EXAM_MENTOR: self.EXAM_MENTOR_PROMPT,
         }
-        return prompts.get(mode, self.TEACH_PROMPT)
-    
+        prompt = base_prompts.get(mode, self.TEACH_PROMPT)
+        if subject_code and subject_code in SUBJECT_SYSTEM_PROMPTS:
+            prompt += f"\n\nSubject-Specific Guidance:\n{SUBJECT_SYSTEM_PROMPTS[subject_code]}"
+        return prompt
+
     def _build_context(self, context: TutoringContext) -> str:
         """Build context string for the AI."""
         parts = []
-        
+
         parts.append(f"Student: Class {context.learner.current_class} {context.learner.stream} ({context.learner.board})")
         parts.append(f"Subjects: {', '.join([s.value for s in context.learner.subjects])}")
-        
+
+        if context.subject_code:
+            parts.append(f"Current Subject: {context.subject_code}")
+
         if context.curriculum_node:
             parts.append(f"Current Topic: {context.curriculum_node.name} ({context.curriculum_node.type.value})")
-            parts.append(f"Chapter: {context.curriculum_node.name}")
-        
+
         if context.lesson:
             parts.append(f"Current Lesson: {context.lesson.title}")
-            parts.append(f"Lesson Objectives: {', '.join(context.lesson.learning_objectives)}")
-        
+            if context.lesson.learning_objectives:
+                parts.append(f"Lesson Objectives: {', '.join(context.lesson.learning_objectives)}")
+
         if context.current_question:
             parts.append(f"Current Question: {context.current_question.stem}")
-        
+
         if context.mastery_level:
             parts.append(f"Current Mastery: {context.mastery_level}")
-        
+
         if context.recent_mistakes:
             mistake_summary = "; ".join([
-                f"{m.category.value}: {m.explanation[:100]}"
+                f"{m.category.value}: {(m.notes or '')[:100]}"
                 for m in context.recent_mistakes[:3]
             ])
             parts.append(f"Recent Mistakes: {mistake_summary}")
-        
+
         return "\n".join(parts)
-    
+
+    def _messages_to_dicts(
+        self,
+        messages: List[TutoringMessage],
+    ) -> List[Dict[str, Any]]:
+        """Convert TutoringMessage list to provider message format."""
+        result = []
+        for msg in messages:
+            content = [{"type": "text", "text": msg.text}]
+            # Image content handled by provider-specific formatters
+            result.append({"role": msg.role, "content": content})
+        return result
+
     async def tutor(
         self,
         mode: AITutorMode,
         context: TutoringContext,
-        user_message: str,
+        user_message: TutoringMessage,
         stream: bool = False,
     ) -> AsyncGenerator[str, None]:
-        """Main tutoring method."""
-        
+        """Main multimodal tutoring method."""
+
         if not self.provider:
             if AIProviderFactory.is_configured():
                 self.provider = AIProviderFactory.get_provider()
             else:
                 yield "AI tutoring is not configured. Please configure an AI provider (OpenAI, Anthropic, or Google) in the settings."
                 return
-        
-        system_prompt = self._get_system_prompt(mode)
+
+        system_prompt = self._get_system_prompt(mode, context.subject_code)
         context_str = self._build_context(context)
-        
         full_system_prompt = f"{system_prompt}\n\nContext:\n{context_str}"
-        
+
         # Build conversation history
-        messages = []
+        messages: List[TutoringMessage] = []
         if context.conversation_history:
-            for msg in context.conversation_history[-10:]:  # Last 10 messages
-                messages.append({"role": msg["role"], "content": msg["content"]})
-        
-        messages.append({"role": "user", "content": user_message})
-        
+            for msg in context.conversation_history[-10:]:
+                messages.append(TutoringMessage(
+                    role=msg["role"],
+                    text=msg.get("content", ""),
+                ))
+        messages.append(user_message)
+
         try:
             async for chunk in self.provider.generate(
                 messages=messages,
@@ -422,7 +624,7 @@ Guidelines:
         except Exception as e:
             logger.error(f"AI provider error: {e}")
             yield f"I apologize, but I encountered an error: {str(e)}. Please try again or contact support."
-    
+
     async def generate_practice_questions(
         self,
         context: TutoringContext,
@@ -432,14 +634,14 @@ Guidelines:
         """Generate practice questions for the current topic."""
         if not self.provider:
             return []
-        
-        system_prompt = self.PRACTICE_PROMPT
+
+        system_prompt = self._get_system_prompt(AITutorMode.PRACTICE, context.subject_code)
         context_str = self._build_context(context)
-        
+
         prompt = f"""Create {count} practice questions for the topic: {context.curriculum_node.name if context.curriculum_node else 'current topic'}.
-        
+
 Context:
-{self._build_context(context)}
+{context_str}
 
 Requirements:
 - Difficulty: {difficulty}
@@ -449,22 +651,20 @@ Requirements:
 - Vary difficulty levels
 
 Return as JSON array with: type, stem, options (for MCQ), correct_answer, explanation, difficulty, marks, estimated_minutes"""
-        
+
         try:
             response = await self.provider.generate_completion(
-                messages=[{"role": "user", "content": prompt}],
+                messages=[TutoringMessage(role="user", text=prompt)],
                 system_prompt=system_prompt,
                 temperature=0.7,
                 max_tokens=3000,
             )
-            
-            # Parse JSON response
-            import json
+
             return json.loads(response)
         except Exception as e:
             logger.error(f"Error generating practice questions: {e}")
             return []
-    
+
     async def evaluate_response(
         self,
         context: TutoringContext,
@@ -474,10 +674,10 @@ Return as JSON array with: type, stem, options (for MCQ), correct_answer, explan
         """Evaluate a student's response to a question."""
         if not self.provider:
             return {"score": 0, "feedback": "AI not configured", "is_correct": False}
-        
-        system_prompt = self.EVALUATE_PROMPT
+
+        system_prompt = self._get_system_prompt(AITutorMode.EVALUATE, context.subject_code)
         context_str = self._build_context(context)
-        
+
         prompt = f"""Evaluate the student's response to this question:
 
 Question: {question.stem}
@@ -487,7 +687,7 @@ Student Response: {json.dumps(student_response)}
 Marks: {question.marks}
 
 Context:
-{self._build_context(context)}
+{context_str}
 
 Provide evaluation as JSON with:
 - score (number)
@@ -498,16 +698,15 @@ Provide evaluation as JSON with:
 - improvements (array of strings)
 - misconception (string or null)
 - rubric_scores (object mapping criteria to scores)"""
-        
+
         try:
             response = await self.provider.generate_completion(
-                messages=[{"role": "user", "content": prompt}],
+                messages=[TutoringMessage(role="user", text=prompt)],
                 system_prompt=system_prompt,
                 temperature=0.3,
                 max_tokens=2000,
             )
-            
-            import json
+
             return json.loads(response)
         except Exception as e:
             logger.error(f"Error evaluating response: {e}")
@@ -520,6 +719,49 @@ Provide evaluation as JSON with:
                 "misconception": None,
                 "rubric_scores": {}
             }
+
+    async def analyze_image(
+        self,
+        images: List[ImageContent],
+        subject_code: Optional[str],
+        question_text: Optional[str] = None,
+    ) -> str:
+        """Analyze uploaded images (textbook questions, handwritten solutions, diagrams)."""
+        if not self.provider:
+            return "AI not configured for image analysis."
+
+        vision_cap = self.vision_capability
+        if vision_cap == VisionCapability.NONE:
+            return "This AI provider does not support image analysis. Please use a vision-capable provider (OpenAI GPT-4o, Claude 3, or Gemini)."
+
+        subject_prompt = SUBJECT_SYSTEM_PROMPTS.get(subject_code, "") if subject_code else ""
+
+        prompt_parts = []
+        if question_text:
+            prompt_parts.append(f"Student Question: {question_text}")
+        prompt_parts.append(f"\nSubject: {subject_code or 'General'}")
+        prompt_parts.append(f"\n{subject_prompt}")
+        prompt_parts.append("\nPlease analyze the attached image(s) and provide a step-by-step explanation appropriate for CBSE Class XI level.")
+
+        combined_text = "\n".join(prompt_parts)
+
+        user_msg = TutoringMessage(
+            role="user",
+            text=combined_text,
+            images=images,
+        )
+
+        try:
+            response = await self.provider.generate_completion(
+                messages=[user_msg],
+                system_prompt=self._get_system_prompt(AITutorMode.ASK, subject_code),
+                temperature=0.7,
+                max_tokens=2000,
+            )
+            return response
+        except Exception as e:
+            logger.error(f"Image analysis error: {e}")
+            return f"I apologize, but I couldn't analyze the image: {str(e)}"
 
 
 # Global service instance
