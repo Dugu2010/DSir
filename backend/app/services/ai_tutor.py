@@ -2,6 +2,8 @@ import os
 import json
 import logging
 import base64
+import asyncio
+import time
 from typing import Optional, Dict, Any, List, AsyncGenerator, Union
 from enum import Enum
 from dataclasses import dataclass, field
@@ -9,6 +11,7 @@ from abc import ABC, abstractmethod
 
 from openai import AsyncOpenAI
 from anthropic import AsyncAnthropic
+from openai import APITimeoutError, APIError, RateLimitError, APIConnectionError
 
 from app.core.config import settings
 from app.models.ai_tutor import AITutorMode
@@ -19,6 +22,71 @@ from app.models.question import Question
 from app.models.mistake import MistakeRecord
 
 logger = logging.getLogger(__name__)
+
+
+# ============================================================================
+# AI Service Reliability Configuration
+# ============================================================================
+
+AI_REQUEST_TIMEOUT = 60.0  # seconds
+AI_MAX_RETRIES = 3
+AI_RETRY_BASE_DELAY = 1.0  # seconds, exponential backoff multiplier
+AI_RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
+
+
+def is_retryable_error(exc: Exception) -> bool:
+    """Determine if an exception is retryable."""
+    # Rate limit errors
+    if isinstance(exc, RateLimitError):
+        return True
+    # Timeout errors
+    if isinstance(exc, APITimeoutError):
+        return True
+    # Connection errors
+    if isinstance(exc, APIConnectionError):
+        return True
+    # Generic API errors with retryable status codes
+    if isinstance(exc, APIError):
+        status_code = getattr(exc, "status_code", None)
+        if status_code in AI_RETRYABLE_STATUS_CODES:
+            return True
+    # HTTPStatusError from httpx (used by Anthropic/Google)
+    if hasattr(exc, "status_code"):
+        status_code = getattr(exc, "status_code", None)
+        if status_code in AI_RETRYABLE_STATUS_CODES:
+            return True
+    return False
+
+
+async def retry_ai_call(
+    func,
+    *args,
+    max_retries: int = AI_MAX_RETRIES,
+    base_delay: float = AI_RETRY_BASE_DELAY,
+    **kwargs,
+):
+    """Execute an AI provider call with exponential backoff retry.
+
+    Retries on rate limits, timeouts, connection errors, and 5xx responses.
+    Never retries on 4xx errors (except 429) as they indicate client issues.
+    """
+    last_exception = None
+    for attempt in range(max_retries + 1):
+        try:
+            return await func(*args, **kwargs)
+        except Exception as exc:
+            last_exception = exc
+            if attempt < max_retries and is_retryable_error(exc):
+                delay = base_delay * (2 ** attempt)
+                logger.warning(
+                    f"ai_call_retry attempt={attempt + 1} "
+                    f"max_retries={max_retries} delay={delay} "
+                    f"error={str(exc)[:200]}"
+                )
+                await asyncio.sleep(delay)
+                continue
+            raise
+    raise last_exception
 
 
 # ============================================================================
@@ -120,7 +188,11 @@ class OpenAIProvider(AIProvider):
     vision_capability = VisionCapability.FULL
 
     def __init__(self, api_key: str, model: str = "gpt-4o-mini"):
-        self.client = AsyncOpenAI(api_key=api_key)
+        self.client = AsyncOpenAI(
+            api_key=api_key,
+            timeout=AI_REQUEST_TIMEOUT,
+            max_retries=0,  # We handle retries ourselves
+        )
         self.model = model
 
     def _format_content(self, message: TutoringMessage) -> List[Dict[str, Any]]:
@@ -162,13 +234,16 @@ class OpenAIProvider(AIProvider):
                 "content": self._format_content(msg),
             })
 
-        response = await self.client.chat.completions.create(
-            model=self.model,
-            messages=formatted_messages,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            stream=stream,
-        )
+        async def _create_completion():
+            return await self.client.chat.completions.create(
+                model=self.model,
+                messages=formatted_messages,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                stream=stream,
+            )
+
+        response = await retry_ai_call(_create_completion)
 
         if stream:
             async for chunk in response:
@@ -196,7 +271,11 @@ class AnthropicProvider(AIProvider):
     vision_capability = VisionCapability.FULL
 
     def __init__(self, api_key: str, model: str = "claude-3-haiku-20240307"):
-        self.client = AsyncAnthropic(api_key=api_key)
+        self.client = AsyncAnthropic(
+            api_key=api_key,
+            timeout=AI_REQUEST_TIMEOUT,
+            max_retries=0,  # We handle retries ourselves
+        )
         self.model = model
 
     def _format_content(self, message: TutoringMessage) -> List[Dict[str, Any]]:
@@ -234,25 +313,32 @@ class AnthropicProvider(AIProvider):
                 "content": self._format_content(msg),
             })
 
+        async def _create_completion():
+            if stream:
+                return self.client.messages.stream(
+                    model=self.model,
+                    system=system_prompt,
+                    messages=formatted_messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+            else:
+                return await self.client.messages.create(
+                    model=self.model,
+                    system=system_prompt,
+                    messages=formatted_messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                )
+
+        result = await retry_ai_call(_create_completion)
+
         if stream:
-            async with self.client.messages.stream(
-                model=self.model,
-                system=system_prompt,
-                messages=formatted_messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-            ) as stream:
+            async with result as stream:
                 async for text in stream.text_stream:
                     yield text
         else:
-            response = await self.client.messages.create(
-                model=self.model,
-                system=system_prompt,
-                messages=formatted_messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-            )
-            yield response.content[0].text if response.content else ""
+            yield result.content[0].text if result.content else ""
 
     async def generate_completion(
         self,
@@ -302,21 +388,25 @@ class GoogleProvider(AIProvider):
             max_output_tokens=max_tokens,
         )
 
-        if stream:
-            response = self.model.generate_content(
-                full_prompt,
-                generation_config=generation_config,
-                stream=True,
-            )
-            for chunk in response:
-                if chunk.text:
-                    yield chunk.text
-        else:
-            response = await self.model.generate_content_async(
-                full_prompt,
-                generation_config=generation_config,
-            )
-            yield response.text
+        async def _generate_content():
+            if stream:
+                response = self.model.generate_content(
+                    full_prompt,
+                    generation_config=generation_config,
+                    stream=True,
+                )
+                for chunk in response:
+                    if chunk.text:
+                        yield chunk.text
+            else:
+                response = await self.model.generate_content_async(
+                    full_prompt,
+                    generation_config=generation_config,
+                )
+                yield response.text
+
+        async for chunk in retry_ai_call(_generate_content):
+            yield chunk
 
     async def generate_completion(
         self,
@@ -589,7 +679,7 @@ Guidelines:
         user_message: TutoringMessage,
         stream: bool = False,
     ) -> AsyncGenerator[str, None]:
-        """Main multimodal tutoring method."""
+        """Main multimodal tutoring method with retry and error handling."""
 
         if not self.provider:
             if AIProviderFactory.is_configured():
@@ -621,9 +711,26 @@ Guidelines:
                 stream=True,
             ):
                 yield chunk
+        except RateLimitError as e:
+            logger.warning(f"ai_rate_limit provider={self.provider_name} error={str(e)[:200]}")
+            yield "I'm experiencing high demand right now. Please try again in a moment."
+        except APITimeoutError as e:
+            logger.warning(f"ai_timeout provider={self.provider_name} error={str(e)[:200]}")
+            yield "The AI tutor is taking longer than expected to respond. Please try again."
+        except APIConnectionError as e:
+            logger.warning(f"ai_connection_error provider={self.provider_name} error={str(e)[:200]}")
+            yield "Unable to connect to the AI service. Please check your connection and try again."
+        except APIError as e:
+            logger.error(
+                f"ai_api_error provider={self.provider_name} "
+                f"status_code={getattr(e, 'status_code', None)} error={str(e)[:200]}"
+            )
+            yield "I apologize, but I encountered an error with the AI service. Please try again later."
         except Exception as e:
-            logger.error(f"AI provider error: {e}")
-            yield f"I apologize, but I encountered an error: {str(e)}. Please try again or contact support."
+            logger.error(
+                f"ai_unexpected_error provider={self.provider_name} error={str(e)[:200]}"
+            )
+            yield "I apologize, but I encountered an unexpected error. Please try again or contact support."
 
     async def generate_practice_questions(
         self,
@@ -631,7 +738,7 @@ Guidelines:
         count: int = 5,
         difficulty: str = "INTERMEDIATE",
     ) -> List[Dict[str, Any]]:
-        """Generate practice questions for the current topic."""
+        """Generate practice questions for the current topic with retry."""
         if not self.provider:
             return []
 
@@ -652,17 +759,22 @@ Requirements:
 
 Return as JSON array with: type, stem, options (for MCQ), correct_answer, explanation, difficulty, marks, estimated_minutes"""
 
-        try:
-            response = await self.provider.generate_completion(
+        async def _generate():
+            return await self.provider.generate_completion(
                 messages=[TutoringMessage(role="user", text=prompt)],
                 system_prompt=system_prompt,
                 temperature=0.7,
                 max_tokens=3000,
             )
 
+        try:
+            response = await retry_ai_call(_generate)
             return json.loads(response)
+        except json.JSONDecodeError as e:
+            logger.error(f"ai_practice_json_error error={str(e)[:200]}")
+            return []
         except Exception as e:
-            logger.error(f"Error generating practice questions: {e}")
+            logger.error(f"ai_practice_error error={str(e)[:200]}")
             return []
 
     async def evaluate_response(
@@ -671,7 +783,7 @@ Return as JSON array with: type, stem, options (for MCQ), correct_answer, explan
         question: Question,
         student_response: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Evaluate a student's response to a question."""
+        """Evaluate a student's response to a question with retry."""
         if not self.provider:
             return {"score": 0, "feedback": "AI not configured", "is_correct": False}
 
@@ -699,17 +811,30 @@ Provide evaluation as JSON with:
 - misconception (string or null)
 - rubric_scores (object mapping criteria to scores)"""
 
-        try:
-            response = await self.provider.generate_completion(
+        async def _generate():
+            return await self.provider.generate_completion(
                 messages=[TutoringMessage(role="user", text=prompt)],
                 system_prompt=system_prompt,
                 temperature=0.3,
                 max_tokens=2000,
             )
 
+        try:
+            response = await retry_ai_call(_generate)
             return json.loads(response)
+        except json.JSONDecodeError as e:
+            logger.error(f"ai_evaluate_json_error error={str(e)[:200]}")
+            return {
+                "score": 0,
+                "feedback": "Evaluation response could not be parsed. Please try again.",
+                "is_correct": False,
+                "strengths": [],
+                "improvements": [],
+                "misconception": None,
+                "rubric_scores": {}
+            }
         except Exception as e:
-            logger.error(f"Error evaluating response: {e}")
+            logger.error(f"ai_evaluate_error error={str(e)[:200]}")
             return {
                 "score": 0,
                 "feedback": f"Evaluation error: {str(e)}",

@@ -1,3 +1,4 @@
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr
@@ -113,6 +114,18 @@ async def get_current_user_id(
     return user_id
 
 
+async def get_current_user_uuid(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db),
+) -> UUID:
+    """Return the current user's ID as a UUID for RLS context."""
+    user_id_str = await get_current_user_id(token, db)
+    return UUID(user_id_str)
+
+
+
+
+
 async def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: AsyncSession = Depends(get_db),
@@ -149,8 +162,16 @@ async def register(
     if existing_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
+    # Generate user ID and set RLS context before inserting (FORCE RLS requires it)
+    from uuid import uuid4
+    from app.core.database import set_rls_context
+
+    user_id = uuid4()
+    await set_rls_context(db, user_id)
+
     hashed_password = get_password_hash(user_data.password)
     user = User(
+        id=user_id,
         email=user_data.email,
         password_hash=hashed_password,
         name=user_data.name,
@@ -202,7 +223,6 @@ async def register(
     )
     db.add(learner_profile)
     await db.commit()
-    await db.refresh(user)
     
     access_token = create_access_token(data={"sub": str(user.id)})
     
@@ -299,3 +319,186 @@ async def complete_onboarding(
         onboarding_completed=learner.onboarding_completed,
         created_at=learner.created_at,
     )
+
+
+class LogoutRequest(BaseModel):
+    access_token: str
+
+
+@router.post("/logout", status_code=status.HTTP_200_OK)
+async def logout(
+    logout_data: LogoutRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Revoke the current access token by marking the session as expired."""
+    try:
+        payload = jwt.decode(
+            logout_data.access_token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
+            options={"verify_exp": False},
+        )
+        token_jti = payload.get("jti")
+        user_id = payload.get("sub")
+    except JWTError:
+        token_jti = None
+        user_id = None
+
+    # Revoke any active sessions for this user that match the token
+    if user_id:
+        result = await db.execute(
+            select(SessionModel).where(SessionModel.user_id == current_user.id)
+        )
+        sessions = result.scalars().all()
+        for session in sessions:
+            if session.token == logout_data.access_token or (
+                token_jti and session.token == token_jti
+            ):
+                session.expires_at = datetime.now(timezone.utc)
+
+        await db.commit()
+
+    logger.info("user_logged_out", user_id=str(current_user.id))
+    return {"success": True, "message": "Logged out successfully"}
+
+
+@router.post("/logout-all", status_code=status.HTTP_200_OK)
+async def logout_all(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Revoke all active sessions for the current user."""
+    result = await db.execute(
+        select(SessionModel).where(
+            SessionModel.user_id == current_user.id,
+            SessionModel.expires_at > datetime.now(timezone.utc),
+        )
+    )
+    sessions = result.scalars().all()
+    for session in sessions:
+        session.expires_at = datetime.now(timezone.utc)
+
+    await db.commit()
+
+    logger.info("user_logged_out_all_sessions", user_id=str(current_user.id))
+    return {"success": True, "message": "All sessions revoked"}
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+@router.post("/password-reset/request", status_code=status.HTTP_200_OK)
+async def request_password_reset(
+    reset_data: PasswordResetRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Request a password reset. Returns success regardless of whether
+    the email exists (to prevent email enumeration)."""
+    result = await db.execute(select(User).where(User.email == reset_data.email))
+    user = result.scalar_one_or_none()
+
+    if user:
+        # Generate a reset token (short-lived)
+        reset_token = create_access_token(
+            data={"sub": str(user.id), "type": "password_reset"},
+            expires_delta=timedelta(minutes=30),
+        )
+        # In production, send this token via email
+        # For now, log it (in production, this would be sent via email service)
+        logger.info(
+            "password_reset_requested",
+            user_id=str(user.id),
+            reset_token=reset_token,
+        )
+
+    # Always return success to prevent email enumeration
+    return {
+        "success": True,
+        "message": "If an account exists for this email, a password reset link has been sent.",
+    }
+
+
+@router.delete("/account/delete", status_code=status.HTTP_200_OK)
+async def delete_account(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Permanently delete the current user's account and all associated data."""
+    user_id = current_user.id
+
+    # Delete all user-owned data (cascades through foreign keys with ondelete="CASCADE")
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    # Revoke all sessions
+    result = await db.execute(
+        select(SessionModel).where(SessionModel.user_id == user_id)
+    )
+    sessions = result.scalars().all()
+    for session in sessions:
+        await db.delete(session)
+
+    # Delete the user (cascades to learner_profile, sessions, api_keys, etc.)
+    await db.delete(user)
+    await db.commit()
+
+    logger.info("account_deleted", user_id=str(user_id))
+    return {"success": True, "message": "Account and all associated data have been deleted"}
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str
+    new_password: str
+
+
+@router.post("/password-reset/confirm", status_code=status.HTTP_200_OK)
+async def confirm_password_reset(
+    reset_data: PasswordResetConfirm,
+    db: AsyncSession = Depends(get_db),
+):
+    """Confirm password reset using a valid reset token."""
+    try:
+        payload = jwt.decode(
+            reset_data.token,
+            settings.SECRET_KEY,
+            algorithms=[settings.ALGORITHM],
+        )
+        token_type = payload.get("type")
+        user_id = payload.get("sub")
+
+        if token_type != "password_reset" or not user_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid reset token",
+            )
+    except JWTError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset token",
+        )
+
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    user.password_hash = get_password_hash(reset_data.new_password)
+    # Revoke all existing sessions (force re-login)
+    result = await db.execute(
+        select(SessionModel).where(SessionModel.user_id == user.id)
+    )
+    sessions = result.scalars().all()
+    for session in sessions:
+        session.expires_at = datetime.now(timezone.utc)
+
+    await db.commit()
+
+    logger.info("password_reset_confirmed", user_id=str(user.id))
+    return {"success": True, "message": "Password has been reset successfully"}

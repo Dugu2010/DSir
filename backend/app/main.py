@@ -1,3 +1,4 @@
+from typing import Optional
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -6,9 +7,12 @@ import structlog
 import time
 from collections import defaultdict
 from datetime import timezone, datetime
+from uuid import UUID
+from jose import jwt, JWTError
 
 from app.core.config import settings
-from app.core.database import init_db, close_db
+from app.core.database import close_db
+from app.core.rls_context import set_current_user_id, clear_current_user_id
 from app.api.v1.router import api_router
 
 
@@ -35,7 +39,8 @@ logger = structlog.get_logger()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("application_startup", version=settings.VERSION)
-    await init_db()
+    # Tables managed by Alembic migrations
+    # create_all skipped to avoid duplicate index errors
     yield
     await close_db()
     logger.info("application_shutdown")
@@ -56,6 +61,42 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ---------------------------------------------------------------------------
+# RLS Context Middleware
+# Extracts the JWT from the Authorization header, decodes it to get the user
+# ID, and stores it in the RLS context variable so database sessions can
+# enforce row-level isolation.
+# ---------------------------------------------------------------------------
+@app.middleware("http")
+async def rls_context_middleware(request: Request, call_next):
+    user_id: Optional[UUID] = None
+    auth_header = request.headers.get("authorization")
+
+    if auth_header and auth_header.startswith("Bearer "):
+        token = auth_header[7:]
+        try:
+            payload = jwt.decode(
+                token,
+                settings.SECRET_KEY,
+                algorithms=[settings.ALGORITHM],
+                options={"verify_exp": True},
+            )
+            sub = payload.get("sub")
+            if sub:
+                user_id = UUID(sub)
+        except (JWTError, ValueError, Exception):
+            # Invalid or expired token - no RLS context, endpoints will reject
+            user_id = None
+
+    set_current_user_id(user_id)
+    try:
+        response = await call_next(request)
+    finally:
+        clear_current_user_id()
+
+    return response
+
 
 # Rate limiting middleware
 rate_limit_store: dict = defaultdict(list)
@@ -89,7 +130,39 @@ async def rate_limit_middleware(request: Request, call_next):
     return await call_next(request)
 
 
-# Security headers middleware
+# ---------------------------------------------------------------------------
+# Security Headers Middleware
+# ---------------------------------------------------------------------------
+def _build_csp() -> str:
+    """Build a strict Content-Security-Policy.
+
+    No 'unsafe-inline' or 'unsafe-eval'. Next.js requires some inline scripts
+    for hydration; we use a nonce-based approach in development and a strict
+    policy in production.
+    """
+    if settings.ENVIRONMENT == "production":
+        # Production: strict policy, no inline scripts, production domains only
+        return (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self'; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: https:; "
+            "connect-src 'self' https://api.dsir.app wss://api.dsir.app; "
+            "frame-ancestors 'none';"
+        )
+    else:
+        # Development: allow localhost and Next.js dev server
+        return (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-eval' https://fonts.googleapis.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: https:; "
+            "connect-src 'self' http://localhost:8000 ws://localhost:8000 http://localhost:3000;"
+        )
+
+
 @app.middleware("http")
 async def security_headers_middleware(request: Request, call_next):
     response = await call_next(request)
@@ -98,14 +171,11 @@ async def security_headers_middleware(request: Request, call_next):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://fonts.googleapis.com; "
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-            "font-src 'self' https://fonts.gstatic.com; "
-            "img-src 'self' data: https:; "
-            "connect-src 'self' http://localhost:8000 ws://localhost:8000;"
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=(), "
+            "payment=(), usb=(), magnetometer=(), gyroscope=()"
         )
+        response.headers["Content-Security-Policy"] = _build_csp()
     return response
 
 

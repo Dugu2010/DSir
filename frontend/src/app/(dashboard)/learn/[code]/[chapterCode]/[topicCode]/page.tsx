@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { SafeHtml } from '@/components/ui/safe-html';
 
 interface TopicPageProps {
   params: { code: string; chapterCode: string; topicCode: string };
@@ -163,7 +164,14 @@ export default function TopicPage({ params }: TopicPageProps) {
         return (
           <div key={block.id} className="prose prose-lg text-foreground max-w-none mb-6">
             {block.title && <h3 className="mt-6 mb-2 text-heading-sm font-semibold">{block.title}</h3>}
-            <div className="whitespace-pre-wrap text-body-sm">{block.content}</div>
+            {(block.metadata as Record<string, unknown>)?.content_html ? (
+              <SafeHtml
+                html={String((block.metadata as Record<string, unknown>).content_html)}
+                className="text-body-sm"
+              />
+            ) : (
+              <div className="whitespace-pre-wrap text-body-sm">{block.content}</div>
+            )}
             {block.metadata.examples && (
               <div className="mt-4 p-4 bg-muted/50 rounded-lg border border-border">
                 <h4 className="text-body-sm font-semibold mb-2">Examples</h4>

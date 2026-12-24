@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from app.core.config import settings  # noqa: E402
 
+pytestmark = pytest.mark.asyncio
+
 
 @pytest.fixture(scope="session")
 def event_loop() -> Generator:

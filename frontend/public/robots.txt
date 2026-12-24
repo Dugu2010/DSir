@@ -1,0 +1,25 @@
+# DSir Robots.txt
+User-agent: *
+Allow: /
+
+# Disallow authenticated routes
+Disallow: /dashboard
+Disallow: /learn
+Disallow: /practice
+Disallow: /examinations
+Disallow: /revision
+Disallow: /planner
+Disallow: /mistakes
+Disallow: /resources
+Disallow: /settings
+Disallow: /auth
+Disallow: /api/
+
+# Allow public pages
+Allow: /privacy
+Allow: /terms
+Allow: /contact
+Allow: /help
+
+# Sitemap
+Sitemap: https://dsir.app/sitemap.xml
