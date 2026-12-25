@@ -35,7 +35,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = 'a1b2c3d4e5f6'
-down_revision: Union[str, Sequence[str], None] = 'f6e517507f65_add_lesson_tables'
+down_revision: Union[str, Sequence[str], None] = '2fb36c07e6e2'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -89,58 +89,72 @@ def upgrade() -> None:
     # TO PUBLIC means the policies apply to all database roles, including
     # the application's dsir user. TO authenticated would not work because
     # the app does not connect as PostgreSQL's authenticated role.
-    for table in USER_OWNED_TABLES:
-        # Users can SELECT their own records
-        op.execute(f"""
-            CREATE POLICY {table}_user_select ON {table}
-            FOR SELECT
-            TO PUBLIC
-            USING (
-                {table}.learner_id IN (
-                    SELECT lp.id FROM learner_profiles lp
-                    WHERE lp.user_id = {CURRENT_USER_ID}
-                )
-                OR {table}.user_id = {CURRENT_USER_ID}
-            );
-        """)
+    #
+    # Tables carry ownership via either `learner_id` or `user_id` (not both),
+    # so build each policy's ownership condition from the columns that exist.
+    LEARNER_ID_TABLES = (
+        'mastery_records', 'attempts', 'mistake_records', 'revision_cards',
+        'review_events', 'examinations', 'examination_results',
+        'study_plans', 'plan_items', 'calendar_events',
+        'ai_conversations', 'ai_messages', 'resource_documents',
+        'lesson_progress',
+    )
+    USER_ID_TABLES = ('learner_profiles', 'sessions', 'api_keys', 'audit_logs')
+    LEARNER_ID_SUBQ = (
+        "SELECT lp.id FROM learner_profiles lp "
+        f"WHERE lp.user_id = {CURRENT_USER_ID}"
+    )
 
-        # Users can INSERT their own records (learner_id/user_id must match current user)
-        if table == 'learner_profiles':
+    for table in USER_OWNED_TABLES:
+        conditions = []
+        if table in LEARNER_ID_TABLES:
+            conditions.append(f"{table}.learner_id IN ({LEARNER_ID_SUBQ})")
+        if table in USER_ID_TABLES:
+            conditions.append(f"{table}.user_id = {CURRENT_USER_ID}")
+        ownership = " OR ".join(conditions)
+
+        if table == 'examination_questions':
+            # Handled separately below (access via parent examination).
+            pass
+        else:
+            # Users can SELECT their own records
             op.execute(f"""
-                CREATE POLICY {table}_user_insert ON {table}
-                FOR INSERT
+                CREATE POLICY {table}_user_select ON {table}
+                FOR SELECT
                 TO PUBLIC
-                WITH CHECK (user_id = {CURRENT_USER_ID});
+                USING ({ownership});
             """)
-        elif table == 'sessions':
+
+            # Users can UPDATE their own records
             op.execute(f"""
-                CREATE POLICY {table}_user_insert ON {table}
-                FOR INSERT
+                CREATE POLICY {table}_user_update ON {table}
+                FOR UPDATE
                 TO PUBLIC
-                WITH CHECK (user_id = {CURRENT_USER_ID});
+                USING ({ownership});
             """)
-        elif table == 'api_keys':
+
+            # Users can DELETE their own records
             op.execute(f"""
-                CREATE POLICY {table}_user_insert ON {table}
-                FOR INSERT
+                CREATE POLICY {table}_user_delete ON {table}
+                FOR DELETE
                 TO PUBLIC
-                WITH CHECK (user_id = {CURRENT_USER_ID});
+                USING ({ownership});
             """)
-        elif table in ('mastery_records', 'attempts', 'mistake_records', 'revision_cards',
-                       'review_events', 'examinations', 'examination_results',
-                       'study_plans', 'plan_items', 'calendar_events',
-                       'ai_conversations', 'ai_messages', 'resource_documents',
-                       'lesson_progress', 'audit_logs'):
+
+        # Users can INSERT their own records (ownership column must match current user)
+        if table in USER_ID_TABLES:
             op.execute(f"""
                 CREATE POLICY {table}_user_insert ON {table}
                 FOR INSERT
                 TO PUBLIC
-                WITH CHECK (
-                    learner_id IN (
-                        SELECT lp.id FROM learner_profiles lp
-                        WHERE lp.user_id = {CURRENT_USER_ID}
-                    )
-                );
+                WITH CHECK ({table}.user_id = {CURRENT_USER_ID});
+            """)
+        elif table in LEARNER_ID_TABLES:
+            op.execute(f"""
+                CREATE POLICY {table}_user_insert ON {table}
+                FOR INSERT
+                TO PUBLIC
+                WITH CHECK ({table}.learner_id IN ({LEARNER_ID_SUBQ}));
             """)
         elif table == 'examination_questions':
             # Access controlled through parent examination (learner ownership)
@@ -152,10 +166,7 @@ def upgrade() -> None:
                     EXISTS (
                         SELECT 1 FROM examinations e
                         WHERE e.id = {table}.examination_id
-                        AND e.learner_id IN (
-                            SELECT lp.id FROM learner_profiles lp
-                            WHERE lp.user_id = {CURRENT_USER_ID}
-                        )
+                        AND e.learner_id IN ({LEARNER_ID_SUBQ})
                     )
                 );
             """)
@@ -167,41 +178,8 @@ def upgrade() -> None:
                     EXISTS (
                         SELECT 1 FROM examinations e
                         WHERE e.id = {table}.examination_id
-                        AND e.learner_id IN (
-                            SELECT lp.id FROM learner_profiles lp
-                            WHERE lp.user_id = {CURRENT_USER_ID}
-                        )
+                        AND e.learner_id IN ({LEARNER_ID_SUBQ})
                     )
-                );
-            """)
-
-        # Users can UPDATE their own records (skip examination_questions - no learner_id directly)
-        if table not in ('examination_questions',):
-            op.execute(f"""
-                CREATE POLICY {table}_user_update ON {table}
-                FOR UPDATE
-                TO PUBLIC
-                USING (
-                    {table}.learner_id IN (
-                        SELECT lp.id FROM learner_profiles lp
-                        WHERE lp.user_id = {CURRENT_USER_ID}
-                    )
-                    OR {table}.user_id = {CURRENT_USER_ID}
-                );
-            """)
-
-        # Users can DELETE their own records
-        if table not in ('examination_questions',):
-            op.execute(f"""
-                CREATE POLICY {table}_user_delete ON {table}
-                FOR DELETE
-                TO PUBLIC
-                USING (
-                    {table}.learner_id IN (
-                        SELECT lp.id FROM learner_profiles lp
-                        WHERE lp.user_id = {CURRENT_USER_ID}
-                    )
-                    OR {table}.user_id = {CURRENT_USER_ID}
                 );
             """)
 
