@@ -95,8 +95,8 @@ def main():
         # 5. Numeric practice exercise — correct answer
         try:
             page.goto(BASE + f"/practice/{EXERCISE_ID}", wait_until="networkidle")
-            page.wait_for_selector("#numeric-answer", timeout=15000)
-            page.fill("#numeric-answer", "Claim = 80000 x 100000/100000\nClaim payable = 80,000")
+            page.wait_for_selector("#typed-answer", timeout=15000)
+            page.fill("#typed-answer", "Claim = 80000 x 100000/100000\nClaim payable = 80,000")
             page.click("button[aria-label='Submit solution']")
             page.wait_for_selector("[role=status]", timeout=15000)
             txt = page.inner_text("[role=status]")[:120].replace("\n", " | ")

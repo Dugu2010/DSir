@@ -1,0 +1,201 @@
+{
+  "steps": [
+    {
+      "step": "[desktop] exercise page shows short-answer editor",
+      "ok": true,
+      "detail": "header has Short Answer + written answer editor, no Python editor"
+    },
+    {
+      "step": "[desktop] exercise page no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] partial answer shows matched + missed terms, score and model answer",
+      "ok": true,
+      "detail": "Failed \u2014 33.3% | 1/3 KEY TERMS | Reveal reference solution | MATCHED | remove 'but' | MISSED | Although it was raining, we played. | use only one linker, never both |  | Matched 1 of 3 key terms. Missing: Although it was raining, we played., use only one linker, never both. |  | MODEL ANSWER |  | 'Although it was raining, we played.' Rule: use only one linker, never both. Although/though is not fo"
+    },
+    {
+      "step": "[desktop] feedback state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] retry with key terms passes and shows all matched",
+      "ok": true,
+      "detail": "Passed \u2014 100% | 3/3 KEY TERMS | Reveal reference solution | MATCHED | Although it was raining, we played. | remove 'but' | use only one linker, never both |  | Matched all 3 key terms. |  | MODEL ANSWER |  | 'Although it was raining, we played.' Rule: use only one linker, never both. Although/though is not followed by but or yet in the same sentence."
+    },
+    {
+      "step": "[desktop] passed state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] courses list exposes exactly the five CBSE subjects",
+      "ok": true,
+      "detail": "slugs=['cbse-class-11-accountancy', 'cbse-class-11-business-studies', 'cbse-class-11-computer-science', 'cbse-class-11-economics', 'cbse-class-11-english-core'] retired_visible=[]"
+    },
+    {
+      "step": "[desktop] courses list no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] archived course page shows friendly state",
+      "ok": true,
+      "detail": "qa.english.1798400489614@example.com |  | 1 | This course has been archived |  | This course has been archived and is no longer available. Browse the current CBSE Class 11 subjects instead. |  | Browse CBSE courses"
+    },
+    {
+      "step": "[desktop] archived learn page shows friendly state",
+      "ok": true,
+      "detail": "qa.english.1798400489614@example.com |  | 1 | This course has been archived |  | This course has been archived and is no longer available. Browse the current CBSE Class 11 subjects instead. |  | Browse CBSE courses"
+    },
+    {
+      "step": "[desktop] archived state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] practice hub has a working Short Answer filter",
+      "ok": true,
+      "detail": "short-answer cards=21"
+    },
+    {
+      "step": "[desktop] no unexpected console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[tablet] exercise page shows short-answer editor",
+      "ok": true,
+      "detail": "header has Short Answer + written answer editor, no Python editor"
+    },
+    {
+      "step": "[tablet] exercise page no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] partial answer shows matched + missed terms, score and model answer",
+      "ok": true,
+      "detail": "Failed \u2014 33.3% | 1/3 KEY TERMS | Reveal reference solution | MATCHED | remove 'but' | MISSED | Although it was raining, we played. | use only one linker, never both |  | Matched 1 of 3 key terms. Missing: Although it was raining, we played., use only one linker, never both. |  | MODEL ANSWER |  | 'Although it was raining, we played.' Rule: use only one linker, never both. Although/though is not fo"
+    },
+    {
+      "step": "[tablet] feedback state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] retry with key terms passes and shows all matched",
+      "ok": true,
+      "detail": "Passed \u2014 100% | 3/3 KEY TERMS | Reveal reference solution | MATCHED | Although it was raining, we played. | remove 'but' | use only one linker, never both |  | Matched all 3 key terms. |  | MODEL ANSWER |  | 'Although it was raining, we played.' Rule: use only one linker, never both. Although/though is not followed by but or yet in the same sentence."
+    },
+    {
+      "step": "[tablet] passed state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] courses list exposes exactly the five CBSE subjects",
+      "ok": true,
+      "detail": "slugs=['cbse-class-11-accountancy', 'cbse-class-11-business-studies', 'cbse-class-11-computer-science', 'cbse-class-11-economics', 'cbse-class-11-english-core'] retired_visible=[]"
+    },
+    {
+      "step": "[tablet] courses list no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] archived course page shows friendly state",
+      "ok": true,
+      "detail": "qa.english.1798400489614@example.com |  | 2 | This course has been archived |  | This course has been archived and is no longer available. Browse the current CBSE Class 11 subjects instead. |  | Browse CBSE courses"
+    },
+    {
+      "step": "[tablet] archived learn page shows friendly state",
+      "ok": true,
+      "detail": "qa.english.1798400489614@example.com |  | 2 | This course has been archived |  | This course has been archived and is no longer available. Browse the current CBSE Class 11 subjects instead. |  | Browse CBSE courses"
+    },
+    {
+      "step": "[tablet] archived state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] practice hub has a working Short Answer filter",
+      "ok": true,
+      "detail": "short-answer cards=21"
+    },
+    {
+      "step": "[tablet] no unexpected console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[mobile] exercise page shows short-answer editor",
+      "ok": true,
+      "detail": "header has Short Answer + written answer editor, no Python editor"
+    },
+    {
+      "step": "[mobile] exercise page no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] partial answer shows matched + missed terms, score and model answer",
+      "ok": true,
+      "detail": "Failed \u2014 33.3% | 1/3 KEY TERMS | Reveal reference solution | MATCHED | remove 'but' | MISSED | Although it was raining, we played. | use only one linker, never both |  | Matched 1 of 3 key terms. Missing: Although it was raining, we played., use only one linker, never both. |  | MODEL ANSWER |  | 'Although it was raining, we played.' Rule: use only one linker, never both. Although/though is not fo"
+    },
+    {
+      "step": "[mobile] feedback state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] retry with key terms passes and shows all matched",
+      "ok": true,
+      "detail": "Passed \u2014 100% | 3/3 KEY TERMS | Reveal reference solution | MATCHED | Although it was raining, we played. | remove 'but' | use only one linker, never both |  | Matched all 3 key terms. |  | MODEL ANSWER |  | 'Although it was raining, we played.' Rule: use only one linker, never both. Although/though is not followed by but or yet in the same sentence."
+    },
+    {
+      "step": "[mobile] passed state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] courses list exposes exactly the five CBSE subjects",
+      "ok": true,
+      "detail": "slugs=['cbse-class-11-accountancy', 'cbse-class-11-business-studies', 'cbse-class-11-computer-science', 'cbse-class-11-economics', 'cbse-class-11-english-core'] retired_visible=[]"
+    },
+    {
+      "step": "[mobile] courses list no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] archived course page shows friendly state",
+      "ok": true,
+      "detail": "qa.english.1798400489614@example.com |  | 2 | This course has been archived |  | This course has been archived and is no longer available. Browse the current CBSE Class 11 subjects instead. |  | Browse CBSE courses"
+    },
+    {
+      "step": "[mobile] archived learn page shows friendly state",
+      "ok": true,
+      "detail": "qa.english.1798400489614@example.com |  | 2 | This course has been archived |  | This course has been archived and is no longer available. Browse the current CBSE Class 11 subjects instead. |  | Browse CBSE courses"
+    },
+    {
+      "step": "[mobile] archived state no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] practice hub has a working Short Answer filter",
+      "ok": true,
+      "detail": "short-answer cards=21"
+    },
+    {
+      "step": "[mobile] no unexpected console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "passed": 39,
+  "total": 39
+}

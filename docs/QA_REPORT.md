@@ -1,6 +1,6 @@
 # DSir Curriculum & Platform QA Report
 
-**Date:** 2026-10-24
+**Date:** 2026-10-24 (follow-up pass: 2026-12-27 — see section 8)
 **Scope:** authored Python curriculum, learning flows, practice workspace, quiz
 integrity, responsive layout, and deploy documentation.
 
@@ -175,7 +175,7 @@ Environment: Next.js production build (`next start`, :3000) proxying to FastAPI
 
 | Check | Result |
 |---|---|
-| `pytest -q` (full backend suite) | **253 passed, 1 skipped** |
+| `pytest -q` (full backend suite) | **253 passed, 1 skipped** at this pass; **290 passed, 1 skipped** after the follow-up in section 8 |
 | `npm run typecheck` | Passed |
 | `npm run build` | Passed |
 | `seed_classroom` + `seed_curriculum` | OK; six curricula seeded, idempotent re-run |
@@ -192,12 +192,102 @@ Environment: Next.js production build (`next start`, :3000) proxying to FastAPI
   screenshots only.
 - The QA browser could not open the shared preview URLs (403 private / sign-in
   required); testing used the local production build on `127.0.0.1:3000`.
-- Two legacy non-syllabus tracks (`html-css-fundamentals`,
-  `javascript-complete-guide`) remain in the catalog from earlier seeding. They
-  are outside the five CBSE subjects and were not expanded.
+- ~~Two legacy non-syllabus tracks (`html-css-fundamentals`,
+  `javascript-complete-guide`) remain in the catalog~~ — **resolved in section 8**:
+  both, and the retired `python-programming` course, are archived and out of the
+  catalog.
 - MSME classification limits in Business Studies are marked as revised in 2025
   and point learners to msme.gov.in; verify the latest figures before an exam.
-- English Core has no auto-graded exercises (practice is quizzes and exam-style
-  questions inside lessons), because the grader supports numeric answers and
-  Python only.
+- ~~English Core has no auto-graded exercises~~ — **resolved in section 8**: 48
+  keyword-graded `short_answer` exercises, six per module.
 - Physical iOS/Android devices, Safari and screen readers were not tested.
+
+## 8. Follow-up pass (2026-12-27): English short-answer practice + five-subject catalog
+
+**Commits:** `5597640` (backend), `a54dda9` (frontend), plus the QA/docs commit
+that adds this section.
+
+### 8.1 English Core auto-graded practice
+
+- New exercise kind `short_answer` (migration `0013_short_answer_exercises`,
+autocommit `ALTER TYPE exercise_type ADD VALUE IF NOT EXISTS 'short_answer'`).
+- `backend/app/services/text_grader.py` grades a typed answer against per-question
+  expected key terms:
+  - case, whitespace and punctuation insensitive; every required term must appear,
+    in any order; each term lists accepted alternate wordings;
+  - common plural/suffix slips on longer terms are accepted (`simile` → `similes`),
+    while short words need an exact token match (`art` does not match `start`);
+  - partial credit per matched term; score = matched / total × 100; pass at ≥ 80
+    (all three required terms for the authored exercises, whose `min_score` is 80);
+  - the response always contains the matched terms, the missed terms, a feedback
+    line and the model answer; an empty answer is refused with 422; answers over
+    16 KB are rejected; no LLM is called;
+  - the exercise payload exposes only `answer_format: {type, label, term_count,
+    min_score}` — never the expected terms or the model answer. The reference
+    solution stays gated behind a submitted attempt.
+- Schema validation: `text_grader.validate_spec` runs in the seeder; a
+  `short_answer` exercise without expected terms (or with an empty model answer)
+  raises and is not seeded. `public_spec` never leaks the terms.
+- Content: 48 exercises, six per English Core module (grammar; Hornbill prose ×2;
+  Hornbill poems; Snapshots ×2; reading & note-making; writing skills). Each has
+  three expected terms with accepted alternates and a model answer. Tests also
+  prove every model answer passes its own expected terms.
+- API and UI: `short_answer` uses the same `POST /practice/exercises/{id}/submit`
+  flow, `SubmissionResponse` shape (`test_results.verification_mode =
+  "short_answer"`), retry, XP, mistakes notebook and mastery updates as numeric
+  practice. The exercise page shows a written-answer editor with a “Short Answer”
+  badge, and the feedback panel shows Matched/Missed term chips, feedback text and
+  the model answer. The practice hub has a “Short Answer” filter.
+
+### 8.2 Legacy coding tracks retired
+
+- `RETIRED_COURSE_SLUGS = (html-css-fundamentals, javascript-complete-guide,
+  python-programming)` are marked `archived`, `is_featured = false` by
+  `seed_curriculum.archive_retired_courses()`. Rows, modules, lessons, exercises
+  and all learner progress are kept; nothing is deleted.
+- Catalog list, search, featured list and practice-hub exercise list expose only
+  the five published CBSE courses (Accountancy, Business Studies, Economics,
+  English Core, Computer Science).
+- Detail, modules and reviews for an archived course answer HTTP 410 with
+  "This course has been archived and is no longer available. Browse the current
+  CBSE Class 11 subjects instead."; enrolling in one answers 410. Unknown slugs
+  still answer a plain 404.
+- The course page and the learn page render a friendly “This course has been
+  archived” panel with a “Browse CBSE courses” button instead of an empty player.
+- Landing, courses and practice page copy no longer advertises Python/web tracks;
+  the landing preview panel now reads Computer Science.
+
+### 8.3 Verification
+
+| Check | Result |
+|---|---|
+| `pytest -q` (full backend suite) | **290 passed, 1 skipped** (37 new tests: 18 grader unit, 14 catalog/archived-course, 3 short-answer API flow incl. filter, 2 English content completeness/gradeability) |
+| `npm run typecheck` | Passed |
+| `npm run build` | Passed |
+| Page crawl (`artifacts/qa/run_qa.py`) | 58 page/viewport checks, 0 failures, 0 console errors, 0 overflow (1440 / 834 / 390, student + admin) |
+| Journeys (`artifacts/qa/journeys.py`) | 11/11 (selector updated to the shared `#typed-answer` editor) |
+| English practice + catalog (`artifacts/qa/english_practice.py`) | 39/39 at 1440, 834, 390: exercise page, partial answer → matched + missed chips + model answer, retry → Passed 100% 3/3, courses list = exactly 5 CBSE slugs, archived course/learn friendly state, Short Answer filter, no console errors, no overflow |
+| Screenshots inspected with vision | `english_exercise_desktop.png`, `english_feedback_desktop.png`, `english_result_desktop.png`, `english_exercise_mobile.png`, `english_feedback_mobile.png`, `english_result_mobile.png`, `english_result_tablet.png`, `courses_desktop.png`, `courses_mobile.png`, `archived_course_mobile.png`, `practice_hub_short_answer_desktop.png` |
+
+### 8.4 Problems found by the visual pass and fixed
+
+- Duplicate feedback line in the short-answer result panel (raw error message
+  above the chips and the same sentence below) — the raw line is now hidden in
+  short-answer mode.
+- A retry within the toast lifetime showed “Failed” and “Passed” toasts at the
+  same time over the Submit button — the handler now dismisses older toasts first.
+- Stale catalog copy on `/courses` (“plus flexible tracks for Python and web
+  development”) and on the practice hub (“coding and numerical exercises”) — updated.
+- The tablet/mobile screenshot check uses the shared `#typed-answer` textarea id.
+
+### 8.5 Still not verified / decisions for the owner
+
+- `python-programming` was archived together with the two named legacy tracks so
+  the catalog shows exactly five CBSE subjects. Python is still taught inside
+  CBSE Class 11 Computer Science. Confirm if the standalone Python course should
+  stay archived (it was named as retired in the brief only implicitly).
+- A seeded exercise now requires the migration `0013_short_answer_exercises`; a
+  deployment that skips Alembic would fail to insert English exercises.
+- Not tested on physical iOS/Android, Safari or with assistive tech.
+- The AI tutor still runs on its built-in fallback (no LLM key here); emoji show
+  as boxes in this sandbox only.

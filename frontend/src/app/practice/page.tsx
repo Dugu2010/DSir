@@ -71,7 +71,7 @@ export default function PracticePage() {
                 Practice{" "}
                 <span className="italic text-coral-600 dark:text-coral-400">Hub.</span>
               </h1>
-              <p className="text-ink-secondary mt-3 max-w-xl">Sharpen your skills with hands-on coding and numerical exercises.</p>
+              <p className="text-ink-secondary mt-3 max-w-xl">Sharpen your skills with numerical problems and written short-answer exercises, each with instant, explained feedback.</p>
             </div>
             <Link
               href="/practice/workspace"

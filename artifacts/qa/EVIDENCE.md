@@ -55,3 +55,70 @@ Public home `/` was also checked logged out at desktop.
 - The sandbox has no emoji font, so achievement emoji show as boxes in screenshots only.
 - No LLM provider key is configured in this environment; the AI tutor answered with its built-in fallback, which now states that clearly.
 - The shared preview URLs (`*.freebuff.site`, `*.agent37.app`) were not reachable from the browser tool (403 private / sign-in required), so QA ran against the local production build at `http://127.0.0.1:3000`.
+
+---
+
+# Follow-up pass — 2026-12-27: English short-answer practice + five-subject catalog
+
+Local production build (`npm start` on `http://127.0.0.1:3000`) proxied to the
+real FastAPI backend on `:8010` and PostgreSQL; migration `0013` applied and
+`seed_curriculum` re-run (48 English `short_answer` exercises created; retired
+courses archived, rows preserved).
+
+## Automated checks
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 290 passed, 1 skipped |
+| `npm run typecheck` | passed |
+| `npm run build` | passed |
+| `artifacts/qa/run_qa.py` (crawl) | 58 entries in `report.json`, 0 failed, 0 console errors, 0 overflow |
+| `artifacts/qa/journeys.py` | 11/11 steps (`journeys.json`); selector updated to `#typed-answer` |
+| `artifacts/qa/english_practice.py` | 39/39 checks at 1440 / 834 / 390 (`english_practice.json`) |
+
+## English practice + catalog checks (per viewport)
+
+Exercise `/practice/<id>` for “Although and but” (grammar, English Core):
+
+| Step | Result |
+|---|---|
+| Exercise page shows SHORT ANSWER badge and “Your written answer” editor, no Python editor / Free Practice | PASS |
+| Partial answer `Remove 'but' after although.` → `Failed — 33.3%`, `1/3 KEY TERMS`, MATCHED `remove 'but'`, MISSED `Although it was raining, we played.` and `use only one linker, never both`, model answer shown | PASS |
+| Retry with the model answer → `Passed — 100%`, `3/3 KEY TERMS`, all three terms MATCHED, no MISSED, model answer shown | PASS |
+| `/courses` shows exactly the five CBSE slugs, no HTML / JavaScript / Python track text | PASS |
+| `/courses/html-css-fundamentals` and `/courses/python-programming/learn` → “This course has been archived” + “Browse CBSE courses”, no error state | PASS |
+| `/practice` → Short Answer filter returns only short-answer cards | PASS |
+| Horizontal overflow (document scrollWidth − innerWidth) on all of the above | 0 px at 1440, 834, 390 |
+| Console/page errors | none |
+
+## Real screenshots inspected with vision
+
+| File | What was checked |
+|---|---|
+| `shots/english_exercise_desktop.png` | Two-pane exercise page: spec + instructions on the left, SHORT ANSWER badge, pen icon, “Your written answer”, Submit Answer button, written-answer placeholder, grading note |
+| `shots/english_feedback_desktop.png` | Failed 33.3%, 1/3 key terms, green MATCHED chip, red MISSED chips, feedback sentence, model answer box |
+| `shots/english_result_desktop.png` | Passed 100%, 3/3 key terms, three MATCHED chips, no MISSED, model answer, no stale failure toast |
+| `shots/english_exercise_mobile.png` | 390 px: spec panel on top, editor bar with send button, textarea, grading note, no overflow |
+| `shots/english_feedback_mobile.png` | 390 px: matched/missed chips wrap cleanly inside the panel |
+| `shots/english_result_mobile.png` | 390 px: Passed 100%, chips and model answer, no stale toast |
+| `shots/english_result_tablet.png` | 834 px: instructions panel, editor and result panel stack cleanly |
+| `shots/courses_desktop.png` | Five course cards only (Business, Accountancy, CS, Economics, English), updated hero copy, search placeholder |
+| `shots/courses_mobile.png` | Single-column cards, tags wrap, no overflow |
+| `shots/archived_course_mobile.png` | Friendly “This course has been archived” + “Browse CBSE courses” button |
+| `shots/practice_hub_short_answer_desktop.png` | Short Answer chip selected, pen-icon cards with SHORT ANSWER badge, updated subtitle |
+
+## Fixed after looking at the screenshots
+
+1. Duplicate feedback sentence in the short-answer result panel (raw error line
+   plus the same sentence below the chips) — raw line hidden in short-answer mode.
+2. A quick retry showed the old “Failed” toast next to the new “Passed” toast and
+   covered the Submit button — the submit handler now dismisses older toasts.
+3. `/courses` still said “plus flexible tracks for Python and web development” and
+   the practice hub said “coding and numerical exercises” — both updated.
+
+## Environment notes
+
+- Emoji render as boxes (no emoji font in the sandbox); the AI tutor uses its
+  built-in fallback (no LLM key configured).
+- `seed_curriculum` logs Redis connection warnings (no Redis in this sandbox);
+  caching fails open and the API works.

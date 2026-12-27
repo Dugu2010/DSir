@@ -109,7 +109,7 @@ export default function CoursesPage() {
             <span className="italic text-coral-600 dark:text-coral-400">Exam-Ready</span>.
           </h1>
           <p className="mt-4 text-ink-secondary text-base md:text-lg leading-relaxed max-w-2xl">
-            Five CBSE Class 11 subjects, each with complete notes, practice and revision — plus flexible tracks for Python and web development.
+            Five CBSE Class 11 subjects, each with complete notes, practice, revision and exam-ready quizzes — built around the CBSE syllabus.
           </p>
           <div className="grid grid-cols-3 gap-4 sm:gap-8 mt-8 pt-6 border-t border-border dark:border-white/10 max-w-lg">
             {heroStats.map((s) => (
@@ -129,7 +129,7 @@ export default function CoursesPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 relative">
             <Input
-              placeholder="Search tracks, modules, topics..."
+              placeholder="Search courses, modules, topics..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               leftIcon={<Search className="h-4 w-4" />}

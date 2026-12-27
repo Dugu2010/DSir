@@ -1,10 +1,11 @@
 # DSir — CBSE Class 11 Learning Platform
 
 A full-stack learning platform for Class 11 CBSE (Accountancy, Business Studies,
-Economics, English Core, Computer Science) plus Python and web tracks, with
-exam-ready notes, a real in-browser code sandbox, spaced-repetition flashcards,
-quizzes, mock exams, projects, classroom tools, discussions, leaderboards,
-achievements and certificates.
+Economics, English Core, Computer Science) — five subjects only — with
+exam-ready notes, a real in-browser code sandbox, auto-graded numerical and
+written short-answer practice, spaced-repetition flashcards, quizzes, mock
+exams, projects, classroom tools, discussions, leaderboards, achievements and
+certificates.
 
 ## Stack
 
@@ -35,7 +36,7 @@ pip install -r requirements.txt
 cp .env.example .env          # fill in DATABASE_URL, JWT_SECRET_KEY, AI keys
 alembic upgrade head
 python -m app.seed
-python -m app.seed_curriculum              # every course (Python + all five CBSE Class 11 subjects)
+python -m app.seed_curriculum              # all five CBSE Class 11 subjects; archives retired coding tracks
 python -m app.seed_curriculum --course python
 python -m app.seed_curriculum --course accountancy
 python -m app.seed_curriculum --course business-studies
@@ -51,10 +52,19 @@ cp .env.example .env.local    # set NEXT_PUBLIC_API_URL
 npm run dev
 ```
 
-## Python curriculum
+## Retired tracks (archived, not in the catalog)
 
-The featured course, **Python Programming: Zero to Job-Ready**, is authored for DSir
-and seeded idempotently by `python -m app.seed_curriculum`. It contains 20 modules,
+The former coding-bootcamp tracks `html-css-fundamentals` and
+`javascript-complete-guide`, and the earlier `python-programming` course, are
+marked **archived** in the database. Their rows, lessons, exercises and learner
+progress are kept so nobody loses history, but they no longer appear in
+`/courses`, search, the featured list, enrollments or the practice hub. A direct
+request for one answers HTTP 410 with a friendly "This course has been archived"
+message, and the course and learn pages show the same state with a link back to
+the catalog. Python itself is still taught inside CBSE Class 11 Computer Science.
+
+The archived course, **Python Programming: Zero to Job-Ready**, is authored for DSir
+and seeded idempotently by `python -m app.seed_curriculum --course python`. It contains 20 modules,
 40 substantive lessons, 45 coding/debugging exercises, 20 module assessments
 (80 questions), and 12 documented projects (including a capstone). Every exercise's
 reference solution is checked by the test suite. Re-running the seeder updates
@@ -100,7 +110,9 @@ case studies are original DSir material.
   equilibrium.
 - **English Core** — Hornbill prose and poems, Snapshots, reading skills and note
   making, writing skills (classified ads, posters, speeches, debates), grammar.
-  Practice is through quizzes and exam-style questions in the lessons.
+  Every module ends with six auto-graded `short_answer` exercises (48 in all)
+  graded on expected key terms, with partial credit, matched/missed term chips
+  and a model answer after each attempt.
 - **Computer Science** — computer systems, boolean logic, Python basics, control
   flow and algorithms, strings, lists and tuples, dictionaries and modules,
   society, law and ethics. Lessons with Python code keep the in-browser sandbox.
@@ -110,6 +122,12 @@ case studies are original DSir material.
 Numerical exercises are graded by `app/services/numeric_grader.py`, which parses
 a typed answer (currency symbols, Indian comma grouping and workings are
 accepted) and compares it with the authored value in `Exercise.answer_spec`.
+English short-answer exercises are graded by `app/services/text_grader.py`:
+case and whitespace insensitive, all required terms in any order, accepted
+alternate wordings, partial credit per matched term, and always the matched
+terms, the missed terms and the model answer. No LLM is called. The seeder
+refuses a `short_answer` spec without expected terms or a model answer, and the
+exercise payload never exposes the expected terms before submission.
 No learner submission is ever executed. Re-running the seeder updates content
 by stable slugs and never deletes progress or submissions.
 

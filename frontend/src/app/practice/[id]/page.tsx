@@ -31,6 +31,9 @@ export default function ExercisePage() {
     },
     onSuccess: (data) => {
       setResult(data);
+      // Drop any older attempt's toast so a retry never shows "Failed" and
+      // "Passed" at the same time.
+      toast.dismiss();
       data.status === "passed" ? toast.success(`Passed! ${data.score}% 🎉`) : toast.error(`Failed — ${data.score}%. Check the explanation below.`);
       // A graded attempt can clear a due mistake and always moves the topic's
       // mastery, so refresh the queue and the skill matrix everywhere.
@@ -111,9 +114,9 @@ export default function ExercisePage() {
       ) : (
         <div className="flex-1 min-h-0"><Sandbox key={freePractice ? "free" : "exercise"} language="python" showStdin={false} initialCode={freePractice ? "# Try anything here!\nprint(\"Hello, DSir! 🚀\")\n" : (exercise.starter_code || "# Write your solution here\n")} height="100%" onChange={setCode} /></div>
       )}
-      {result && !freePractice && <div role="status" aria-live="polite" className={cn("shrink-0 border-t px-3 sm:px-4 py-3 overflow-y-auto", shortAnswer ? "max-h-[52vh] lg:max-h-80" : "max-h-[42vh] lg:max-h-56", result.status === "passed" ? "border-emerald-500/30 bg-emerald-500/10" : "border-red-500/30 bg-red-500/10")}>
+      {result && !freePractice && <div id="exercise-result" role="status" aria-live="polite" className={cn("shrink-0 border-t px-3 sm:px-4 py-3 overflow-y-auto", shortAnswer ? "max-h-[52vh] lg:max-h-80" : "max-h-[42vh] lg:max-h-56", result.status === "passed" ? "border-emerald-500/30 bg-emerald-500/10" : "border-red-500/30 bg-red-500/10")}>
         <div className="flex flex-wrap items-center gap-2 mb-2">{result.status === "passed" ? <CheckCircle className="h-5 w-5 text-emerald-400" /> : <XCircle className="h-5 w-5 text-red-400" />}<span className="text-sm font-semibold text-paper-50">{result.status === "passed" ? `Passed — ${result.score}%` : `Failed — ${result.score}%`}</span>{shortResult && <span className="font-mono text-[10px] uppercase tracking-wide text-paper-50/70">{shortResult.passed}/{shortResult.total} key terms</span>}<button onClick={revealSolution} className="ml-auto text-xs font-medium text-coral-300 hover:text-coral-200 underline">Reveal reference solution</button></div>
-        {result.error_message && <p className="text-xs text-red-200 whitespace-pre-wrap mb-2">{result.error_message}</p>}
+        {result.error_message && !shortResult && <p className="text-xs text-red-200 whitespace-pre-wrap mb-2">{result.error_message}</p>}
         {solution && <pre className="mb-3 rounded-lg bg-night-700/80 p-3 text-xs text-paper-50/90 overflow-x-auto whitespace-pre-wrap">{solution}</pre>}
         {shortResult ? (
           <div className="space-y-2 text-xs">
