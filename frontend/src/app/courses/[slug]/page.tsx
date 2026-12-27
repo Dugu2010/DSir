@@ -73,6 +73,9 @@ export default function CoursePage() {
     try {
       await usersApi.enroll(course.id);
       toast.success("Enrolled successfully!");
+      // Refresh enrollment state so the button flips to "Continue learning".
+      queryClient.invalidateQueries({ queryKey: ["enrollments"] });
+      queryClient.invalidateQueries({ queryKey: ["course", slug] });
     } catch (err: unknown) {
       const apiErr = err as { detail?: string };
       if (apiErr.detail === "Already enrolled") {
@@ -93,7 +96,7 @@ export default function CoursePage() {
   const specs = [
     { label: "Lessons", value: String(course.lesson_count) },
     { label: "Duration", value: course.estimated_duration_minutes ? formatDuration(course.estimated_duration_minutes) : "—" },
-    { label: "Engineers", value: formatNumber(course.enrollment_count) },
+    { label: "Learners", value: formatNumber(course.enrollment_count) },
     { label: "Rating", value: course.rating_count > 0 ? `${course.rating_average.toFixed(1)} (${course.rating_count})` : "—" },
   ];
 
@@ -104,7 +107,7 @@ export default function CoursePage() {
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
         <div className="p-6 md:p-10">
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-4">
-            {"// "}No. 03 · {course.language} curriculum
+            {"// "}Course dossier · {course.skill_tags?.[0] ?? course.language} curriculum
           </p>
           <div className="flex flex-wrap gap-2 mb-5">
             <Badge size="sm" className={difficultyColor(course.difficulty)}>
@@ -152,7 +155,7 @@ export default function CoursePage() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Main content */}
-        <div className="lg:col-span-2 space-y-10">
+        <div className="lg:col-span-2 min-w-0 space-y-10">
           {/* What you'll learn */}
           {course.learning_objectives && (
             <section>
@@ -214,7 +217,7 @@ export default function CoursePage() {
                       <div className="min-w-0">
                         <h3 className="font-medium text-sm text-ink truncate">{mod.title}</h3>
                         <p className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary mt-1">
-                          {mod.lesson_count} lessons
+                          {mod.lesson_count} {mod.lesson_count === 1 ? "lesson" : "lessons"}
                           {mod.estimated_duration_minutes ? ` · ${formatDuration(mod.estimated_duration_minutes)}` : ""}
                         </p>
                       </div>
@@ -240,7 +243,7 @@ export default function CoursePage() {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="lg:sticky lg:top-20">
             <Card padding="md">
               <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Track specification</p>

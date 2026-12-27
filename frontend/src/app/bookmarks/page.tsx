@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { users } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
@@ -51,7 +52,7 @@ export default function BookmarksPage() {
 
       {bookmarks && bookmarks.length > 0 ? (
         <div className="space-y-2">
-          {bookmarks.map((b: { id: string; lesson_id?: string; exercise_id?: string; note?: string; created_at: string }) => (
+          {bookmarks.map((b: { id: string; lesson_id?: string; exercise_id?: string; note?: string; created_at: string; title?: string | null; href?: string | null }) => (
             <Card key={b.id} padding="md" className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="h-10 w-10 rounded-lg border border-coral-500/25 bg-coral-500/10 flex items-center justify-center shrink-0">
@@ -62,13 +63,19 @@ export default function BookmarksPage() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-ink">
-                    {b.lesson_id ? "Lesson" : "Exercise"}
+                  {b.href ? (
+                    <Link href={b.href} className="text-sm font-medium text-ink hover:text-coral-600 dark:hover:text-coral-400 break-words">
+                      {b.title || (b.lesson_id ? "Lesson" : "Exercise")}
+                    </Link>
+                  ) : (
+                    <p className="text-sm font-medium text-ink">
+                      {b.title || (b.lesson_id ? "Lesson" : "Exercise")}
+                    </p>
+                  )}
+                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-tertiary mt-1">
+                    {b.lesson_id ? "Lesson" : "Exercise"} · {new Date(b.created_at).toLocaleDateString()}
                   </p>
                   {b.note && <p className="text-xs text-ink-secondary mt-0.5 break-words">{b.note}</p>}
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-tertiary mt-1">
-                    {new Date(b.created_at).toLocaleDateString()}
-                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">

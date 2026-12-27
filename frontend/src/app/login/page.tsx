@@ -122,16 +122,16 @@ export default function LoginPage() {
           <div className="max-w-md">
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-400 mb-4">{"// "}Welcome to the academy</p>
             <h2 className="font-display text-3xl font-medium text-paper-50 dark:text-ink leading-snug tracking-tight">
-              Master programming <em className="italic text-coral-400">with AI</em>.
+              Master Class 11 <em className="italic text-coral-400">with AI</em>.
             </h2>
             <p className="mt-4 text-paper-50/70 dark:text-ink-secondary leading-relaxed">
               Interactive lessons, smart practice, and 24/7 AI tutoring to accelerate your learning.
             </p>
             <ul className="mt-8 space-y-4">
               {[
-                "Interactive lessons with real code execution",
+                "Complete CBSE notes, worked examples and revision sheets",
                 "AI tutor available 24/7 to help you learn",
-                "Practice engine with hands-on coding exercises",
+                "Practice engine with instant answers and explanations",
                 "Smart revision to retain what you learn",
                 "A focused curriculum with clear progress tracking",
               ].map((item) => (

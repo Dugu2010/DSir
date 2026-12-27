@@ -11,6 +11,10 @@ from dataclasses import dataclass, field
 
 from app.content import COURSE_META
 from app.content.accounts import ACCOUNTS_COURSE_META, ACCOUNTANCY_MODULES
+from app.content.business import BUSINESS_COURSE_META, BUSINESS_MODULES
+from app.content.compsci import COMPSCI_COURSE_META, COMPSCI_MODULES
+from app.content.economics import ECONOMICS_COURSE_META, ECONOMICS_MODULES
+from app.content.english import ENGLISH_COURSE_META, ENGLISH_MODULES
 from app.content.modules import MODULES
 
 # Modules created by the first placeholder Python seed. They are soft-archived
@@ -65,5 +69,33 @@ CURRICULA: dict[str, Curriculum] = {
         meta=ACCOUNTS_COURSE_META,
         modules=ACCOUNTANCY_MODULES,
         language="accounting",
+    ),
+    "business-studies": Curriculum(
+        key="business-studies",
+        course_slug="cbse-class-11-business-studies",
+        meta=BUSINESS_COURSE_META,
+        modules=BUSINESS_MODULES,
+        language="business",
+    ),
+    "economics": Curriculum(
+        key="economics",
+        course_slug="cbse-class-11-economics",
+        meta=ECONOMICS_COURSE_META,
+        modules=ECONOMICS_MODULES,
+        language="economics",
+    ),
+    "english-core": Curriculum(
+        key="english-core",
+        course_slug="cbse-class-11-english-core",
+        meta=ENGLISH_COURSE_META,
+        modules=ENGLISH_MODULES,
+        language="english",
+    ),
+    "computer-science": Curriculum(
+        key="computer-science",
+        course_slug="cbse-class-11-computer-science",
+        meta=COMPSCI_COURSE_META,
+        modules=COMPSCI_MODULES,
+        language="cs",
     ),
 }

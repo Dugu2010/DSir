@@ -249,7 +249,7 @@ export default function LearnPage() {
             </button>
           )}
           <div className="flex-1" />
-          {lesson && (
+          {starter && lesson && (
             <button
               onClick={scrollToSandbox}
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wide bg-coral-500 text-white hover:bg-coral-600 transition-colors"
@@ -332,28 +332,29 @@ export default function LearnPage() {
               {/* Content */}
               {renderContent(lesson.content)}
 
-              {/* Try it Yourself */}
-              <div ref={sandboxRef} className="mt-8 pt-8 border-t border-border dark:border-white/10">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary mb-3">{"// "}Live sandbox</p>
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-10 w-10 rounded-lg bg-coral-500/10 flex items-center justify-center">
-                    <Play className="h-5 w-5 text-coral-600 dark:text-coral-400" />
+              {/* Try it Yourself — only when the lesson contains runnable code. */}
+              {starter && (
+                <div ref={sandboxRef} className="mt-8 pt-8 border-t border-border dark:border-white/10">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary mb-3">{"// "}Live sandbox</p>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="h-10 w-10 rounded-lg bg-coral-500/10 flex items-center justify-center">
+                      <Play className="h-5 w-5 text-coral-600 dark:text-coral-400" />
+                    </div>
+                    <div>
+                      <h2 className="font-display text-lg font-medium text-ink">Try it Yourself</h2>
+                      <p className="text-sm text-ink-secondary">
+                        Experiment with code — runs entirely in your browser. No server needed.
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-display text-lg font-medium text-ink">Try it Yourself</h2>
-                    <p className="text-sm text-ink-secondary">
-                      Experiment with code — runs entirely in your browser. No server needed.
-                    </p>
-                  </div>
+                  <Sandbox
+                    language={starter.language}
+                    initialCode={starter.code}
+                    height="280px"
+                    showStdin={false}
+                  />
                 </div>
-                <Sandbox
-                  language={starter?.language ?? "python"}
-                  initialCode={starter?.code ?? `# Experiment with what you just learned!
-print("Hello, DSir!")`}
-                  height="280px"
-                  showStdin={false}
-                />
-              </div>
+              )}
             </div>
           ) : (
             <div className="flex items-center justify-center h-full">
@@ -476,7 +477,9 @@ print("Hello, DSir!")`}
 // Render lesson content: code fences become runnable CodeBlocks, the rest is
 // rendered as escaped markdown.
 function renderContent(content: string) {
-  const parts = content.split(/(```[\s\S]*?```)/g);
+  // The dossier header already shows the lesson title, so drop a duplicated leading H1.
+  const body = content.replace(/^\s*#\s+[^\n]*\n/, "");
+  const parts = body.split(/(```[\s\S]*?```)/g);
   return parts.map((part, i) => {
     if (part.startsWith("```")) {
       const lines = part.split("\n");

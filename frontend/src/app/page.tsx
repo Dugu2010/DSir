@@ -26,7 +26,7 @@ const beliefs = [
   },
   {
     title: "Practice beats passive watching",
-    desc: "Lessons end where exercises begin. You learn by writing, debugging and refactoring real code.",
+    desc: "Lessons end where practice begins. You learn by solving, writing and explaining — with worked solutions for every question.",
   },
   {
     title: "Memory is engineered, not wished",
@@ -40,12 +40,12 @@ const beliefs = [
 
 const faqs = [
   {
-    q: "I've never written a line of code. Is DSir for me?",
-    a: "Yes. Every course begins from zero and assumes no prior knowledge. Lessons are short, exercises are scaffolded, and the AI tutor is available around the clock when you get stuck.",
+    q: "I'm new to Accountancy or coding. Is DSir for me?",
+    a: "Yes. Every course begins from zero and assumes no prior knowledge. Lessons build concept by concept, practice is scaffolded with worked solutions, and the AI tutor is available around the clock when you get stuck.",
   },
   {
     q: "How does the AI tutor work?",
-    a: "You get a tutor, code reviewer, debugger, career advisor and mentor. They answer in context with your lessons and exercises, and they're designed to teach — not to hand you answers.",
+    a: "You get a tutor, reviewer and study coach. They answer in context with your lessons and notes, and they're designed to teach — not to hand you answers.",
   },
   {
     q: "Do I need to pay to start?",
@@ -175,16 +175,17 @@ export default function LandingPage() {
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-16 sm:pb-24">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
           <div>
-            <p className="eyebrow mb-6 animate-fade-in">No. 01 — The new standard in programming education</p>
+            <p className="eyebrow mb-6 animate-fade-in">No. 01 — CBSE Class 11, taught properly</p>
             <h1 className="font-display text-4xl sm:text-6xl font-medium text-ink leading-[1.05] tracking-tight">
-              Learn to code, <br className="hidden sm:block" />
-              <em className="font-medium italic">get</em>{" "}
-              <span className="highlight-coral">job-ready</span>.
+              Learn it properly, <br className="hidden sm:block" />
+              <em className="font-medium italic">score</em>{" "}
+              <span className="highlight-coral">higher</span>.
             </h1>
             <p className="mt-6 sm:mt-8 text-base sm:text-lg text-ink-secondary leading-relaxed max-w-xl">
-              DSir Academy takes you from absolute beginner to working software engineer —
-              with interactive lessons, a practice engine, smart revision, and a 24/7 AI tutor.
-              No infinite library — a finite, focused path from your first line of code to real projects.
+              DSir Academy covers the full CBSE Class 11 syllabus — Accountancy, Business Studies,
+              Economics, English Core and Computer Science, plus Python — with exam-ready notes,
+              a practice engine, smart revision, and a 24/7 AI tutor. No infinite library: a finite,
+              focused path from first principles to real confidence.
             </p>
             <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
               <Link href="/signup" className="w-full sm:w-auto">
@@ -245,7 +246,7 @@ export default function LandingPage() {
               </span>
               <div className="min-w-0">
                 <p className="font-mono text-[9px] uppercase tracking-wide text-ink-tertiary">AI tutor · included with every course</p>
-                <p className="text-xs text-ink-secondary truncate">Ask questions, review code, and debug in context.</p>
+                <p className="text-xs text-ink-secondary truncate">Ask questions, check reasoning and revise in context.</p>
               </div>
             </div>
           </div>

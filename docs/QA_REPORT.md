@@ -118,3 +118,86 @@ in an isolated subprocess with a 20-second timeout.
 - Per-question timing is client-reported and clamped to server-observed
   elapsed time; it is diagnostic data, not a proctoring guarantee. Clients that
   submit without starting an attempt are still graded but record no duration.
+
+## 7. Revamp pass — five CBSE Class 11 subjects (2026-12-27)
+
+### 7.1 Content coverage (seeded database)
+
+| Course (slug) | Code | Modules | Lessons | Numeric exercises | Quizzes (questions) | Projects |
+|---|---|---:|---:|---:|---:|---:|
+| `cbse-class-11-accountancy` | 055 | 12 | 26 | 28 | 12 (72) | 4 |
+| `cbse-class-11-business-studies` | 054 | 10 | 10 | 10 | 10 (60) | 1 |
+| `cbse-class-11-economics` | 030 | 8 | 8 | 8 | 8 (48) | 1 |
+| `cbse-class-11-english-core` | 301 | 8 | 15 | 0 | 8 (48) | 1 |
+| `cbse-class-11-computer-science` | 083 | 8 | 8 | 8 | 8 (48) | 1 |
+| `python-programming` (existing) | — | 20 | 40 | 50 | 20 (80) | 12 |
+
+New content packages live in `backend/app/content/business`, `economics`,
+`english` and `compsci`, registered in `backend/app/content/curricula.py`.
+Every new lesson is at least 3,000 characters and contains headings, worked
+examples, common-mistake notes, a revision sheet and practice questions with
+answers. The four new subjects add 33 modules, 41 lessons, 26 quizzes (204
+questions), 26 numeric exercises and 4 capstone projects.
+
+`backend/tests/test_cbse_subjects_content.py` (29 tests) checks structure:
+course metadata, modules/lessons/quizzes/exercises/projects present, quiz keys
+(one correct option, at least 4 unique options, 6+ questions), numeric
+`answer_spec` validity and solution/final-number consistency, rubric total 100
+with exactly one capstone, and a guard against authoring notes in lesson prose.
+
+### 7.2 Fixes from this pass
+
+- **Course player mounted the Python sandbox on every lesson.** `/learn` now
+  renders the Pyodide sandbox and the "Run Code" button only when the lesson has
+  runnable code. Business Studies, Economics and English lessons load without
+  downloading Pyodide.
+- **Duplicate lesson title.** The player header and a leading markdown H1 both
+  showed the title; the renderer now drops the duplicated H1.
+- **Mobile overflow on the course page.** `min-w-0` on the grid columns stops a
+  truncated module title from widening the page (473 px → 390 px).
+- **Course page labels.** Eyebrow now shows the subject (was hard-coded "No. 03 ·
+  english curriculum"), "Engineers" → "Learners", "1 LESSONS" → "1 lesson".
+- **Product copy.** Landing, `/courses`, login panel and page metadata now
+  describe the CBSE Class 11 platform instead of a coding bootcamp.
+- **Enroll button state.** Enrolling now refreshes the enrollment query, so the
+  button flips to "Continue learning" without a reload.
+- **Bookmarks were unreadable.** `GET /users/me/bookmarks` returns `title` and
+  `href`; `/bookmarks` lists linked lesson/exercise titles instead of the word
+  "Lesson".
+- **AI fallback reply.** The tutor reply now renders bold text and line breaks,
+  and the built-in fallback says plainly that the live AI service is not
+  connected instead of listing coding-specific tips.
+
+### 7.3 Verification evidence
+
+Environment: Next.js production build (`next start`, :3000) proxying to FastAPI
+(:8010) and PostgreSQL. Browser: Playwright + headless Chromium.
+
+| Check | Result |
+|---|---|
+| `pytest -q` (full backend suite) | **253 passed, 1 skipped** |
+| `npm run typecheck` | Passed |
+| `npm run build` | Passed |
+| `seed_classroom` + `seed_curriculum` | OK; six curricula seeded, idempotent re-run |
+| Page crawl (`artifacts/qa/run_qa.py`) | 57 page/viewport checks across desktop (1440), tablet (834), mobile (390), student + admin: 0 console errors, 0 failed API calls, 0 HTTP errors, 0 horizontal overflows |
+| Journeys (`artifacts/qa/journeys.py`) | 11/11: signup, enroll, lesson + complete, bookmark, numeric practice (100%), quiz submit + review, flashcard create + review, AI tutor reply, dashboard state |
+| Screenshots inspected with vision | 30+ real PNGs across landing, courses, course detail, player, dashboard, practice hub + result, quiz result, revision, AI, classroom, assignments; full log in `artifacts/qa/EVIDENCE.md` |
+
+### 7.4 Known limitations of this pass
+
+- The AI tutor ran against its built-in fallback: no LLM provider key is
+  configured in this environment. Replies are real HTTP responses but not model
+  output.
+- The QA sandbox has no emoji font, so achievement emoji show as boxes in the
+  screenshots only.
+- The QA browser could not open the shared preview URLs (403 private / sign-in
+  required); testing used the local production build on `127.0.0.1:3000`.
+- Two legacy non-syllabus tracks (`html-css-fundamentals`,
+  `javascript-complete-guide`) remain in the catalog from earlier seeding. They
+  are outside the five CBSE subjects and were not expanded.
+- MSME classification limits in Business Studies are marked as revised in 2025
+  and point learners to msme.gov.in; verify the latest figures before an exam.
+- English Core has no auto-graded exercises (practice is quizzes and exam-style
+  questions inside lessons), because the grader supports numeric answers and
+  Python only.
+- Physical iOS/Android devices, Safari and screen readers were not tested.

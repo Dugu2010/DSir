@@ -195,7 +195,15 @@ export default function AIPage() {
                           : "bg-surface border border-border dark:border-white/10 text-ink rounded-tl-sm"
                       }`}
                     >
-                      <div className="prose-lesson prose-sm" style={{ maxWidth: "none" }}>{msg.content}</div>
+                      <div className="prose-lesson prose-sm whitespace-pre-wrap" style={{ maxWidth: "none" }}>
+                        {msg.content.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+                          part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+                            <strong key={i}>{part.slice(2, -2)}</strong>
+                          ) : (
+                            <span key={i}>{part}</span>
+                          )
+                        )}
+                      </div>
                     </div>
                     {msg.role === "user" && (
                       <div className="h-8 w-8 rounded-md border border-border dark:border-white/10 bg-surface-secondary flex items-center justify-center flex-shrink-0">

@@ -368,13 +368,13 @@ async def _call_anthropic_chat(messages: list[dict]) -> str:
 def _get_fallback_response(user_message: str) -> str:
     """Provide a helpful fallback when AI APIs are unavailable."""
     return (
-        "I'm here to help you learn! I noticed the AI service is currently unavailable. "
+        "I'm here to help you learn! The live AI service is not connected right now, so this is a study tip instead of an answer. "
         "Here are some things you can try:\n\n"
-        "1. **Review the lesson material** — Go back through the concepts covered in this section.\n"
-        "2. **Practice exercises** — Apply what you've learned with hands-on coding exercises.\n"
-        "3. **Create flashcards** — Use the revision system to reinforce key concepts.\n"
-        "4. **Check the Q&A section** — See if other learners have asked similar questions.\n\n"
-        "If you'd like, try rephrasing your question, or I can help with a specific concept from your current course."
+        "1. **Review the lesson material** — Go back through the notes for this chapter in your course.\n"
+        "2. **Practice exercises** — Apply what you've learned in the practice hub, with worked solutions.\n"
+        "3. **Revise with flashcards** — Use the revision system and quick-revision sheets to reinforce key concepts.\n"
+        "4. **Ask a classmate or teacher** — Post the question in the class feed or send a message.\n\n"
+        "Once the AI service is connected, ask your question again for a full explanation."
     )
 
 

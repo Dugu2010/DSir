@@ -1,0 +1,60 @@
+{
+  "email": "qa.journey.1798394627@example.com",
+  "steps": [
+    {
+      "step": "signup",
+      "ok": true,
+      "detail": "/dashboard"
+    },
+    {
+      "step": "enroll in Business Studies",
+      "ok": true,
+      "detail": "toast shown, continue button present"
+    },
+    {
+      "step": "player loads non-coding lesson without sandbox",
+      "ok": true,
+      "detail": "sandbox absent"
+    },
+    {
+      "step": "mark lesson complete",
+      "ok": true,
+      "detail": "button flipped to Completed"
+    },
+    {
+      "step": "bookmark persisted",
+      "ok": true,
+      "detail": "// NO. 12 \u00b7 SAVED REFERENCES |  | Bookmarks |  | Your saved lessons and exercises \u00b7 1 saved. |  | Business: Meaning, Objectives and Classification |  | LESSON \u00b7 12/27/2026"
+    },
+    {
+      "step": "numeric practice exercise graded",
+      "ok": true,
+      "detail": "Passed \u2014 100% | Reveal reference solution | \u2705 Insurance claim payable"
+    },
+    {
+      "step": "quiz submit and results",
+      "ok": true,
+      "detail": "Skip to main content | DSir Academy | OBSIDIAN |  | LEARN |  | Dashboard | Courses | Practice | Quizzes | Mock Exams | Projects | Revision | AI Assistant |  | SCHOOL |  | Class Feed | Assignments | Calendar | Messages | Library |  | LIBRARY |  | Achi"
+    },
+    {
+      "step": "flashcard create + review",
+      "ok": true,
+      "detail": "created and rated Easy"
+    },
+    {
+      "step": "AI tutor reply",
+      "ok": true,
+      "detail": "or this chapter in your course. | 2. Practice exercises \u2014 Apply what you've learned in the practice hub, with worked solutions. | 3. Revise with flashcards \u2014 Use the revision system and quick-revision sheets to reinforce key concepts. | 4. Ask a classmate or teacher \u2014 Post the question in the class feed or send a message. |  | Once the AI service is connected, ask your question again for a full ex"
+    },
+    {
+      "step": "dashboard shows learner state",
+      "ok": true,
+      "detail": "greeting present"
+    },
+    {
+      "step": "no browser console/page errors during journey",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

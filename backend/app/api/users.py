@@ -9,7 +9,7 @@ from app.models import (
     UserStats, UserAchievement, Achievement, LessonProgress, Bookmark,
     UserNote, RecentlyViewed, Submission, DailyGoal, Notification,
     Flashcard, Certificate, AIConversation, KnowledgeTopic, UserKnowledge,
-    NotificationType,
+    NotificationType, Exercise,
 )
 from app.schemas import (
     UserResponse, UserProfileUpdate, UserPreferences, UserStatsResponse,
@@ -440,7 +440,33 @@ async def get_bookmarks(current_user: User = Depends(get_current_active_user), d
     result = await db.execute(
         select(Bookmark).where(Bookmark.user_id == current_user.id).order_by(Bookmark.created_at.desc())
     )
-    return result.scalars().all()
+    bookmarks = result.scalars().all()
+    items: list[BookmarkResponse] = []
+    for b in bookmarks:
+        title = None
+        href = None
+        if b.lesson_id:
+            row = (await db.execute(
+                select(Lesson.title, Lesson.slug, Module.slug, Course.slug)
+                .join(Module, Lesson.module_id == Module.id)
+                .join(Course, Module.course_id == Course.id)
+                .where(Lesson.id == b.lesson_id)
+            )).first()
+            if row:
+                title = row[0]
+                href = f"/courses/{row[3]}/learn/{row[2]}/{row[1]}"
+        elif b.exercise_id:
+            ex = (await db.execute(
+                select(Exercise.title, Exercise.lesson_id).where(Exercise.id == b.exercise_id)
+            )).first()
+            if ex:
+                title = ex[0]
+                href = f"/practice/{b.exercise_id}"
+        items.append(BookmarkResponse(
+            id=b.id, lesson_id=b.lesson_id, exercise_id=b.exercise_id, note=b.note,
+            created_at=b.created_at, title=title, href=href,
+        ))
+    return items
 
 
 @router.post("/me/bookmarks", response_model=BookmarkResponse, status_code=status.HTTP_201_CREATED)

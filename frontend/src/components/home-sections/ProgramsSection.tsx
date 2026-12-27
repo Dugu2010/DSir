@@ -24,8 +24,8 @@ export default function ProgramsSection({ programs }: ProgramsSectionProps) {
             A focused path, <em className="italic text-coral-600 dark:text-coral-400">not</em> an infinite library.
           </h2>
           <p className="mt-4 text-ink-secondary leading-relaxed">
-            Every program is a finite sequence of modules, lessons and exercises designed
-            by engineers — with a clear start, middle, and end.
+            Every program is a finite sequence of modules, lessons and exercises built
+            around the CBSE syllabus — with a clear start, middle, and end.
           </p>
           <Link href="/courses" className="inline-block mt-6">
             <Button variant="outline" rightIcon={<ArrowRight className="h-4 w-4" />}>

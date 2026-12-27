@@ -606,6 +606,9 @@ class BookmarkResponse(BaseModel):
     exercise_id: Optional[UUID]
     note: Optional[str]
     created_at: datetime
+    # Human-readable title and deep link, filled by the list endpoint.
+    title: Optional[str] = None
+    href: Optional[str] = None
 
     class Config:
         from_attributes = True

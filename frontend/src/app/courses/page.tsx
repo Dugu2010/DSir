@@ -105,11 +105,11 @@ export default function CoursesPage() {
             — No. 02 — Curriculum architecture
           </p>
           <h1 className="font-display text-3xl md:text-5xl font-medium tracking-tight leading-[1.08] text-ink max-w-3xl">
-            Explore Courses — From Zero to{" "}
-            <span className="italic text-coral-600 dark:text-coral-400">Job-Ready</span>.
+            Explore Courses — From First Principles to{" "}
+            <span className="italic text-coral-600 dark:text-coral-400">Exam-Ready</span>.
           </h1>
           <p className="mt-4 text-ink-secondary text-base md:text-lg leading-relaxed max-w-2xl">
-            Master new skills with expert-crafted tracks. From Python to AI, find your next challenge.
+            Five CBSE Class 11 subjects, each with complete notes, practice and revision — plus flexible tracks for Python and web development.
           </p>
           <div className="grid grid-cols-3 gap-4 sm:gap-8 mt-8 pt-6 border-t border-border dark:border-white/10 max-w-lg">
             {heroStats.map((s) => (

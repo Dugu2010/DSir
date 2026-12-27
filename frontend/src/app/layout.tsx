@@ -27,16 +27,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DSir — AI-Powered Programming Education",
+  title: "DSir — CBSE Class 11 Learning Platform",
   description:
-    "Master programming from absolute beginner to job-ready software engineer. Interactive lessons, AI tutoring, practice engine, and real projects.",
+    "Class 11 CBSE learning for Accountancy, Business Studies, Economics, English Core and Computer Science: complete notes, practice, mock exams, revision and an AI tutor.",
   keywords: [
-    "programming", "learn to code", "python", "javascript", "web development",
-    "coding bootcamp", "online learning", "AI tutor", "DSir",
+    "CBSE Class 11", "accountancy", "business studies", "economics", "english core",
+    "computer science", "python", "ncert", "AI tutor", "DSir",
   ],
   openGraph: {
-    title: "DSir — AI-Powered Programming Education",
-    description: "The world's best AI-powered programming education platform.",
+    title: "DSir — CBSE Class 11 Learning Platform",
+    description: "Complete CBSE Class 11 notes, practice, revision and an AI tutor in one place.",
     type: "website",
   },
 };

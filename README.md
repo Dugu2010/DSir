@@ -1,8 +1,10 @@
-# DSir — AI-Powered Programming Education Platform
+# DSir — CBSE Class 11 Learning Platform
 
-A full-stack learning platform with interactive lessons, a real in-browser code sandbox,
-AI course generation from any handbook/PDF, spaced-repetition flashcards, quizzes,
-projects, discussions, leaderboards, achievements, and certificates.
+A full-stack learning platform for Class 11 CBSE (Accountancy, Business Studies,
+Economics, English Core, Computer Science) plus Python and web tracks, with
+exam-ready notes, a real in-browser code sandbox, spaced-repetition flashcards,
+quizzes, mock exams, projects, classroom tools, discussions, leaderboards,
+achievements and certificates.
 
 ## Stack
 
@@ -33,9 +35,13 @@ pip install -r requirements.txt
 cp .env.example .env          # fill in DATABASE_URL, JWT_SECRET_KEY, AI keys
 alembic upgrade head
 python -m app.seed
-python -m app.seed_curriculum              # every course (Python + Accountancy)
+python -m app.seed_curriculum              # every course (Python + all five CBSE Class 11 subjects)
 python -m app.seed_curriculum --course python
 python -m app.seed_curriculum --course accountancy
+python -m app.seed_curriculum --course business-studies
+python -m app.seed_curriculum --course economics
+python -m app.seed_curriculum --course english-core
+python -m app.seed_curriculum --course computer-science
 uvicorn app.main:app --reload --port 8000
 
 # Frontend
@@ -68,6 +74,38 @@ provisions and reserves, financial statements with adjustments, and
 computerised accounting, followed by a project workbook and exam strategy.
 There are 28 numerical exercises, 12 module assessments (72 questions) and four
 documented projects including a capstone final-accounts project.
+
+## CBSE Class 11 subjects (five complete courses)
+
+Each subject follows the CBSE 2026–27 syllabus and is seeded idempotently by
+`python -m app.seed_curriculum`. All lesson prose, worked examples, questions and
+case studies are original DSir material.
+
+| Subject (code) | Slug | Modules | Lessons | Numeric exercises | Quizzes (questions) | Projects |
+|---|---|---:|---:|---:|---:|---:|
+| Accountancy (055) | `cbse-class-11-accountancy` | 12 | 26 | 28 | 12 (72) | 4 |
+| Business Studies (054) | `cbse-class-11-business-studies` | 10 | 10 | 10 | 10 (60) | 1 |
+| Economics (030) | `cbse-class-11-economics` | 8 | 8 | 8 | 8 (48) | 1 |
+| English Core (301) | `cbse-class-11-english-core` | 8 | 15 | 0 | 8 (48) | 1 |
+| Computer Science (083) | `cbse-class-11-computer-science` | 8 | 8 | 8 | 8 (48) | 1 |
+
+- **Business Studies** — nature and purpose of business, forms of organisation,
+  public/private/global enterprises, business services, e-business, social
+  responsibility and ethics, sources of finance, MSMEs and entrepreneurship,
+  internal trade, international business. MSME thresholds are flagged as revised
+  in 2025 with a pointer to msme.gov.in.
+- **Economics** — introduction to economics, collection and presentation of data,
+  measures of central tendency, correlation, index numbers, consumer equilibrium
+  and demand, producer behaviour and supply, perfect competition and market
+  equilibrium.
+- **English Core** — Hornbill prose and poems, Snapshots, reading skills and note
+  making, writing skills (classified ads, posters, speeches, debates), grammar.
+  Practice is through quizzes and exam-style questions in the lessons.
+- **Computer Science** — computer systems, boolean logic, Python basics, control
+  flow and algorithms, strings, lists and tuples, dictionaries and modules,
+  society, law and ethics. Lessons with Python code keep the in-browser sandbox.
+- Each course ends with a capstone project with a 100-point rubric, and every
+  lesson carries a chapter revision sheet and exam-style practice.
 
 Numerical exercises are graded by `app/services/numeric_grader.py`, which parses
 a typed answer (currency symbols, Indian comma grouping and workings are

@@ -141,7 +141,9 @@ export default function LessonPage() {
 
   // Markdown renderer with syntax highlighting
   const renderContent = (content: string) => {
-    const parts = content.split(/(```[\s\S]*?```)/g);
+    // The header already shows the lesson title; drop a duplicated leading H1.
+    const body = content.replace(/^\s*#\s+[^\n]*\n/, '');
+    const parts = body.split(/(```[\s\S]*?```)/g);
     return parts.map((part, i) => {
       if (part.startsWith('```')) {
         const lines = part.split('\n');
