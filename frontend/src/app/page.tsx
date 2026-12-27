@@ -183,7 +183,7 @@ export default function LandingPage() {
             </h1>
             <p className="mt-6 sm:mt-8 text-base sm:text-lg text-ink-secondary leading-relaxed max-w-xl">
               DSir Academy covers the full CBSE Class 11 syllabus — Accountancy, Business Studies,
-              Economics, English Core and Computer Science, plus Python — with exam-ready notes,
+              Economics, English Core and Computer Science — with exam-ready notes,
               a practice engine, smart revision, and a 24/7 AI tutor. No infinite library: a finite,
               focused path from first principles to real confidence.
             </p>
@@ -217,7 +217,7 @@ export default function LandingPage() {
                     <span className="h-2 w-2 rounded-full bg-ink-tertiary/40" />
                     <span className="h-2 w-2 rounded-full bg-ink-tertiary/40" />
                   </span>
-                  <span className="font-mono text-[10px] text-ink-tertiary truncate">python-basics / hello-world.py</span>
+                  <span className="font-mono text-[10px] text-ink-tertiary truncate">computer-science / lesson-01.py</span>
                 </div>
                 <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wide text-emerald-600 dark:text-emerald-400 flex-shrink-0">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Lesson preview
@@ -236,7 +236,7 @@ export default function LandingPage() {
                 </code>
               </pre>
               <div className="flex items-center justify-between px-4 py-2.5 border-t border-border dark:border-white/10 bg-surface-secondary dark:bg-night-600/60 font-mono text-[9px] uppercase tracking-wide">
-                <span className="text-emerald-600 dark:text-emerald-400">Python · Lesson 01</span>
+                <span className="text-emerald-600 dark:text-emerald-400">Computer Science · Lesson 01</span>
                 <span className="text-ink-tertiary">Beginner friendly</span>
               </div>
             </div>

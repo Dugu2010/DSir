@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState, useCallback, useEffect, useRef } from "react";
-import { courses as coursesApi, learning, users } from "@/lib/api";
+import { ApiError, courses as coursesApi, learning, users } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { PageLoader } from "@/components/ui/States";
+import { EmptyState, PageLoader } from "@/components/ui/States";
 import { CodeBlock } from "@/components/ui/CodeBlock";
 import Sandbox from "@/components/Sandbox";
 import { formatDuration, difficultyColor, extractStarterCode } from "@/lib/utils";
@@ -15,7 +16,7 @@ import type { Lesson } from "@/lib/types";
 import {
   ChevronLeft, ChevronRight, CheckCircle2, Clock, BookOpen,
   BookMarked, MessageSquare, MessageCircle, PenLine, Play,
-  List, X, Copy, Check, Code2, Lightbulb, ThumbsUp,
+  List, X, Copy, Check, Code2, Lightbulb, ThumbsUp, ArrowRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -31,10 +32,13 @@ export default function LearnPage() {
   const [noteText, setNoteText] = useState("");
   const sandboxRef = useRef<HTMLDivElement>(null);
 
-  const { data: courseStructure, isLoading: structLoading } = useQuery({
+  const { data: courseStructure, isLoading: structLoading, error: structureError } = useQuery({
     queryKey: ["course-lessons", slug],
     queryFn: () => coursesApi.getLessons(slug),
+    retry: (count, err) => !(err instanceof ApiError && (err.status === 404 || err.status === 410)) && count < 1,
   });
+  // Archived (410) or unknown (404) courses get a friendly panel, not an empty player.
+  const courseUnavailable = structureError instanceof ApiError && (structureError.status === 410 || structureError.status === 404) ? structureError : null;
 
   // Open the lesson the course page linked to, else resume where the learner
   // stopped, else start at the first lesson.
@@ -157,6 +161,17 @@ export default function LearnPage() {
   const starter = lesson ? extractStarterCode(lesson.content) : null;
 
   if (structLoading) return <PageLoader />;
+  if (courseUnavailable) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <EmptyState
+          title={courseUnavailable.status === 410 ? "This course has been archived" : "Course not found"}
+          description={courseUnavailable.message || "This course is no longer available. Browse the current CBSE Class 11 subjects instead."}
+          action={<Link href="/courses"><Button rightIcon={<ArrowRight className="h-4 w-4" />}>Browse CBSE courses</Button></Link>}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[calc(100dvh-4rem)] min-h-[32rem] -m-4 lg:-m-8 overflow-hidden">

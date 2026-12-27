@@ -4,13 +4,13 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { courses as coursesApi, users as usersApi } from "@/lib/api";
+import { ApiError, courses as coursesApi, users as usersApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Rating } from "@/components/ui/ProgressBar";
-import { PageLoader } from "@/components/ui/States";
+import { EmptyState, PageLoader } from "@/components/ui/States";
 import { formatDuration, formatNumber, difficultyColor, formatDate } from "@/lib/utils";
 import {
   Star, ChevronRight, ArrowRight, CheckCircle2, MessageSquare,
@@ -26,19 +26,26 @@ export default function CoursePage() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
 
-  const { data: course, isLoading } = useQuery({
+  const { data: course, isLoading, error } = useQuery({
     queryKey: ["course", slug],
     queryFn: () => coursesApi.get(slug),
+    retry: (count, err) => !(err instanceof ApiError && (err.status === 404 || err.status === 410)) && count < 1,
   });
+  // Archived courses answer 410 with a friendly message: show it instead of
+  // pretending the course never existed, and skip the follow-up requests.
+  const archived = error instanceof ApiError && error.status === 410;
+  const missing = error instanceof ApiError && error.status === 404;
 
   const { data: modules, isLoading: modulesLoading } = useQuery({
     queryKey: ["modules", slug],
     queryFn: () => coursesApi.getModules(slug),
+    enabled: !archived && !missing,
   });
 
   const { data: reviews } = useQuery({
     queryKey: ["reviews", slug],
     queryFn: () => coursesApi.getReviews(slug),
+    enabled: !archived && !missing,
   });
 
   // An enrolled learner must not be asked to enrol again, and the course page
@@ -87,7 +94,28 @@ export default function CoursePage() {
   };
 
   if (isLoading) return <PageLoader />;
-  if (!course) return <div className="text-center py-16">Course not found</div>;
+  if (archived) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <EmptyState
+          title="This course has been archived"
+          description={(error as ApiError).message || "This course is no longer available. Browse the current CBSE Class 11 subjects instead."}
+          action={<Link href="/courses"><Button rightIcon={<ArrowRight className="h-4 w-4" />}>Browse CBSE courses</Button></Link>}
+        />
+      </div>
+    );
+  }
+  if (missing || !course) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <EmptyState
+          title="Course not found"
+          description="We could not find this course. Browse the current CBSE Class 11 subjects instead."
+          action={<Link href="/courses"><Button rightIcon={<ArrowRight className="h-4 w-4" />}>Browse CBSE courses</Button></Link>}
+        />
+      </div>
+    );
+  }
 
   const titleWords = course.title.trim().split(/\s+/);
   const titleHead = titleWords.length > 1 ? titleWords.slice(0, -1).join(" ") : course.title;

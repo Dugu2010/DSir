@@ -58,16 +58,30 @@ export const exerciseTypeLabel: Record<string, string> = {
   refactoring: "Refactoring",
   optimization: "Optimization",
   numeric_answer: "Numerical Problem",
+  short_answer: "Short Answer",
 };
 
-// Non-programming subjects (accountancy, commerce) carry language
-// "accounting" and are graded from a typed numerical answer.
-export function isNumericExercise(language: string | null | undefined): boolean {
-  return !!language && language !== "python";
+// English Core exercises are graded on key terms from a typed written answer.
+export function isShortAnswerExercise(
+  exercise: { exercise_type?: string } | null | undefined
+): boolean {
+  return exercise?.exercise_type === "short_answer";
+}
+
+// Non-programming subjects (accountancy, commerce, economics, business) carry
+// their own language tag and are graded from a typed numerical answer. English
+// is typed too, but graded as a short answer, never as a number.
+export function isNumericExercise(
+  language: string | null | undefined,
+  exerciseType?: string | null
+): boolean {
+  if (exerciseType === "short_answer") return false;
+  return !!language && language !== "python" && language !== "english";
 }
 
 export function labeledExerciseType(exercise: { exercise_type: string; language?: string }): string {
-  if (isNumericExercise(exercise.language)) return "Numerical Problem";
+  if (exercise.exercise_type === "short_answer") return "Short Answer";
+  if (isNumericExercise(exercise.language, exercise.exercise_type)) return "Numerical Problem";
   return exerciseTypeLabel[exercise.exercise_type] || exercise.exercise_type;
 }
 

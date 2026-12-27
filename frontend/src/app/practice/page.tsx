@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { CardSkeleton } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/States";
-import { Code2, Bug, Wrench, Zap, Clock, Star, ArrowRight, TerminalSquare, Calculator, RotateCcw } from "lucide-react";
+import { Code2, Bug, Wrench, Zap, Clock, Star, ArrowRight, TerminalSquare, Calculator, RotateCcw, PenLine } from "lucide-react";
 import type { Mistake } from "@/lib/types";
 import toast from "react-hot-toast";
 
 const typeIcons: Record<string, React.ElementType> = {
   numeric_answer: Calculator,
+  short_answer: PenLine,
   output_prediction: Zap,
   debugging: Bug,
   code_completion: Code2,
@@ -26,6 +27,7 @@ const typeIcons: Record<string, React.ElementType> = {
 
 const typeLabels: Record<string, string> = {
   numeric_answer: "Numerical Problem",
+  short_answer: "Short Answer",
   output_prediction: "Output Prediction",
   debugging: "Debugging",
   code_completion: "Code Completion",
@@ -137,7 +139,7 @@ export default function PracticePage() {
           </button>
         ))}
         <div className="w-px h-8 bg-border dark:bg-white/10 mx-1 self-center" aria-hidden="true" />
-        {["", "code_completion", "debugging", "output_prediction", "refactoring", "bug_fixing", "numeric_answer"].map((t) => (
+        {["", "numeric_answer", "short_answer", "code_completion", "debugging", "output_prediction", "refactoring", "bug_fixing"].map((t) => (
           <button
             key={t || "all-types"}
             onClick={() => setExerciseType(t)}
