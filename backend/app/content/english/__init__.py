@@ -29,6 +29,14 @@ ENGLISH_MODULES = [
     m08_grammar.MODULE,
 ]
 
+# Attach the auto-graded short-answer exercises (six per module) to their
+# lessons. The bank lives in exercises*.py so content edits stay in one place.
+from .exercises import ENGLISH_EXERCISES  # noqa: E402
+
+for _module in ENGLISH_MODULES:
+    for _lesson in _module["lessons"]:
+        _lesson["exercises"] = [dict(item) for item in ENGLISH_EXERCISES.get(_lesson["slug"], [])]
+
 ENGLISH_PROJECTS = [
     project for module in ENGLISH_MODULES for project in module.get("projects", [])
 ]
@@ -50,7 +58,8 @@ ENGLISH_COURSE_META = {
         "filling, re-ordering and transformation. Each chapter lesson gives a "
         "detailed summary, themes, character analysis, literary devices, vocabulary "
         "and exam-style questions with model answers. Every module ends with "
-        "multiple-choice practice with explanations."
+        "multiple-choice practice with explanations and six auto-graded "
+        "short-answer exercises that check your key terms and show a model answer."
     ),
     "difficulty": "beginner",
     "estimated_duration_minutes": 4200,

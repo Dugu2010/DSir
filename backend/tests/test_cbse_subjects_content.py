@@ -132,13 +132,17 @@ def test_exercises_are_gradeable(key):
                 where = f"{key}/{module['slug']}/{exercise['title']}"
                 assert exercise["description"].strip(), where
                 assert exercise["instructions"].strip(), where
-                assert exercise["starter"].strip(), where
                 assert exercise["solution"].strip(), where
                 assert exercise["hints"], where
                 assert exercise["points"] > 0, where
+                assert exercise["language"] != "python", where
+                if key == "english-core":
+                    # English uses keyword-graded short answers (checked in detail below).
+                    assert exercise["type"] == "short_answer", where
+                    continue
                 # These subjects use instant, self-checked numerical answers.
                 assert exercise["type"] == "numeric_answer", where
-                assert exercise["language"] != "python", where
+                assert exercise["starter"].strip(), where
                 spec = exercise["answer_spec"]
                 assert isinstance(spec["value"], (int, float)), where
                 assert spec["label"].strip(), where
@@ -149,6 +153,59 @@ def test_exercises_are_gradeable(key):
                     assert needle in shown, f"{where}: solution does not show {needle}"
                 else:
                     assert needle in shown, f"{where}: solution does not show {needle}"
+
+
+def test_english_every_module_has_six_short_answer_exercises():
+    from app.services import text_grader
+
+    total = 0
+    for module in ENGLISH_MODULES:
+        count = sum(len(lesson["exercises"]) for lesson in module["lessons"])
+        assert count >= 6, f"english-core/{module['slug']} has only {count} exercises"
+        total += count
+        for lesson in module["lessons"]:
+            for exercise in lesson["exercises"]:
+                where = f"english-core/{module['slug']}/{exercise['title']}"
+                assert exercise["type"] == "short_answer", where
+                assert exercise["language"] == "english", where
+                assert exercise["description"].strip(), where
+                assert exercise["instructions"].strip(), where
+                assert exercise["points"] > 0, where
+                assert exercise["hints"], where
+                spec = exercise["answer_spec"]
+                # The seeder uses the same validator and refuses bad specs.
+                assert text_grader.validate_spec(spec) == [], where
+                expected = spec["expected"]
+                assert len(expected) >= 2, f"{where}: needs at least two key terms"
+                for term in expected:
+                    assert term["label"].strip(), where
+                    assert term["accept"], f"{where}: term {term['label']!r} has no accepted wording"
+                    assert all(isinstance(a, str) and a.strip() for a in term["accept"]), where
+                model = spec["model_answer"]
+                assert isinstance(model, str) and len(model.strip()) >= 40, f"{where}: model answer missing"
+                assert exercise["solution"] == model, f"{where}: solution must equal the model answer"
+    assert total >= 48, f"expected about 48 English exercises, found {total}"
+
+
+def test_english_short_answers_are_gradeable_by_the_text_grader():
+    from app.services import text_grader
+
+    for module in ENGLISH_MODULES:
+        for lesson in module["lessons"]:
+            for exercise in lesson["exercises"]:
+                spec = exercise["answer_spec"]
+                # The model answer itself must pass its own key terms, otherwise
+                # the terms and the model answer disagree.
+                result = text_grader.grade(spec["model_answer"], spec)
+                assert result["passed"] == result["total"], (
+                    f"{exercise['title']}: model answer misses {result['details'][0]['missed']}"
+                )
+                # A keyword-stuffed answer that names every label passes too.
+                joined = ". ".join(term["label"] for term in spec["expected"])
+                stuffed = text_grader.grade(joined, spec)
+                assert stuffed["passed"] == result["total"], (
+                    f"{exercise['title']}: labels do not match their own accept lists"
+                )
 
 
 @pytest.mark.parametrize("key", sorted(SUBJECTS))

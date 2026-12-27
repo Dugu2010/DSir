@@ -357,13 +357,19 @@ async def enroll_course(
     current_user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # Allow enrollment in any non-deleted course (not just PUBLISHED)
+    # Only published courses accept new learners. Archived courses keep their
+    # rows and existing enrollment history but are closed to new enrollments.
     course_result = await db.execute(
         select(Course).where(Course.id == course_id, Course.deleted_at.is_(None))
     )
     course = course_result.scalar_one_or_none()
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
+    if course.status != ContentStatus.PUBLISHED:
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE,
+            detail="This course has been archived and is no longer open for enrollment.",
+        )
 
     existing = await db.execute(
         select(Enrollment).where(Enrollment.user_id == current_user.id, Enrollment.course_id == course_id)

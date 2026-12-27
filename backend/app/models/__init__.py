@@ -37,6 +37,7 @@ class DifficultyLevel(str, enum.Enum):
 
 class ExerciseType(str, enum.Enum):
     NUMERIC_ANSWER = "numeric_answer"
+    SHORT_ANSWER = "short_answer"
     OUTPUT_PREDICTION = "output_prediction"
     DEBUGGING = "debugging"
     CODE_COMPLETION = "code_completion"

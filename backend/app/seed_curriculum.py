@@ -31,6 +31,8 @@ from sqlalchemy import select
 
 from app.content.curricula import CURRICULA, Curriculum
 from app.database import async_session_factory
+from app.services import text_grader
+from app.utils.redis import clear_cache_pattern
 from app.models import (
     ContentStatus,
     Course,
@@ -52,6 +54,16 @@ PLACEHOLDER_MARKERS = (
     "Content not available",
     "content from handbook",
     "String content from handbook",
+)
+
+# Coding-bootcamp tracks left over from the first seed. The platform is a
+# Class 11 CBSE one for five subjects only, so these courses are archived: they
+# keep every row (progress, submissions, enrollments stay intact) but leave the
+# public catalog, search, dashboards and enrollment flows.
+RETIRED_COURSE_SLUGS = (
+    "html-css-fundamentals",
+    "javascript-complete-guide",
+    "python-programming",
 )
 
 
@@ -213,13 +225,25 @@ async def _upsert_exercises(
 
     for order, payload in enumerate(exercises):
         row = by_title.get(payload["title"])
+        exercise_type = _exercise_type(payload["type"])
+        if exercise_type == ExerciseType.SHORT_ANSWER:
+            # A short-answer exercise without key terms (or without the answer
+            # it is checked against) cannot be graded, so refuse to seed it.
+            problems = text_grader.validate_spec(payload.get("answer_spec"))
+            if not str(payload.get("solution") or "").strip():
+                problems.append("solution (model answer) is empty")
+            if problems:
+                raise ValueError(
+                    f"Exercise {payload['title']!r} is not valid for {course.slug}: "
+                    + "; ".join(problems)
+                )
         values = dict(
             course_id=course.id,
             lesson_id=lesson.id,
             description=payload["description"],
             instructions=payload["instructions"],
             language=payload.get("language") or default_language,
-            exercise_type=_exercise_type(payload["type"]),
+            exercise_type=exercise_type,
             difficulty=_exercise_difficulty(payload["difficulty"]),
             starter_code=payload.get("starter", ""),
             solution_code=payload["solution"],
@@ -552,6 +576,26 @@ async def seed_course(curriculum: Curriculum) -> None:
             print(f"  archived:   {archived_modules} legacy placeholder modules (rows preserved)")
 
 
+async def archive_retired_courses() -> int:
+    """Archive leftover coding tracks without deleting any rows."""
+    async with async_session_factory() as db:
+        rows = (
+            await db.execute(select(Course).where(Course.slug.in_(RETIRED_COURSE_SLUGS)))
+        ).scalars().all()
+        archived = 0
+        for course in rows:
+            if course.status != ContentStatus.ARCHIVED or course.is_featured:
+                course.status = ContentStatus.ARCHIVED
+                course.is_featured = False
+                archived += 1
+        await db.commit()
+    if archived:
+        # The catalog and course detail endpoints are cached for 60-300 s.
+        await clear_cache_pattern("courses:*")
+        await clear_cache_pattern("course:*")
+    return archived
+
+
 async def seed_curriculum(keys: list[str] | None = None) -> None:
     selected = list(keys or CURRICULA.keys())
     unknown = [key for key in selected if key not in CURRICULA]
@@ -562,6 +606,9 @@ async def seed_curriculum(keys: list[str] | None = None) -> None:
         )
     for key in selected:
         await seed_course(CURRICULA[key])
+    archived = await archive_retired_courses()
+    if archived:
+        print(f"Retired courses archived (rows preserved): {archived}")
 
 
 def main() -> None:

@@ -1,0 +1,168 @@
+"""Short-answer practice for Reading Skills and Writing Skills (modules 6 and 7)."""
+
+from .exercises import sa
+
+EXERCISES: dict[str, list[dict]] = {
+    "comprehension-note-making-and-summary": [
+        sa(
+            "The CBSE note-making format",
+            "List the main features of good notes.",
+            "Name the main features of CBSE note-making.",
+            [
+                ("title", ["title", "heading", "headings"]),
+                ("headings and sub-headings", ["sub-heading", "sub-headings", "subheadings", "sub heading", "sub headings", "headings and sub-headings"]),
+                ("indentation", ["indentation", "indented", "indent"]),
+                ("abbreviations and symbols with a key", ["abbreviation", "abbreviations", "symbol", "symbols", "key", "abbr"]),
+            ],
+            "Notes have a title, headings and sub-headings, indentation to show the levels of points, and abbreviations and symbols with a short key. They are written in short phrases, not full sentences.",
+            ["reading-skills", "note-making", "format"],
+            hints=["Think of the five things in the lesson's note-making format: title, headings, indentation, abbreviations, and the key."],
+        ),
+        sa(
+            "Rules for the summary",
+            "State what a summary is and its word limit.",
+            "What is a summary, and what word limit does the CBSE note-making question set?",
+            [
+                ("about 50 words", ["50 words", "about 50 words", "fifty words", "50-word", "50", "fifty"]),
+                ("in your own words", ["own words", "in your own words", "your own words"]),
+                ("central idea and main points", ["central idea", "main idea", "main points", "key points", "no examples"]),
+            ],
+            "A summary is a short paragraph in your own words that states the central idea and the main points of the passage without examples, in about 50 words.",
+            ["reading-skills", "summary", "format"],
+            hints=["The lesson's model summary is 45 words long; the CBSE limit is about 50."],
+        ),
+        sa(
+            "Inferential questions",
+            "Explain what an inferential question asks and how to answer it.",
+            "What kind of question asks you to read between the lines, and how should you answer it?",
+            [
+                ("inferential question", ["inferential", "inference", "infer", "implied", "read between the lines"]),
+                ("support it with evidence or a quotation from the passage", ["evidence", "quote", "quotes", "quotation", "clue from the text", "from the passage", "textual evidence"]),
+                ("in your own words", ["own words", "own language", "in your own words"]),
+            ],
+            "An inferential question asks for something that is implied rather than stated directly. Answer in your own words and support it with evidence or a suitable quotation from the passage.",
+            ["reading-skills", "comprehension", "inference"],
+            hints=["An inference is 'implied' — the answer is not written in one sentence."],
+        ),
+        sa(
+            "Working out an unfamiliar word",
+            "Describe how to guess the meaning of a new word in a passage.",
+            "How do you work out the meaning of an unfamiliar word in an unseen passage?",
+            [
+                ("read the context or surrounding sentence", ["context", "surrounding sentence", "sentence around", "sentence before", "sentence after", "the sentence", "surrounding words"]),
+                ("look for clues", ["clue", "clues", "hint", "contrast", "synonym", "antonym", "definition", "example"]),
+                ("substitute and check that it fits", ["substitute", "fit the sentence", "check if it fits", "fits the meaning", "fits the sentence", "check whether it fits", "read the sentence again"]),
+            ],
+            "Read the sentence around the word and look for clues — a definition, an example, a contrast, or a synonym. Then substitute your guessed meaning into the sentence and check that it fits the sense.",
+            ["reading-skills", "vocabulary", "comprehension"],
+            hints=["The lesson's example is 'The verdict was unanimous' — the sentence itself gives the clue."],
+        ),
+        sa(
+            "Skimming and scanning",
+            "Explain two reading techniques and when to use each.",
+            "What is the difference between skimming and scanning a passage?",
+            [
+                ("skimming for the main idea", ["main idea", "general idea", "gist", "overall idea", "rough idea", "quick reading", "quickly read"]),
+                ("scanning for specific details", ["specific information", "specific detail", "specific details", "names", "figures", "dates", "particular information", "facts", "key words"]),
+                ("skimming", ["skim", "skimming"]),
+                ("scanning", ["scan", "scanning"]),
+            ],
+            "Skimming is a quick reading to get the main idea or gist of a passage. Scanning is looking quickly for specific information such as names, figures, dates or a particular fact.",
+            ["reading-skills", "comprehension", "technique"],
+            hints=["One is for the general idea, the other is for a particular detail like a year or a name."],
+        ),
+        sa(
+            "Respecting the word limit",
+            "Give practical ways to stay within a word limit.",
+            "A question says 'Answer in 30 words'. Give two ways to keep your answer within the limit.",
+            [
+                ("write briefly and concisely", ["short sentences", "concise", "brief", "short phrases", "cut unnecessary words", "economy of words", "briefly"]),
+                ("plan the key points first", ["plan", "note key points", "key points", "list the points", "outline", "jot down points", "think of the points"]),
+                ("count and trim the words", ["count", "check the word limit", "count the words", "revise", "edit", "trim", "check the words"]),
+            ],
+            "Plan two or three key points before writing, write them in short phrases or one short sentence per point, and count the words at the end so that anything not needed can be cut.",
+            ["reading-skills", "exam-strategy", "writing"],
+            hints=["The lesson says: check the word limit strictly."],
+        ),
+    ],
+    "advertisement-poster-speech-debate": [
+        sa(
+            "Classified advertisement: the right heading",
+            "Choose the heading for a job seeker and for an employer.",
+            "Which heading will you use for a classified advertisement written by a job seeker, and which by an employer? How is the heading written?",
+            [
+                ("Situation Wanted for a job seeker", ["situation wanted"]),
+                ("Wanted for an employer", ["wanted"]),
+                ("in capital letters inside a box", ["capital letters", "capitals", "capital", "in capitals", "box", "boxed", "box around"]),
+            ],
+            "A job seeker writes SITUATION WANTED; an employer writes WANTED. The heading is written in capital letters and the advertisement is enclosed in a box.",
+            ["writing-skills", "classified-ad", "format"],
+            hints=["The lesson gives the rule: 'Wanted' for a job, 'Situation Wanted' by a job seeker."],
+        ),
+        sa(
+            "Classified advertisement: limit and details",
+            "State the word limit and the details a classified must carry.",
+            "What is the word limit of a classified advertisement, and which details must it carry?",
+            [
+                ("50 words", ["50 words", "fifty words", "50-word", "not more than 50", "within 50", "50"]),
+                ("contact details", ["contact", "phone", "phone number", "email", "mobile number", "telephone"]),
+                ("short phrases, not full sentences", ["short phrases", "phrases", "not full sentences", "no full sentences", "telegraphic"]),
+            ],
+            "A classified advertisement must be within 50 words and carry the key details in short phrases, not full sentences: the item or the post, price or qualification, condition, and contact (phone or email).",
+            ["writing-skills", "classified-ad", "format"],
+            hints=["The marks come for the heading, all the details asked, economy of words and staying within the limit."],
+        ),
+        sa(
+            "The parts of a poster",
+            "Name the main parts of a good poster.",
+            "Name the three main parts of a good poster.",
+            [
+                ("title or slogan in large letters", ["title", "slogan", "catchy line", "headline", "large letters"]),
+                ("event details", ["date", "time", "venue", "where", "when", "event details", "details of the event"]),
+                ("a picture or visual with a call to action", ["picture", "visual", "drawing", "image", "illustration", "call to action", "join us", "register"]),
+            ],
+            "A poster has a catchy title or slogan in large letters, the details of the event (what, when and where), and a picture or visual with a call to action and contact details, all in very few words.",
+            ["writing-skills", "poster", "format"],
+            hints=["A poster is not a paragraph: it needs a headline, the event details and a visual."],
+        ),
+        sa(
+            "Format of a speech",
+            "Describe how a speech should be built.",
+            "What is the correct format of a speech for the CBSE writing section?",
+            [
+                ("a salutation", ["salutation", "respected principal", "respected teachers", "dear friends", "good morning", "good afternoon"]),
+                ("introduction, body and conclusion", ["introduction", "body", "conclusion", "opening", "closing"]),
+                ("thanks at the end", ["thank you", "thanks"]),
+            ],
+            "Begin with a salutation ('Respected Principal, learned teachers and dear friends'), introduce the topic, develop two or three points in the body with an example, conclude with an appeal, and end by saying 'Thank you'.",
+            ["writing-skills", "speech", "format"],
+            hints=["A speech is delivered aloud, so it opens with a greeting and closes with thanks."],
+        ),
+        sa(
+            "How a debate is structured",
+            "Explain how to open, argue and close a debate.",
+            "How should you open and close a debate, and what must you state clearly in it?",
+            [
+                ("state the motion and your stand", ["motion", "stand", "for or against", "for the motion", "against the motion", "my stand"]),
+                ("answer one opposing point", ["refute", "refutes", "opposing point", "opponent", "counter", "answer the opposition", "what the opposition says", "opposing argument"]),
+                ("end with a firm conclusion and thanks", ["conclude", "conclusion", "firm conclusion", "thank you", "thanks", "therefore"]),
+            ],
+            "Open with a greeting, state the motion and your stand clearly, give two or three arguments with examples, answer one opposing point, end with a firm conclusion and say 'Thank you'.",
+            ["writing-skills", "debate", "format"],
+            hints=["The lesson's model debate: greeting, motion and stand, arguments, answer to an opponent, conclusion, thanks."],
+        ),
+        sa(
+            "Tone, audience and word limit",
+            "Explain the tone and language expected in a speech or debate.",
+            "What tone and language should you use in a speech or debate, and what is the word limit?",
+            [
+                ("formal and respectful, no slang", ["formal", "polite", "respectful", "not slang", "avoid slang", "no slang", "courteous"]),
+                ("120 to 150 words", ["120", "150", "120-150", "150 words", "120 to 150", "120-150 words", "120 150"]),
+                ("address the audience directly", ["let us", "we", "audience", "address the audience", "involve the listener", "involve the audience", "dear friends"]),
+            ],
+            "Keep the tone formal and respectful and avoid slang. Address the audience directly, using 'we' and 'let us', and stay within the 120–150 word limit.",
+            ["writing-skills", "speech", "debate", "style"],
+            hints=["The lesson says: use 'let us' and 'we', not only 'I'."],
+        ),
+    ],
+}

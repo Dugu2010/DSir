@@ -21,6 +21,23 @@ from datetime import datetime, timezone
 
 router = APIRouter(prefix="/courses", tags=["Courses"])
 
+ARCHIVED_COURSE_DETAIL = (
+    "This course has been archived and is no longer available. "
+    "Browse the current CBSE Class 11 subjects instead."
+)
+
+
+async def _raise_unavailable_course(db: AsyncSession, course_slug: str) -> None:
+    """Explain an archived course clearly; keep a missing slug a plain 404."""
+    exists = (
+        await db.execute(
+            select(Course.id).where(Course.slug == course_slug, Course.deleted_at.is_(None))
+        )
+    ).scalar_one_or_none()
+    if exists is not None:
+        raise HTTPException(status_code=status.HTTP_410_GONE, detail=ARCHIVED_COURSE_DETAIL)
+    raise HTTPException(status_code=404, detail="Course not found")
+
 
 # ── Courses CRUD ────────────────────────────────────────────────
 
@@ -137,7 +154,7 @@ async def get_course_detail(course_slug: str, db: AsyncSession = Depends(get_db)
     )
     course = result.scalar_one_or_none()
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        await _raise_unavailable_course(db, course_slug)
 
     await set_cache(cache_key, course, expire=300)
     return course
@@ -223,7 +240,7 @@ async def list_course_modules(course_slug: str, db: AsyncSession = Depends(get_d
     )
     course = result.scalar_one_or_none()
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        await _raise_unavailable_course(db, course_slug)
 
     modules_result = await db.execute(
         select(Module)
@@ -301,7 +318,7 @@ async def list_course_reviews(
     result = await db.execute(select(Course).where(Course.slug == course_slug, Course.status == ContentStatus.PUBLISHED, Course.deleted_at.is_(None)))
     course = result.scalar_one_or_none()
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        await _raise_unavailable_course(db, course_slug)
 
     count = (await db.execute(select(func.count(CourseReview.id)).where(CourseReview.course_id == course.id))).scalar() or 0
     rows = await db.execute(
@@ -335,7 +352,7 @@ async def create_review(
     result = await db.execute(select(Course).where(Course.slug == course_slug, Course.status == ContentStatus.PUBLISHED, Course.deleted_at.is_(None)))
     course = result.scalar_one_or_none()
     if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
+        await _raise_unavailable_course(db, course_slug)
 
     enrolled = (await db.execute(
         select(Enrollment).where(Enrollment.user_id == current_user.id, Enrollment.course_id == course.id)

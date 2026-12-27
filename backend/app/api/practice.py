@@ -7,7 +7,7 @@ from app.database import get_db
 from app.models import (
     Exercise, ExerciseHint, Submission, SubmissionStatus, ExerciseType,
     ExerciseDifficulty, Project, ProjectSubmission, UserStats, User,
-    SavedSnippet,
+    SavedSnippet, Course, ContentStatus,
 )
 from app.schemas import (
     ExerciseResponse, ExerciseDetailResponse, SubmissionResponse,
@@ -19,6 +19,7 @@ from app.utils.deps import get_current_active_user
 from app.services import gamification
 from app.services import code_runner
 from app.services import numeric_grader
+from app.services import text_grader
 from app.services import mistakes, mastery
 from uuid import UUID
 from datetime import date, datetime, timezone
@@ -29,8 +30,13 @@ _GRADING_SLOTS = asyncio.Semaphore(2)
 
 @router.get("/exercises", response_model=PaginatedResponse)
 async def list_exercises(page: int = Query(1, ge=1), size: int = Query(20, ge=1, le=100), difficulty: str = None, exercise_type: str = None, skill: str = None, current_user: User = Depends(get_current_active_user), db: AsyncSession = Depends(get_db)):
-    # Soft-deleted and empty legacy exercises must never appear in the catalog.
+    # Soft-deleted and empty legacy exercises must never appear in the catalog,
+    # and exercises of archived courses leave the hub with their course.
     filters = [Exercise.deleted_at.is_(None)]
+    published_course_ids = select(Course.id).where(
+        Course.status == ContentStatus.PUBLISHED, Course.deleted_at.is_(None)
+    )
+    filters.append(Exercise.course_id.in_(published_course_ids))
     if difficulty:
         try: filters.append(Exercise.difficulty == ExerciseDifficulty(difficulty))
         except ValueError: pass
@@ -56,8 +62,11 @@ async def get_exercise(exercise_id: UUID, current_user: User = Depends(get_curre
     hints = [{"level": h.hint_level, "content": h.content, "cost_percentage": h.cost_percentage} for h in hints_result.scalars().all()]
     payload = ExerciseDetailResponse(**ExerciseResponse.model_validate(exercise).model_dump(), hints=hints, test_count=len(exercise.test_code.splitlines()) if exercise.test_code else 0).model_dump()
     payload["test_code"] = exercise.test_code or ""
-    # Presentation metadata only; the expected value stays server-side.
-    payload["answer_format"] = numeric_grader.public_spec(exercise.answer_spec)
+    # Presentation metadata only; the expected value/terms stay server-side.
+    if exercise.exercise_type == ExerciseType.SHORT_ANSWER:
+        payload["answer_format"] = text_grader.public_spec(exercise.answer_spec)
+    else:
+        payload["answer_format"] = numeric_grader.public_spec(exercise.answer_spec)
     return payload
 
 @router.post("/exercises/{exercise_id}/submit", response_model=SubmissionResponse)
@@ -77,9 +86,17 @@ async def submit_solution(exercise_id: UUID, data: dict, current_user: User = De
     raw_answer = data.get("answer") if isinstance(data, dict) else None
     language = data.get("language", "python") if isinstance(data, dict) else "python"
     exercise_language = str(exercise.language or "python").lower()
-    is_numeric = exercise_language != "python"
+    is_short_answer = exercise.exercise_type == ExerciseType.SHORT_ANSWER
+    is_numeric = not is_short_answer and exercise_language != "python"
 
-    if is_numeric:
+    if is_short_answer:
+        # English/language practice: the learner types a short answer graded
+        # against expected key terms. Deterministic, instant, no LLM, no code.
+        submitted = raw_answer if isinstance(raw_answer, str) else code
+        if not isinstance(submitted, str) or not submitted.strip() or len(submitted.encode("utf-8")) > 16 * 1024:
+            raise HTTPException(status_code=422, detail="Write an answer (maximum 16 KB) before submitting")
+        grading = text_grader.grade(submitted, exercise.answer_spec)
+    elif is_numeric:
         # Accountancy-style practice: the learner types a final figure. No code
         # is executed, so grading is instant and cannot run anything.
         submitted = raw_answer if isinstance(raw_answer, str) else code
