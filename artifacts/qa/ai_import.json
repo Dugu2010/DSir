@@ -1,0 +1,776 @@
+{
+  "total": 154,
+  "passed": 154,
+  "checks": [
+    {
+      "step": "Admin login works",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "Stale QA-ONLY courses cleaned before the run",
+      "ok": true,
+      "detail": "removed=0"
+    },
+    {
+      "step": "API: config reports local mode with no AI key",
+      "ok": true,
+      "detail": "local \u00b7 No AI key is set, so the outline is built locally from the document headings and no exercises are generated."
+    },
+    {
+      "step": "API: 60-page PDF previews in local mode without timing out",
+      "ok": true,
+      "detail": "status=200 secs=0.79 text=14766"
+    },
+    {
+      "step": "QA course deleted (soft delete, HTTP 200)",
+      "ok": true,
+      "detail": "83bc29f4-09d1-48a9-a5db-c9477751894a"
+    },
+    {
+      "step": "API: 60-page PDF imports at once, mode local, status done, no exercises",
+      "ok": true,
+      "detail": "status=200 secs=0.09 modules=10 done=True lessons=50"
+    },
+    {
+      "step": "API: empty file is rejected with a friendly message",
+      "ok": true,
+      "detail": "status=400 {'error': 'HTTPError', 'message': 'This file is empty. Choose a file with text in it and try again.', 'error_code': 'HTT"
+    },
+    {
+      "step": "API: unreadable DOCX is rejected with a friendly message",
+      "ok": true,
+      "detail": "status=400 {'error': 'HTTPError', 'message': 'Could not read this file. Could not read the DOCX file (File is not a zip file). Check that it is a valid"
+    },
+    {
+      "step": "[dark/desktop] /admin/ai loads in local mode",
+      "ok": true,
+      "detail": "status=200 notice=1"
+    },
+    {
+      "step": "[dark/desktop] notice explains local mode and no exercises",
+      "ok": true,
+      "detail": "Local mode  NO AI KEY SET  No AI key is set, so the course outline is built locally from the document headings and the lesson text is copied"
+    },
+    {
+      "step": "[dark/desktop] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/desktop] upload step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] chosen file name is shown",
+      "ok": true,
+      "detail": "qa_ai_sample.docx"
+    },
+    {
+      "step": "[dark/desktop] preview shows the local mode badge",
+      "ok": true,
+      "detail": "LOCAL MODE \u00b7 NO AI KEY"
+    },
+    {
+      "step": "[dark/desktop] preview shows the text-length line",
+      "ok": true,
+      "detail": "Read 1,331 characters of text from qa_ai_sample.docx and found 2 modules with 4 lessons. Each lesson is filled from the matching p"
+    },
+    {
+      "step": "[dark/desktop] preview lists the 2 detected modules",
+      "ok": true,
+      "detail": "Chapter 1: Light, Chapter 2: Sound"
+    },
+    {
+      "step": "[dark/desktop] preview lists all 4 detected lessons",
+      "ok": true,
+      "detail": "Sources of Light, Reflection of Light, How Sound Travels, Pitch and Loudness"
+    },
+    {
+      "step": "[dark/desktop] preview: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] import finishes and the done step shows",
+      "ok": true,
+      "detail": "IMPORT COMPLETE  Course imported  Every lesson is filled from your document. No exercises or quizzes were generated in l"
+    },
+    {
+      "step": "[dark/desktop] done step says lessons come from the document and no exercises were made",
+      "ok": true,
+      "detail": "text ok"
+    },
+    {
+      "step": "[dark/desktop] done step links to the new course",
+      "ok": true,
+      "detail": "href=/courses/qa-only-light-and-sound-55e789"
+    },
+    {
+      "step": "[dark/desktop] done step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] new course page opens with its title",
+      "ok": true,
+      "detail": "/courses/qa-only-light-and-sound-55e789"
+    },
+    {
+      "step": "[dark/desktop] course page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] lesson page shows real body text from the document",
+      "ok": true,
+      "detail": "chars=658"
+    },
+    {
+      "step": "[dark/desktop] lesson Key points list comes from the document",
+      "ok": true,
+      "detail": "chars=909"
+    },
+    {
+      "step": "[dark/desktop] lesson page has no placeholder text",
+      "ok": true,
+      "detail": "no placeholder"
+    },
+    {
+      "step": "[dark/desktop] lesson page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/desktop] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "QA course deleted (soft delete, HTTP 200)",
+      "ok": true,
+      "detail": "c3f188a0-ab6e-42ad-8ba9-508816c73e77"
+    },
+    {
+      "step": "[dark/desktop] QA course retired after the checks",
+      "ok": true,
+      "detail": "remaining=0"
+    },
+    {
+      "step": "[dark/tablet] /admin/ai loads in local mode",
+      "ok": true,
+      "detail": "status=200 notice=1"
+    },
+    {
+      "step": "[dark/tablet] notice explains local mode and no exercises",
+      "ok": true,
+      "detail": "Local mode  NO AI KEY SET  No AI key is set, so the course outline is built locally from the document headings and the lesson text is copied"
+    },
+    {
+      "step": "[dark/tablet] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/tablet] upload step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] chosen file name is shown",
+      "ok": true,
+      "detail": "qa_ai_sample.docx"
+    },
+    {
+      "step": "[dark/tablet] preview shows the local mode badge",
+      "ok": true,
+      "detail": "LOCAL MODE \u00b7 NO AI KEY"
+    },
+    {
+      "step": "[dark/tablet] preview shows the text-length line",
+      "ok": true,
+      "detail": "Read 1,331 characters of text from qa_ai_sample.docx and found 2 modules with 4 lessons. Each lesson is filled from the matching p"
+    },
+    {
+      "step": "[dark/tablet] preview lists the 2 detected modules",
+      "ok": true,
+      "detail": "Chapter 1: Light, Chapter 2: Sound"
+    },
+    {
+      "step": "[dark/tablet] preview lists all 4 detected lessons",
+      "ok": true,
+      "detail": "Sources of Light, Reflection of Light, How Sound Travels, Pitch and Loudness"
+    },
+    {
+      "step": "[dark/tablet] preview: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] import finishes and the done step shows",
+      "ok": true,
+      "detail": "IMPORT COMPLETE  Course imported  Every lesson is filled from your document. No exercises or quizzes were generated in l"
+    },
+    {
+      "step": "[dark/tablet] done step says lessons come from the document and no exercises were made",
+      "ok": true,
+      "detail": "text ok"
+    },
+    {
+      "step": "[dark/tablet] done step links to the new course",
+      "ok": true,
+      "detail": "href=/courses/qa-only-light-and-sound-f90233"
+    },
+    {
+      "step": "[dark/tablet] done step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] new course page opens with its title",
+      "ok": true,
+      "detail": "/courses/qa-only-light-and-sound-f90233"
+    },
+    {
+      "step": "[dark/tablet] course page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] lesson page shows real body text from the document",
+      "ok": true,
+      "detail": "chars=658"
+    },
+    {
+      "step": "[dark/tablet] lesson Key points list comes from the document",
+      "ok": true,
+      "detail": "chars=909"
+    },
+    {
+      "step": "[dark/tablet] lesson page has no placeholder text",
+      "ok": true,
+      "detail": "no placeholder"
+    },
+    {
+      "step": "[dark/tablet] lesson page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/tablet] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "QA course deleted (soft delete, HTTP 200)",
+      "ok": true,
+      "detail": "e0329238-489d-4cdd-8d89-fbc6830790dd"
+    },
+    {
+      "step": "[dark/tablet] QA course retired after the checks",
+      "ok": true,
+      "detail": "remaining=0"
+    },
+    {
+      "step": "[dark/mobile] /admin/ai loads in local mode",
+      "ok": true,
+      "detail": "status=200 notice=1"
+    },
+    {
+      "step": "[dark/mobile] notice explains local mode and no exercises",
+      "ok": true,
+      "detail": "Local mode  NO AI KEY SET  No AI key is set, so the course outline is built locally from the document headings and the lesson text is copied"
+    },
+    {
+      "step": "[dark/mobile] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/mobile] upload step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] chosen file name is shown",
+      "ok": true,
+      "detail": "qa_ai_sample.docx"
+    },
+    {
+      "step": "[dark/mobile] preview shows the local mode badge",
+      "ok": true,
+      "detail": "LOCAL MODE \u00b7 NO AI KEY"
+    },
+    {
+      "step": "[dark/mobile] preview shows the text-length line",
+      "ok": true,
+      "detail": "Read 1,331 characters of text from qa_ai_sample.docx and found 2 modules with 4 lessons. Each lesson is filled from the matching p"
+    },
+    {
+      "step": "[dark/mobile] preview lists the 2 detected modules",
+      "ok": true,
+      "detail": "Chapter 1: Light, Chapter 2: Sound"
+    },
+    {
+      "step": "[dark/mobile] preview lists all 4 detected lessons",
+      "ok": true,
+      "detail": "Sources of Light, Reflection of Light, How Sound Travels, Pitch and Loudness"
+    },
+    {
+      "step": "[dark/mobile] preview: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] import finishes and the done step shows",
+      "ok": true,
+      "detail": "IMPORT COMPLETE  Course imported  Every lesson is filled from your document. No exercises or quizzes were generated in l"
+    },
+    {
+      "step": "[dark/mobile] done step says lessons come from the document and no exercises were made",
+      "ok": true,
+      "detail": "text ok"
+    },
+    {
+      "step": "[dark/mobile] done step links to the new course",
+      "ok": true,
+      "detail": "href=/courses/qa-only-light-and-sound-794799"
+    },
+    {
+      "step": "[dark/mobile] done step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] new course page opens with its title",
+      "ok": true,
+      "detail": "/courses/qa-only-light-and-sound-794799"
+    },
+    {
+      "step": "[dark/mobile] course page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] lesson page shows real body text from the document",
+      "ok": true,
+      "detail": "chars=626"
+    },
+    {
+      "step": "[dark/mobile] lesson Key points list comes from the document",
+      "ok": true,
+      "detail": "chars=870"
+    },
+    {
+      "step": "[dark/mobile] lesson page has no placeholder text",
+      "ok": true,
+      "detail": "no placeholder"
+    },
+    {
+      "step": "[dark/mobile] lesson page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/mobile] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "QA course deleted (soft delete, HTTP 200)",
+      "ok": true,
+      "detail": "3007e2a9-b87e-4ec3-876f-65a0f8b805e3"
+    },
+    {
+      "step": "[dark/mobile] QA course retired after the checks",
+      "ok": true,
+      "detail": "remaining=0"
+    },
+    {
+      "step": "[light/desktop] /admin/ai loads in local mode",
+      "ok": true,
+      "detail": "status=200 notice=1"
+    },
+    {
+      "step": "[light/desktop] notice explains local mode and no exercises",
+      "ok": true,
+      "detail": "Local mode  NO AI KEY SET  No AI key is set, so the course outline is built locally from the document headings and the lesson text is copied"
+    },
+    {
+      "step": "[light/desktop] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/desktop] upload step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] chosen file name is shown",
+      "ok": true,
+      "detail": "qa_ai_sample.docx"
+    },
+    {
+      "step": "[light/desktop] preview shows the local mode badge",
+      "ok": true,
+      "detail": "LOCAL MODE \u00b7 NO AI KEY"
+    },
+    {
+      "step": "[light/desktop] preview shows the text-length line",
+      "ok": true,
+      "detail": "Read 1,331 characters of text from qa_ai_sample.docx and found 2 modules with 4 lessons. Each lesson is filled from the matching p"
+    },
+    {
+      "step": "[light/desktop] preview lists the 2 detected modules",
+      "ok": true,
+      "detail": "Chapter 1: Light, Chapter 2: Sound"
+    },
+    {
+      "step": "[light/desktop] preview lists all 4 detected lessons",
+      "ok": true,
+      "detail": "Sources of Light, Reflection of Light, How Sound Travels, Pitch and Loudness"
+    },
+    {
+      "step": "[light/desktop] preview: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] import finishes and the done step shows",
+      "ok": true,
+      "detail": "IMPORT COMPLETE  Course imported  Every lesson is filled from your document. No exercises or quizzes were generated in l"
+    },
+    {
+      "step": "[light/desktop] done step says lessons come from the document and no exercises were made",
+      "ok": true,
+      "detail": "text ok"
+    },
+    {
+      "step": "[light/desktop] done step links to the new course",
+      "ok": true,
+      "detail": "href=/courses/qa-only-light-and-sound-13bc36"
+    },
+    {
+      "step": "[light/desktop] done step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] new course page opens with its title",
+      "ok": true,
+      "detail": "/courses/qa-only-light-and-sound-13bc36"
+    },
+    {
+      "step": "[light/desktop] course page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] lesson page shows real body text from the document",
+      "ok": true,
+      "detail": "chars=658"
+    },
+    {
+      "step": "[light/desktop] lesson Key points list comes from the document",
+      "ok": true,
+      "detail": "chars=909"
+    },
+    {
+      "step": "[light/desktop] lesson page has no placeholder text",
+      "ok": true,
+      "detail": "no placeholder"
+    },
+    {
+      "step": "[light/desktop] lesson page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/desktop] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "QA course deleted (soft delete, HTTP 200)",
+      "ok": true,
+      "detail": "ca073e6b-73fc-4c29-8d88-b9f5b785556e"
+    },
+    {
+      "step": "[light/desktop] QA course retired after the checks",
+      "ok": true,
+      "detail": "remaining=0"
+    },
+    {
+      "step": "[light/tablet] /admin/ai loads in local mode",
+      "ok": true,
+      "detail": "status=200 notice=1"
+    },
+    {
+      "step": "[light/tablet] notice explains local mode and no exercises",
+      "ok": true,
+      "detail": "Local mode  NO AI KEY SET  No AI key is set, so the course outline is built locally from the document headings and the lesson text is copied"
+    },
+    {
+      "step": "[light/tablet] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/tablet] upload step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] chosen file name is shown",
+      "ok": true,
+      "detail": "qa_ai_sample.docx"
+    },
+    {
+      "step": "[light/tablet] preview shows the local mode badge",
+      "ok": true,
+      "detail": "LOCAL MODE \u00b7 NO AI KEY"
+    },
+    {
+      "step": "[light/tablet] preview shows the text-length line",
+      "ok": true,
+      "detail": "Read 1,331 characters of text from qa_ai_sample.docx and found 2 modules with 4 lessons. Each lesson is filled from the matching p"
+    },
+    {
+      "step": "[light/tablet] preview lists the 2 detected modules",
+      "ok": true,
+      "detail": "Chapter 1: Light, Chapter 2: Sound"
+    },
+    {
+      "step": "[light/tablet] preview lists all 4 detected lessons",
+      "ok": true,
+      "detail": "Sources of Light, Reflection of Light, How Sound Travels, Pitch and Loudness"
+    },
+    {
+      "step": "[light/tablet] preview: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] import finishes and the done step shows",
+      "ok": true,
+      "detail": "IMPORT COMPLETE  Course imported  Every lesson is filled from your document. No exercises or quizzes were generated in l"
+    },
+    {
+      "step": "[light/tablet] done step says lessons come from the document and no exercises were made",
+      "ok": true,
+      "detail": "text ok"
+    },
+    {
+      "step": "[light/tablet] done step links to the new course",
+      "ok": true,
+      "detail": "href=/courses/qa-only-light-and-sound-5ecfd3"
+    },
+    {
+      "step": "[light/tablet] done step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] new course page opens with its title",
+      "ok": true,
+      "detail": "/courses/qa-only-light-and-sound-5ecfd3"
+    },
+    {
+      "step": "[light/tablet] course page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] lesson page shows real body text from the document",
+      "ok": true,
+      "detail": "chars=658"
+    },
+    {
+      "step": "[light/tablet] lesson Key points list comes from the document",
+      "ok": true,
+      "detail": "chars=909"
+    },
+    {
+      "step": "[light/tablet] lesson page has no placeholder text",
+      "ok": true,
+      "detail": "no placeholder"
+    },
+    {
+      "step": "[light/tablet] lesson page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/tablet] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "QA course deleted (soft delete, HTTP 200)",
+      "ok": true,
+      "detail": "98e3cdaa-930f-450a-bf9b-6450df84d783"
+    },
+    {
+      "step": "[light/tablet] QA course retired after the checks",
+      "ok": true,
+      "detail": "remaining=0"
+    },
+    {
+      "step": "[light/mobile] /admin/ai loads in local mode",
+      "ok": true,
+      "detail": "status=200 notice=1"
+    },
+    {
+      "step": "[light/mobile] notice explains local mode and no exercises",
+      "ok": true,
+      "detail": "Local mode  NO AI KEY SET  No AI key is set, so the course outline is built locally from the document headings and the lesson text is copied"
+    },
+    {
+      "step": "[light/mobile] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/mobile] upload step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] chosen file name is shown",
+      "ok": true,
+      "detail": "qa_ai_sample.docx"
+    },
+    {
+      "step": "[light/mobile] preview shows the local mode badge",
+      "ok": true,
+      "detail": "LOCAL MODE \u00b7 NO AI KEY"
+    },
+    {
+      "step": "[light/mobile] preview shows the text-length line",
+      "ok": true,
+      "detail": "Read 1,331 characters of text from qa_ai_sample.docx and found 2 modules with 4 lessons. Each lesson is filled from the matching p"
+    },
+    {
+      "step": "[light/mobile] preview lists the 2 detected modules",
+      "ok": true,
+      "detail": "Chapter 1: Light, Chapter 2: Sound"
+    },
+    {
+      "step": "[light/mobile] preview lists all 4 detected lessons",
+      "ok": true,
+      "detail": "Sources of Light, Reflection of Light, How Sound Travels, Pitch and Loudness"
+    },
+    {
+      "step": "[light/mobile] preview: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] import finishes and the done step shows",
+      "ok": true,
+      "detail": "IMPORT COMPLETE  Course imported  Every lesson is filled from your document. No exercises or quizzes were generated in l"
+    },
+    {
+      "step": "[light/mobile] done step says lessons come from the document and no exercises were made",
+      "ok": true,
+      "detail": "text ok"
+    },
+    {
+      "step": "[light/mobile] done step links to the new course",
+      "ok": true,
+      "detail": "href=/courses/qa-only-light-and-sound-e5f863"
+    },
+    {
+      "step": "[light/mobile] done step: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] new course page opens with its title",
+      "ok": true,
+      "detail": "/courses/qa-only-light-and-sound-e5f863"
+    },
+    {
+      "step": "[light/mobile] course page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] lesson page shows real body text from the document",
+      "ok": true,
+      "detail": "chars=626"
+    },
+    {
+      "step": "[light/mobile] lesson Key points list comes from the document",
+      "ok": true,
+      "detail": "chars=870"
+    },
+    {
+      "step": "[light/mobile] lesson page has no placeholder text",
+      "ok": true,
+      "detail": "no placeholder"
+    },
+    {
+      "step": "[light/mobile] lesson page: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/mobile] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "QA course deleted (soft delete, HTTP 200)",
+      "ok": true,
+      "detail": "7324c8cf-db4e-4e8f-a67f-12ab4f7c0755"
+    },
+    {
+      "step": "[light/mobile] QA course retired after the checks",
+      "ok": true,
+      "detail": "remaining=0"
+    },
+    {
+      "step": "No QA-ONLY course is left in the public catalogue",
+      "ok": true,
+      "detail": "leaked=[] deleted_course_status=404"
+    },
+    {
+      "step": "No QA-ONLY course is left in the admin list",
+      "ok": true,
+      "detail": "remaining=0"
+    }
+  ]
+}

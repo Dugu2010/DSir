@@ -105,58 +105,153 @@ async def analytics_overview(admin_user: UserModel = Depends(require_admin), db:
 
 
 # AI CONTENT GENERATION (ASYNC)
+#
+# When an AI provider key is set, AI writes the outline and lesson text.
+# When no key is set, Admin AI Import runs in local mode: a rules-based
+# builder makes the outline from the document's own headings, fills every
+# lesson from the matching part of the source, and fabricates nothing.
+
+AI_PLACEHOLDER = "Generating content..."
+
+
+@router.get("/ai/config")
+async def ai_config(admin_user: UserModel = Depends(require_admin)):
+    """Tell the admin page which mode Admin AI Import will use."""
+    from app.services.ai_content import ai_mode
+    mode, reason = ai_mode()
+    return {"mode": mode, "mode_reason": reason}
+
 
 @router.post("/ai/preview")
 async def ai_preview(file: UploadFile = File(...), topic: str = Query(default=""), admin_user: UserModel = Depends(require_admin)):
-    from app.services.ai_content import extract_text, generate_structure_preview, ai_provider_available
-    if not ai_provider_available():
-        raise HTTPException(status_code=503, detail="No AI provider configured. Set GEMINI_API_KEY (or OPENAI_API_KEY) in backend/.env and restart the server.")
-    data = await file.read()
-    if not data: raise HTTPException(status_code=400, detail="Empty file")
-    logger.info("ai.preview.start", file=file.filename, size=len(data))
-    try:
-        raw_text = extract_text(data, file.filename or "")
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Could not read file: {str(e)[:200]}")
-    if not raw_text or len(raw_text.strip()) < 50:
-        raise HTTPException(status_code=400, detail=f"Could not extract enough text. Extracted {len(raw_text)} chars.")
-    logger.info("ai.preview.extracted", text_len=len(raw_text))
-    # Stage the full source text so the import step can ground every lesson
-    # and quiz in the actual book content (not just the sampled preview).
+    import os
+    from app.services.ai_content import extract_text, generate_structure_preview, ai_mode
+    from app.services.local_outline import build_local_structure, stage_source
     from app.utils.redis import set_cache
-    source_id = uuid4().hex
-    staged = await set_cache(f"ai_source:{source_id}", raw_text, expire=7200)
+
+    mode, mode_reason = ai_mode()
+    data = await file.read()
+    if not data:
+        raise HTTPException(status_code=400, detail="This file is empty. Choose a file with text in it and try again.")
+    filename = file.filename or ""
+    logger.info("ai.preview.start", file=filename, size=len(data), mode=mode)
     try:
-        structure = await asyncio.to_thread(generate_structure_preview, raw_text, topic)
+        raw_text = extract_text(data, filename)
     except Exception as e:
-        logger.error("ai.preview.failed", error=str(e)[:200])
-        raise HTTPException(status_code=502, detail=f"AI generation failed: {str(e)[:200]}")
-    mod_count = len(structure.get("modules", [])); les_count = sum(len(m.get("lessons", [])) for m in structure.get("modules", []))
-    return {"success": True, "source_id": source_id if staged else "", "text_length": len(raw_text), "text_preview": raw_text[:1500], "structure": structure, "summary": {"title": structure.get("course", {}).get("title", ""), "modules": mod_count, "lessons": les_count, "difficulty": structure.get("course", {}).get("difficulty", ""), "description": structure.get("course", {}).get("description", ""), "skill_tags": structure.get("course", {}).get("skill_tags", [])}, "modules_preview": [{"title": m.get("title", ""), "lessons": [l.get("title", "") for l in m.get("lessons", [])]} for m in structure.get("modules", [])]}
+        logger.info("ai.preview.unreadable", file=filename, error=str(e)[:200])
+        raise HTTPException(status_code=400, detail=f"Could not read this file. {str(e)[:240]}")
+    if not raw_text or len(raw_text.strip()) < 50:
+        raise HTTPException(status_code=400, detail="Could not find enough text in this file. Check that the file is not empty or image-only, then upload it again.")
+    logger.info("ai.preview.extracted", text_len=len(raw_text), mode=mode)
+
+    source_id = uuid4().hex
+    if mode == "local":
+        stem = os.path.splitext(os.path.basename(filename))[0]
+        try:
+            structure = await asyncio.to_thread(build_local_structure, raw_text, topic, stem)
+        except Exception as e:
+            logger.error("ai.preview.local_failed", error=str(e)[:200])
+            raise HTTPException(status_code=500, detail="Could not build the outline from this document. Try another file.")
+        if not structure.get("modules"):
+            raise HTTPException(status_code=400, detail="No readable sections were found in this file. Check that the file is not empty or image-only, then upload it again.")
+        structure["generator"] = "local"
+        stage_source(source_id, raw_text)
+        staged = True
+    else:
+        # Stage the full source text so the import step can ground every lesson
+        # and quiz in the actual book content (not just the sampled preview).
+        staged = await set_cache(f"ai_source:{source_id}", raw_text, expire=7200)
+        try:
+            structure = await asyncio.to_thread(generate_structure_preview, raw_text, topic)
+        except Exception as e:
+            logger.error("ai.preview.failed", error=str(e)[:200])
+            raise HTTPException(status_code=502, detail=f"AI generation failed: {str(e)[:200]}")
+        structure["generator"] = "ai"
+
+    mod_count = len(structure.get("modules", []))
+    les_count = sum(len(m.get("lessons", [])) for m in structure.get("modules", []))
+    return {
+        "success": True,
+        "mode": mode,
+        "mode_reason": mode_reason,
+        "source_id": source_id if staged else "",
+        "text_length": len(raw_text),
+        "text_preview": raw_text[:1500],
+        "structure": structure,
+        "summary": {
+            "title": structure.get("course", {}).get("title", ""),
+            "modules": mod_count,
+            "lessons": les_count,
+            "difficulty": structure.get("course", {}).get("difficulty", ""),
+            "description": structure.get("course", {}).get("description", ""),
+            "skill_tags": structure.get("course", {}).get("skill_tags", []),
+        },
+        "modules_preview": [
+            {"title": m.get("title", ""), "lessons": [l.get("title", "") for l in m.get("lessons", [])]}
+            for m in structure.get("modules", [])
+        ],
+    }
 
 
 @router.post("/ai/import", response_model=AICourseImportResponse)
 async def ai_import_course(background_tasks: BackgroundTasks, structure: dict = Body(...), admin_user: UserModel = Depends(require_admin), db: AsyncSession = Depends(get_db)):
-    from app.services.ai_content import ai_provider_available
-    if not ai_provider_available():
-        raise HTTPException(status_code=503, detail="No AI provider configured. Set GEMINI_API_KEY (or OPENAI_API_KEY) in backend/.env and restart the server.")
-    c = structure.get("course", {}); modules_data = structure.get("modules", [])
-    if not c or not modules_data: raise HTTPException(status_code=400, detail="Missing course or modules")
+    from app.services.ai_content import ai_mode
+    from app.services.local_outline import get_staged_source
 
-    # Retrieve the full source text staged during preview so lessons and
-    # quizzes are grounded in the actual document (not just the sampled preview).
+    mode, mode_reason = ai_mode()
+    c = structure.get("course", {}); modules_data = structure.get("modules", [])
+    if not c or not modules_data:
+        raise HTTPException(status_code=400, detail="Missing course or modules")
+
+    # Local mode is used when no key is set, or when this structure was built
+    # by the local builder (so a key added later does not change the plan).
+    generator = structure.pop("generator", "") or ""
+    use_local = generator == "local" or mode == "local"
+
     source_id = structure.pop("source_id", "") or ""
     source_text = ""
-    if source_id:
-        from app.utils.redis import get_cache, delete_cache
-        source_text = await get_cache(f"ai_source:{source_id}") or ""
-        if source_text:
-            await delete_cache(f"ai_source:{source_id}")
+    if use_local:
+        # Check every lesson before anything is written, so a bad payload
+        # never leaves a half-filled course behind.
+        for mod in modules_data:
+            if not mod.get("lessons"):
+                raise HTTPException(status_code=400, detail="Every module needs at least one lesson.")
+            for les in mod.get("lessons", []):
+                md = (les.get("content_markdown") or "").strip()
+                if not md or md == AI_PLACEHOLDER:
+                    raise HTTPException(status_code=400, detail="The previewed lesson text is missing. Run the preview again, then import.")
+        if source_id:
+            source_text = get_staged_source(source_id)
+        if not source_text and source_id:
+            from app.utils.redis import get_cache, delete_cache
+            cached = await get_cache(f"ai_source:{source_id}")
+            if isinstance(cached, bytes):
+                cached = cached.decode("utf-8", errors="replace")
+            source_text = cached if isinstance(cached, str) else ""
+            if source_text:
+                await delete_cache(f"ai_source:{source_id}")
+        if not source_text:
+            # Another worker may have handled the preview: the lesson bodies
+            # still hold the document text, so rebuild the course source from them.
+            source_text = "\n\n".join((les.get("content_markdown") or "").strip() for mod in modules_data for les in mod.get("lessons", []))
+    else:
+        # Retrieve the full source text staged during preview so lessons and
+        # quizzes are grounded in the actual document (not just the sampled preview).
+        if source_id:
+            from app.utils.redis import get_cache, delete_cache
+            cached = await get_cache(f"ai_source:{source_id}")
+            source_text = cached if isinstance(cached, str) else ""
+            if source_text:
+                await delete_cache(f"ai_source:{source_id}")
 
     slug = c.get("slug", "ai-course"); existing = await db.execute(select(Course).where(Course.slug == slug))
     if existing.scalar_one_or_none(): slug = f"{slug}-{uuid4().hex[:6]}"
     now = datetime.now(timezone.utc)
-    course = Course(id=uuid4(), title=c.get("title", "Course"), slug=slug, description=c.get("description", ""), long_description=c.get("long_description", ""), difficulty=DifficultyLevel(c.get("difficulty", "beginner")), estimated_duration_minutes=c.get("estimated_duration_minutes", 600), learning_objectives=c.get("learning_objectives", []), skill_tags=c.get("skill_tags", []), status=ContentStatus.PUBLISHED, published_at=now, is_featured=False, is_free=True, author_id=admin_user.id, enrollment_count=0, rating_average=0.0, rating_count=0, module_count=len(modules_data), lesson_count=sum(len(m.get("lessons", [])) for m in modules_data), source_text=source_text or None)
+    try:
+        difficulty = DifficultyLevel(c.get("difficulty", "beginner"))
+    except ValueError:
+        difficulty = DifficultyLevel.BEGINNER
+    course = Course(id=uuid4(), title=c.get("title", "Course"), slug=slug, description=c.get("description", ""), long_description=c.get("long_description", ""), difficulty=difficulty, estimated_duration_minutes=c.get("estimated_duration_minutes", 600), learning_objectives=c.get("learning_objectives", []), skill_tags=c.get("skill_tags", []), status=ContentStatus.PUBLISHED, published_at=now, is_featured=False, is_free=True, author_id=admin_user.id, enrollment_count=0, rating_average=0.0, rating_count=0, module_count=len(modules_data), lesson_count=sum(len(m.get("lessons", [])) for m in modules_data), source_text=source_text or None)
     db.add(course); await db.flush()
     total_lessons = 0; course_title = c.get("title", "Course")
     lesson_ids = []
@@ -166,16 +261,30 @@ async def ai_import_course(background_tasks: BackgroundTasks, structure: dict = 
         db.add(module); await db.flush()
         lesson_titles = []
         for li, les in enumerate(mod.get("lessons", [])):
-            lesson = Lesson(id=uuid4(), module_id=module.id, title=les.get("title", f"L{li+1}"), slug=les.get("slug", f"lesson-{li+1}"), description=les.get("description", ""), content="Generating content...", content_markdown="Generating content...", learning_objectives=les.get("learning_objectives", []), difficulty=DifficultyLevel(les.get("difficulty", "beginner")), estimated_duration_minutes=les.get("estimated_duration_minutes", 30), display_order=li+1, skill_tags=les.get("skill_tags", []), status=ContentStatus.PUBLISHED)
+            if use_local:
+                body = (les.get("content_markdown") or "").strip()
+            else:
+                body = AI_PLACEHOLDER
+            lesson = Lesson(id=uuid4(), module_id=module.id, title=les.get("title", f"L{li+1}"), slug=les.get("slug", f"lesson-{li+1}"), description=les.get("description", ""), content=body, content_markdown=body, learning_objectives=les.get("learning_objectives", []), difficulty=DifficultyLevel(les.get("difficulty", "beginner")), estimated_duration_minutes=les.get("estimated_duration_minutes", 30), display_order=li+1, skill_tags=les.get("skill_tags", []), status=ContentStatus.PUBLISHED)
             lesson_ids.append((str(lesson.id), mod.get("title", f"Module {mi+1}"), les.get("title", f"L{li+1}")))
             lesson_titles.append(les.get("title", f"L{li+1}"))
             db.add(lesson); total_lessons += 1
         module_quiz_jobs.append((str(module.id), mod.get("title", f"Module {mi+1}"), lesson_titles))
     await db.commit()
 
-    # Generate lesson content + per-module quizzes in-process (no separate
-    # Celery worker required). Each task opens its own DB session so it can run
-    # after this request returns without holding the request's session open.
+    if use_local:
+        # Local mode: lesson bodies are already stored from the document.
+        # No background generation and no quizzes/exercises are fabricated.
+        local_reason = mode_reason if mode == "local" else (
+            "This outline was built locally from the document, so the lessons were imported from the document and no exercises were generated."
+        )
+        logger.info("ai.import.local", slug=slug, lessons=total_lessons, has_source=bool(source_text))
+        return AICourseImportResponse(course_id=course.id, course_slug=slug, module_count=len(modules_data), lesson_count=total_lessons, exercise_count=0, mode="local", mode_reason=local_reason)
+
+    # AI mode: generate lesson content + per-module quizzes in-process (no
+    # separate Celery worker required). Each task opens its own DB session so
+    # it can run after this request returns without holding the request's
+    # session open.
     from app.tasks.ai_tasks import generate_lesson_content_inline, generate_module_quiz_inline
     for lesson_id, module_title, lesson_title in lesson_ids:
         background_tasks.add_task(generate_lesson_content_inline, lesson_id, course_title, module_title, lesson_title)
@@ -183,7 +292,7 @@ async def ai_import_course(background_tasks: BackgroundTasks, structure: dict = 
         background_tasks.add_task(generate_module_quiz_inline, module_id, course_title, module_title, lesson_titles)
 
     logger.info("ai.import.queued", slug=slug, lessons=total_lessons, quizzes=len(module_quiz_jobs), grounded=bool(source_text), queue_mode="background-tasks")
-    return AICourseImportResponse(course_id=course.id, course_slug=slug, module_count=len(modules_data), lesson_count=total_lessons, exercise_count=0)
+    return AICourseImportResponse(course_id=course.id, course_slug=slug, module_count=len(modules_data), lesson_count=total_lessons, exercise_count=0, mode="ai", mode_reason=mode_reason)
 
 
 @router.get("/ai/import/{course_slug}/status")
@@ -191,7 +300,7 @@ async def ai_import_status(course_slug: str, admin_user: UserModel = Depends(req
     result = await db.execute(select(Course).where(Course.slug == course_slug, Course.deleted_at.is_(None))); course = result.scalar_one_or_none()
     if not course: raise HTTPException(status_code=404, detail="Course not found")
     total = (await db.execute(select(func.count(Lesson.id)).join(Module).where(Module.course_id == course.id))).scalar() or 0
-    P = "Generating content..."
+    P = AI_PLACEHOLDER
     generated = (await db.execute(select(func.count(Lesson.id)).join(Module).where(Module.course_id == course.id, Lesson.content_markdown != P))).scalar() or 0
     ls = []
     for mod in (await db.execute(select(Module).where(Module.course_id == course.id).order_by(Module.display_order))).scalars().all():

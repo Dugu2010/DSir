@@ -315,3 +315,42 @@ Screenshots viewed (`artifacts/qa/shots/sheets/`): `sheets_dark_desktop_list.png
 
 - Class 11 Economics modules do not include national income or the money multiplier (Class 12 macro); those two formulas were not added.
 - Print was checked with Chromium print-media emulation only; search covers titles, summaries, headings and tags, not every item line; sheets are seed content without an admin editor; Chromium only.
+
+---
+
+# Sixth pass — Admin AI Import in local mode, no AI key (2026-12-28)
+
+## What runs without a key
+
+- `backend/app/services/local_outline.py`: rules-based outline builder (headings, numbered prefixes, Title Case / ALL CAPS, markdown `#`), paragraph / word-count fallback, caps of 14 modules and 8 lessons per module, lesson bodies and "Key points" taken only from the document. `ai_content.extract_text` now also reads DOCX with the standard library.
+- `GET /api/v1/admin/ai/config` → `{"mode": "local", "mode_reason": "No AI key is set, so the outline is built locally from the document headings and no exercises are generated."}`.
+- `POST /api/v1/admin/ai/preview` and `POST /api/v1/admin/ai/import` work with no key; responses carry `mode: "local"` and the reason. Local import stores real lesson `content` / `content_markdown`, sets `source_text`, makes no quizzes or exercises, schedules no background generation. Status is `done` at once.
+- AI path unchanged when a key exists; local generator structures always import locally.
+
+## Tests and QA numbers
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 341 passed (22 new: 12 in `tests/test_local_outline.py`, 10 in `tests/test_ai_import_local.py`) |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl | 69 records, all 200, 0 console errors, 0 failed calls, 0 overflow (`/admin/ai` at desktop, tablet, mobile) |
+| `journeys.py` | 11/11 |
+| `light_mode.py` | 183/183 |
+| `light_states.py` | 59/59 |
+| `ai_import.py` (new) | 154/154 — `artifacts/qa/ai_import.json` |
+
+`ai_import.py` highlights:
+- API: 60-page generated PDF preview in 0.66 s (14,766 chars), import in 0.08 s, 10 modules / 50 lessons, status done, 0 exercises; empty file → 400 "This file is empty..."; broken DOCX → 400 "Could not read this file...".
+- Browser, dark and light × 1440 / 834 / 390, admin `admin@dsir.dev`: local-mode notice on `/admin/ai`; upload `artifacts/qa/fixtures/qa_ai_sample.docx`; preview badge, text-length line ("Read 1,331 characters of text from qa_ai_sample.docx and found 2 modules with 4 lessons"), 2 modules and 4 lessons listed; Approve & Import; done step with 2 modules / 4 lessons / Local mode badges and View course link; course page `qa-only-light-and-sound…`; lesson `sources-of-light` shows document text, bullets and the Key points list; 0 console errors, 0 failed API calls, 0 horizontal overflow.
+- Cleanup: every QA course (title starts with "QA-ONLY") is soft-deleted after each round; final checks show 0 QA-ONLY courses in the public catalogue (deleted course → 404) and in the admin list.
+
+Screenshots viewed (`artifacts/qa/shots/ai/`): `ai_dark_desktop_notice.png`, `ai_light_desktop_notice.png`, `ai_dark_desktop_preview.png`, `ai_light_tablet_preview.png`, `ai_dark_mobile_preview.png`, `ai_light_mobile_notice.png`, `ai_light_desktop_done.png`, `ai_dark_mobile_done.png`, `ai_dark_desktop_lesson.png`, `ai_light_desktop_lesson_full.png`, `ai_light_mobile_lesson_full.png`, `ai_dark_tablet_course.png`.
+
+## Notes and limits
+
+- The AI path with a real key was not run against a live provider; it is unchanged.
+- Image OCR and scanned image-only PDFs need a key; without one, the preview rejects them with a plain message.
+- The generated DOCX is a minimal valid Word file made by the QA script and the tests, not one saved by Microsoft Word.
+- Local mode generates no exercises or quizzes; the shared course page template still shows its standard "practice questions for every chapter" line.
+- Chromium only. QA fixtures: `artifacts/qa/fixtures/qa_ai_sample.docx`, `artifacts/qa/fixtures/qa_ai_60_pages.pdf`.

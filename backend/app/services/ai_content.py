@@ -12,6 +12,23 @@ def ai_provider_available() -> bool:
     return bool(settings.GEMINI_API_KEY or settings.OPENAI_API_KEY or settings.ANTHROPIC_API_KEY)
 
 
+LOCAL_MODE_REASON = (
+    "No AI key is set, so the outline is built locally from the document headings "
+    "and no exercises are generated."
+)
+
+
+def ai_mode() -> tuple[str, str]:
+    """Return ``(mode, reason)`` for Admin AI Import.
+
+    ``mode`` is ``"ai"`` when an AI provider key is configured, otherwise
+    ``"local"`` (rules-based outline built from the uploaded document).
+    """
+    if ai_provider_available():
+        return "ai", "An AI provider key is set, so AI writes the outline and lesson text, and it adds exercises."
+    return "local", LOCAL_MODE_REASON
+
+
 def _sample_text(raw_text: str, max_chars: int = 12000) -> str:
     """Return a representative sample of a (possibly huge) document.
 
@@ -248,15 +265,67 @@ def extract_text(data: bytes, filename: str = "") -> str:
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else "txt"
     if ext == "pdf":
         text = _pdf_extract(data)
-        if text and len(text) > 100: return text
-        if not settings.GEMINI_API_KEY: raise RuntimeError("Image-based PDF needs GEMINI_API_KEY for OCR")
+        if text and len(text.strip()) > 100: return text
+        if not settings.GEMINI_API_KEY:
+            raise RuntimeError(
+                "This PDF has no selectable text (it may be a scanned image). "
+                "Upload a PDF with selectable text, or a DOCX, TXT or MD file."
+            )
         return _pdf_ocr(data)
+    if ext == "docx":
+        text = _docx_extract(data)
+        if not text.strip():
+            raise RuntimeError("This DOCX file has no text in it. Check the file and upload it again.")
+        return text
     if ext in ("png", "jpg", "jpeg", "webp", "bmp", "tiff", "gif"):
-        if not settings.GEMINI_API_KEY: raise RuntimeError("Image OCR needs GEMINI_API_KEY")
+        if not settings.GEMINI_API_KEY:
+            raise RuntimeError(
+                "Image files need an AI key for text recognition. "
+                "Upload a PDF, DOCX, TXT or MD file instead."
+            )
         mime = f"image/{ext}" if ext != "jpg" else "image/jpeg"
         return _call_gemini_multimodal("Transcribe all text from this image verbatim.", image={"mime": mime, "data": base64.b64encode(data).decode()})
-    try: return data.decode("utf-8")
+    try: return data.decode("utf-8-sig")
     except UnicodeDecodeError: return data.decode("latin-1", errors="replace")
+
+
+def _docx_extract(data: bytes) -> str:
+    """Read the text of a .docx file with the standard library only.
+
+    Word styles ("Heading 1", "Title", "List Paragraph") are kept as markdown
+    headings and list markers so the local outline builder can use them.
+    Tables and text boxes are included because every ``w:p`` in the body is read.
+    """
+    import zipfile, xml.etree.ElementTree as ET
+    W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            xml = zf.read("word/document.xml")
+    except (zipfile.BadZipFile, KeyError, ValueError) as exc:
+        raise RuntimeError(f"Could not read the DOCX file ({str(exc)[:80]}). Check that it is a valid Word document.") from exc
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError as exc:
+        raise RuntimeError("Could not read the DOCX file. Check that it is a valid Word document.") from exc
+    out: list[str] = []
+    for para in root.iter(W + "p"):
+        text = "".join(t.text or "" for t in para.iter(W + "t")).replace("\u00ad", "").strip()
+        if not text:
+            continue
+        style_el = para.find(f"{W}pPr/{W}pStyle")
+        style = (style_el.get(W + "val") or "") if style_el is not None else ""
+        low = style.lower().replace(" ", "")
+        m = re.match(r"heading(\d)", low)
+        num_el = para.find(f"{W}pPr/{W}numPr")
+        if low == "title":
+            out.append("# " + text)
+        elif m:
+            out.append("#" * min(6, max(1, int(m.group(1)))) + " " + text)
+        elif low.startswith("list") or num_el is not None:
+            out.append("- " + text)
+        else:
+            out.append(text)
+    return "\n\n".join(out)
 
 
 def _pdf_extract(data: bytes) -> str:

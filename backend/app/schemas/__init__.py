@@ -796,6 +796,8 @@ class AICourseImportResponse(BaseModel):
     module_count: int
     lesson_count: int
     exercise_count: int
+    mode: str = "ai"
+    mode_reason: str = ""
 
 
 # ── Quiz Attempts ───────────────────────────────────────────────
