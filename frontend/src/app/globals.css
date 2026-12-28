@@ -13,7 +13,7 @@
     --surface-tertiary: 241 236 225; /* muted paper #F1ECE1 */
     --ink: 11 23 41; /* deep navy #0B1729 */
     --ink-secondary: 82 79 71; /* warm graphite */
-    --ink-tertiary: 122 116 104; /* warm stone */
+    --ink-tertiary: 107 101 90; /* warm stone, AA on paper */
     --ink-inverse: 255 255 255;
     --border: 227 220 205; /* #E3DCCD */
     --border-light: 203 195 178; /* stronger outline #CBC3B2 */
@@ -100,11 +100,11 @@
   /* Uppercase mono micro-label with a coral dash prefix.
      Usage: <p class="eyebrow">No. 01 — Master the craft</p> */
   .eyebrow {
-    @apply font-mono text-[11px] font-medium uppercase tracking-eyebrow text-coral-600 dark:text-coral-400;
+    @apply font-mono text-[11px] font-medium uppercase tracking-eyebrow text-coral-700 dark:text-coral-400;
   }
   .eyebrow::before {
     content: "— ";
-    @apply text-coral-500 dark:text-coral-400;
+    @apply text-coral-600 dark:text-coral-400;
   }
 
   /* Serif display heading */

@@ -114,7 +114,7 @@ export default function LandingPage() {
               <GraduationCap className="h-4 w-4 text-coral-500" />
             </div>
             <span className="font-display font-bold text-xl tracking-tight text-ink">
-              DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-500 align-middle ml-1">Academy</span>
+              DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-700 dark:text-coral-400 align-middle ml-1">Academy</span>
             </span>
           </Link>
 
@@ -224,30 +224,30 @@ export default function LandingPage() {
                   </span>
                   <span className="font-mono text-[10px] text-ink-tertiary truncate">computer-science / lesson-01.py</span>
                 </div>
-                <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wide text-emerald-600 dark:text-emerald-400 flex-shrink-0">
+                <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wide text-emerald-700 dark:text-emerald-400 flex-shrink-0">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Lesson preview
                 </span>
               </div>
               <pre className="p-4 text-[11px] sm:text-xs leading-relaxed font-mono overflow-x-auto text-ink-secondary">
                 <code>
                   <span className="text-ink-tertiary select-none">01  </span><span className="text-ink-tertiary"># Lesson 1 — Your first Python program</span>{"\n"}
-                  <span className="text-ink-tertiary select-none">02  </span>name = <span className="text-emerald-600 dark:text-emerald-400">&quot;world&quot;</span>{"\n"}
-                  <span className="text-ink-tertiary select-none">03  </span>greeting = <span className="text-emerald-600 dark:text-emerald-400">&quot;Hello, &quot;</span> + name{"\n"}
+                  <span className="text-ink-tertiary select-none">02  </span>name = <span className="text-emerald-700 dark:text-emerald-400">&quot;world&quot;</span>{"\n"}
+                  <span className="text-ink-tertiary select-none">03  </span>greeting = <span className="text-emerald-700 dark:text-emerald-400">&quot;Hello, &quot;</span> + name{"\n"}
                   <span className="text-ink-tertiary select-none">04  </span>{"\n"}
-                  <span className="text-ink-tertiary select-none">05  </span><span className="text-sky-600 dark:text-sky-400">print</span>(greeting){"\n"}
+                  <span className="text-ink-tertiary select-none">05  </span><span className="text-sky-700 dark:text-sky-400">print</span>(greeting){"\n"}
                   <span className="text-ink-tertiary select-none">06  </span>{"\n"}
-                  <span className="text-ink-tertiary select-none">07  </span><span className="text-violet-600 dark:text-violet-400">for</span> step <span className="text-violet-600 dark:text-violet-400">in</span> [<span className="text-emerald-600 dark:text-emerald-400">&quot;learn&quot;</span>, <span className="text-emerald-600 dark:text-emerald-400">&quot;practice&quot;</span>, <span className="text-emerald-600 dark:text-emerald-400">&quot;revise&quot;</span>]:{"\n"}
-                  <span className="text-ink-tertiary select-none">08  </span>{"    "}<span className="text-sky-600 dark:text-sky-400">print</span>(step)
+                  <span className="text-ink-tertiary select-none">07  </span><span className="text-violet-600 dark:text-violet-400">for</span> step <span className="text-violet-600 dark:text-violet-400">in</span> [<span className="text-emerald-700 dark:text-emerald-400">&quot;learn&quot;</span>, <span className="text-emerald-700 dark:text-emerald-400">&quot;practice&quot;</span>, <span className="text-emerald-700 dark:text-emerald-400">&quot;revise&quot;</span>]:{"\n"}
+                  <span className="text-ink-tertiary select-none">08  </span>{"    "}<span className="text-sky-700 dark:text-sky-400">print</span>(step)
                 </code>
               </pre>
               <div className="flex items-center justify-between px-4 py-2.5 border-t border-border dark:border-white/10 bg-surface-secondary dark:bg-night-600/60 font-mono text-[9px] uppercase tracking-wide">
-                <span className="text-emerald-600 dark:text-emerald-400">Computer Science · Lesson 01</span>
+                <span className="text-emerald-700 dark:text-emerald-400">Computer Science · Lesson 01</span>
                 <span className="text-ink-tertiary">Beginner friendly</span>
               </div>
             </div>
             <div className="mt-3 rounded-lg border border-border dark:border-white/10 bg-surface dark:bg-night-500 px-4 py-3 flex items-center gap-3">
               <span className="h-7 w-7 rounded-md bg-coral-500/10 border border-coral-500/30 flex items-center justify-center flex-shrink-0">
-                <Brain className="h-3.5 w-3.5 text-coral-600 dark:text-coral-400" aria-hidden="true" />
+                <Brain className="h-3.5 w-3.5 text-coral-700 dark:text-coral-400" aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <p className="font-mono text-[9px] uppercase tracking-wide text-ink-tertiary">AI tutor · included with every course</p>
@@ -266,7 +266,7 @@ export default function LandingPage() {
               {catalogStats.map((stat) => (
                 <div key={stat.label}>
                   <div className="font-display text-3xl sm:text-4xl font-semibold text-ink">{stat.value}</div>
-                  <div className="mt-1.5 text-xs sm:text-sm font-mono uppercase tracking-eyebrow text-ink-tertiary">
+                  <div className="mt-1.5 text-xs sm:text-sm font-medium text-ink-secondary">
                     {stat.label}
                   </div>
                 </div>
@@ -283,7 +283,7 @@ export default function LandingPage() {
             <div className="lg:sticky lg:top-24 lg:self-start">
               <p className="eyebrow mb-4">The course catalog</p>
               <h2 className="font-display text-3xl sm:text-4xl font-medium text-ink tracking-tight">
-                A focused path, <em className="italic text-coral-600 dark:text-coral-400">not</em> an infinite library.
+                A focused path, <em className="italic text-coral-700 dark:text-coral-400">not</em> an infinite library.
               </h2>
               <p className="mt-4 text-ink-secondary leading-relaxed">
                 Every course is a finite sequence of modules, lessons and exercises —
@@ -317,7 +317,7 @@ export default function LandingPage() {
                       <p className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
                         {course.lesson_count} lessons · {course.module_count} modules
                       </p>
-                      <ArrowRight className="h-3.5 w-3.5 text-coral-600 dark:text-coral-400 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5 text-coral-700 dark:text-coral-400 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
                     </div>
                   </Link>
                 );
@@ -337,15 +337,10 @@ export default function LandingPage() {
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-x-10 gap-y-10">
-            {beliefs.map((b, i) => (
-              <div key={b.title} className="flex gap-5">
-                <span className="font-mono text-sm text-coral-500 pt-1">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold text-ink">{b.title}</h3>
-                  <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">{b.desc}</p>
-                </div>
+            {beliefs.map((b) => (
+              <div key={b.title} className="min-w-0 border-l-2 border-coral-500/60 pl-5">
+                <h3 className="font-display text-lg font-semibold text-ink">{b.title}</h3>
+                <p className="mt-1.5 text-sm text-ink-secondary leading-relaxed">{b.desc}</p>
               </div>
             ))}
           </div>
@@ -417,17 +412,17 @@ export default function LandingPage() {
               <span className="font-display font-bold text-lg text-ink">DSir Academy</span>
             </div>
             <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-ink-tertiary">
-              <Link href="/courses" className="px-3 py-4 rounded text-base hover:text-coral-600 dark:hover:text-coral-400 transition-colors">Courses</Link>
-              <Link href="/practice" className="px-3 py-4 rounded text-base hover:text-coral-600 dark:hover:text-coral-400 transition-colors">Practice</Link>
-              <Link href="/login" className="px-3 py-4 rounded text-base hover:text-coral-600 dark:hover:text-coral-400 transition-colors">Sign In</Link>
-              <Link href="/signup" className="px-3 py-4 rounded text-base hover:text-coral-600 dark:hover:text-coral-400 transition-colors">Sign Up</Link>
+              <Link href="/courses" className="px-3 py-4 rounded text-base hover:text-coral-700 dark:hover:text-coral-400 transition-colors">Courses</Link>
+              <Link href="/practice" className="px-3 py-4 rounded text-base hover:text-coral-700 dark:hover:text-coral-400 transition-colors">Practice</Link>
+              <Link href="/login" className="px-3 py-4 rounded text-base hover:text-coral-700 dark:hover:text-coral-400 transition-colors">Sign In</Link>
+              <Link href="/signup" className="px-3 py-4 rounded text-base hover:text-coral-700 dark:hover:text-coral-400 transition-colors">Sign Up</Link>
             </div>
           </div>
           <div className="mt-8 pt-6 border-t border-border dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <p className="text-sm text-ink-tertiary">
               © {new Date().getFullYear()} DSir. Built for learners everywhere.
             </p>
-            <p className="font-mono text-2xs uppercase tracking-eyebrow text-ink-tertiary">
+            <p className="text-sm text-ink-tertiary">
               Begun · Not finished
             </p>
           </div>

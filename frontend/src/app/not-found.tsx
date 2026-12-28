@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4">
       <div className="max-w-md text-center">
-        <p className="font-display text-6xl font-medium text-coral-600 dark:text-coral-400">404</p>
+        <p className="font-display text-6xl font-medium text-coral-700 dark:text-coral-400">404</p>
         <h1 className="mt-3 font-display text-2xl font-medium text-ink">Page not found</h1>
         <p className="mt-2 text-ink-secondary">This page does not exist or has moved. Let&apos;s get you back to studying.</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

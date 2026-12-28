@@ -16,7 +16,7 @@ export default function FacultySection({ faculty }: FacultySectionProps) {
       <div className="max-w-2xl mb-12 sm:mb-16">
         <p className="eyebrow mb-4">No. 04 — Faculty</p>
         <h2 className="font-display text-3xl sm:text-4xl font-semibold text-ink tracking-tight">
-          Built by people who <em className="italic text-coral-600 dark:text-coral-400">build</em>.
+          Built by people who <em className="italic text-coral-700 dark:text-coral-400">build</em>.
         </h2>
       </div>
       <div className="grid md:grid-cols-3 gap-4 sm:gap-6">

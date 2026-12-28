@@ -88,7 +88,7 @@ function GradeRow({ submission, maxPoints }: { submission: AssignmentSubmissionI
       </div>
       {submission.content && <p className="text-sm text-ink-secondary whitespace-pre-line">{submission.content}</p>}
       {submission.attachment_url && (
-        <a href={submission.attachment_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-coral-600 dark:text-coral-400 hover:underline">
+        <a href={submission.attachment_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-coral-700 dark:text-coral-400 hover:underline">
           <Paperclip className="h-3 w-3" /> Attachment
         </a>
       )}
@@ -153,7 +153,7 @@ function AttendancePanel({ staff }: { staff: boolean }) {
 
   return (
     <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400 flex items-center gap-1.5">
+      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-700 dark:text-coral-400 flex items-center gap-1.5">
         <CalendarOff className="h-3.5 w-3.5" /> {staff ? "Absence reports" : "Attendance"}
       </p>
 
@@ -454,7 +454,7 @@ export default function AssignmentsPage() {
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
           <AttendancePanel staff={staff} />
           <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400">Submission rules</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-700 dark:text-coral-400">Submission rules</p>
             <ul className="mt-2 space-y-1.5 text-xs text-ink-secondary">
               <li>• Resubmission replaces your earlier attempt until it is graded.</li>
               <li>• A graded hand-in is locked until your teacher reopens it for a resubmission.</li>

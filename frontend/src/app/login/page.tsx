@@ -41,7 +41,7 @@ export default function LoginPage() {
                 <GraduationCap className="h-4 w-4 text-coral-500" />
               </div>
               <span className="font-display font-bold text-xl text-ink">
-                DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-500 align-middle ml-0.5">Academy</span>
+                DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-700 dark:text-coral-400 align-middle ml-0.5">Academy</span>
               </span>
             </Link>
 
@@ -87,7 +87,7 @@ export default function LoginPage() {
 
             <p className="mt-6 text-center text-sm text-ink-secondary">
               Don&apos;t have an account?{" "}
-              <Link href="/signup" className="text-coral-600 dark:text-coral-400 hover:underline font-medium">
+              <Link href="/signup" className="text-coral-700 dark:text-coral-400 hover:underline font-medium">
                 Create one free
               </Link>
             </p>
@@ -97,10 +97,10 @@ export default function LoginPage() {
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-tertiary">Demo account</p>
               <div className="space-y-1.5">
                 <p className="text-xs text-ink-secondary">
-                  Email: <code className="text-coral-600 dark:text-coral-400 font-mono">demo@dsir.dev</code>
+                  Email: <code className="text-coral-700 dark:text-coral-400 font-mono">demo@dsir.dev</code>
                 </p>
                 <p className="text-xs text-ink-secondary">
-                  Password: <code className="text-coral-600 dark:text-coral-400 font-mono">Demo@123!</code>
+                  Password: <code className="text-coral-700 dark:text-coral-400 font-mono">Demo@123!</code>
                 </p>
               </div>
             </div>

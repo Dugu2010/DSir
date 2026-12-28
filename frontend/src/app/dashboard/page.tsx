@@ -399,7 +399,7 @@ export default function TodayPage() {
                           <span className="w-10 flex-shrink-0 text-right text-xs tabular-nums text-ink-tertiary">{pct}%</span>
                         </div>
                       </div>
-                      <ArrowRight className="h-4 w-4 flex-shrink-0 text-ink-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-coral-600 dark:group-hover:text-coral-400" aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4 flex-shrink-0 text-ink-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-coral-700 dark:group-hover:text-coral-400" aria-hidden="true" />
                     </Link>
                   );
                 })}

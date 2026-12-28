@@ -68,15 +68,15 @@ export default function ExamsPage() {
 
               <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5 text-sm text-ink-secondary">
                 <span className="flex items-center gap-1.5">
-                  <Timer className="h-4 w-4 text-coral-600 dark:text-coral-400" aria-hidden="true" />
+                  <Timer className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" />
                   {paper.time_limit_minutes ? `${paper.time_limit_minutes} min` : "Untimed"}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <ListChecks className="h-4 w-4 text-coral-600 dark:text-coral-400" aria-hidden="true" />
+                  <ListChecks className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" />
                   {paper.question_count} questions
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Repeat className="h-4 w-4 text-coral-600 dark:text-coral-400" aria-hidden="true" />
+                  <Repeat className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" />
                   {paper.max_attempts ? `${paper.max_attempts} attempts` : "Unlimited attempts"}
                 </span>
               </div>

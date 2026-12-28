@@ -81,7 +81,7 @@ export function Segmented({ options, value, onChange, ariaLabel, className }: Se
           >
             {option.label}
             {option.count !== undefined && (
-              <span className={cn('text-[11px] tabular-nums', active ? 'text-white/80' : 'text-ink-tertiary')}>
+              <span className={cn('text-[11px] tabular-nums', active ? 'text-white' : 'text-ink-tertiary')}>
                 {option.count}
               </span>
             )}

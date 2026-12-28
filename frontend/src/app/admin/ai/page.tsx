@@ -171,7 +171,7 @@ export default function AdminAIPage() {
             {file ? (
               <div className="space-y-2">
                 <div className="h-14 w-14 rounded-lg bg-coral-500/10 flex items-center justify-center mx-auto">
-                  <FileText className="h-7 w-7 text-coral-600 dark:text-coral-400" />
+                  <FileText className="h-7 w-7 text-coral-700 dark:text-coral-400" />
                 </div>
                 <p className="font-display font-medium text-ink text-lg">{file.name}</p>
                 <p className="text-sm text-ink-tertiary">{(file.size / 1024).toFixed(0)} KB</p>
@@ -275,7 +275,7 @@ export default function AdminAIPage() {
                 onClick={() => toggleModule(mi)}
                 className="w-full flex items-center gap-3 px-5 py-4 text-left hover:bg-surface-tertiary/50 dark:hover:bg-white/[0.03] transition-colors"
               >
-                <span className="h-7 w-7 rounded-lg bg-coral-500/10 flex items-center justify-center font-mono text-xs font-medium text-coral-600 dark:text-coral-400 flex-shrink-0">
+                <span className="h-7 w-7 rounded-lg bg-coral-500/10 flex items-center justify-center font-mono text-xs font-medium text-coral-700 dark:text-coral-400 flex-shrink-0">
                   {String(mi + 1).padStart(2, "0")}
                 </span>
                 <span className="font-display font-medium text-ink text-sm flex-1">{mod.title}</span>
@@ -319,7 +319,7 @@ export default function AdminAIPage() {
       <div className="max-w-xl mx-auto">
         <Card padding="lg" className="text-center space-y-6">
           <div className="h-16 w-16 rounded-xl border border-coral-500/25 bg-coral-500/10 flex items-center justify-center mx-auto">
-            <Loader2 className="h-8 w-8 text-coral-600 dark:text-coral-400 animate-spin" />
+            <Loader2 className="h-8 w-8 text-coral-700 dark:text-coral-400 animate-spin" />
           </div>
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-tertiary mb-2">

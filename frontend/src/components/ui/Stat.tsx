@@ -13,7 +13,7 @@ export function Stat({ label, value, hint, icon, className }: StatProps) {
   return (
     <div className={cn("min-w-0", className)}>
       <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-tertiary">
-        {icon && <span className="text-coral-600 dark:text-coral-400" aria-hidden="true">{icon}</span>}
+        {icon && <span className="text-coral-700 dark:text-coral-400" aria-hidden="true">{icon}</span>}
         {label}
       </p>
       <p className="mt-1.5 font-display text-2xl font-medium leading-none text-ink tabular-nums sm:text-[1.75rem]">

@@ -63,7 +63,7 @@ export default function CertificatesPage() {
           {certificates.map((cert) => (
             <Card key={cert.id} padding="md" className="flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="h-14 w-14 rounded-lg bg-coral-500/10 flex items-center justify-center flex-shrink-0 border border-coral-500/25">
-                <Award className="h-7 w-7 text-coral-600 dark:text-coral-400" />
+                <Award className="h-7 w-7 text-coral-700 dark:text-coral-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">

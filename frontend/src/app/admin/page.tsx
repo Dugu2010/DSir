@@ -111,7 +111,7 @@ export default function AdminPage() {
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-coral-500/10 text-coral-700 dark:text-coral-400" aria-hidden="true">
                   <tool.icon className="h-5 w-5" />
                 </span>
-                <ArrowRight className="h-4 w-4 text-ink-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-coral-600 dark:group-hover:text-coral-400" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-ink-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-coral-700 dark:group-hover:text-coral-400" aria-hidden="true" />
               </div>
               <h3 className="mt-3.5 font-display text-lg font-medium text-ink">{tool.title}</h3>
               <p className="mt-1 text-sm text-ink-secondary">{tool.desc}</p>

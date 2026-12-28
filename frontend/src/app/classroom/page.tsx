@@ -246,7 +246,7 @@ export default function ClassroomPage() {
                       href={post.attachment_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 mt-3 text-sm text-coral-600 dark:text-coral-400 hover:underline"
+                      className="inline-flex items-center gap-1.5 mt-3 text-sm text-coral-700 dark:text-coral-400 hover:underline"
                     >
                       Open attachment <ArrowRight className="h-3.5 w-3.5" />
                     </a>
@@ -256,7 +256,7 @@ export default function ClassroomPage() {
                     <button
                       onClick={() => react.mutate(post)}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${
-                        post.reacted ? "text-coral-600 dark:text-coral-400 bg-coral-500/10" : "text-ink-tertiary hover:text-ink"
+                        post.reacted ? "text-coral-700 dark:text-coral-400 bg-coral-500/10" : "text-ink-tertiary hover:text-ink"
                       }`}
                       aria-pressed={post.reacted}
                     >
@@ -317,7 +317,7 @@ export default function ClassroomPage() {
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
           <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4">
             <div className="flex items-center justify-between mb-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400 flex items-center gap-1.5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-700 dark:text-coral-400 flex items-center gap-1.5">
                 <ClipboardList className="h-3.5 w-3.5" /> Due next
               </p>
               <Link href="/assignments" className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary hover:text-ink">
@@ -331,7 +331,7 @@ export default function ClassroomPage() {
                 {upcoming.slice(0, 4).map((assignment) => (
                   <li key={assignment.id}>
                     <Link href="/assignments" className="group block">
-                      <p className="text-sm text-ink group-hover:text-coral-600 dark:group-hover:text-coral-400 line-clamp-2">
+                      <p className="text-sm text-ink group-hover:text-coral-700 dark:group-hover:text-coral-400 line-clamp-2">
                         {assignment.title}
                       </p>
                       <p className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary mt-1">
@@ -347,7 +347,7 @@ export default function ClassroomPage() {
 
           <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4">
             <div className="flex items-center justify-between mb-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400 flex items-center gap-1.5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-700 dark:text-coral-400 flex items-center gap-1.5">
                 <CalendarClock className="h-3.5 w-3.5" /> Schedule
               </p>
               <Link href="/calendar" className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary hover:text-ink">

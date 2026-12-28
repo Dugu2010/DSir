@@ -572,9 +572,9 @@ export default function QuizPage() {
             {/* Exam header line */}
             <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-secondary">
               <span className="flex items-center gap-1.5">
-                <Timer className="h-4 w-4 text-coral-600 dark:text-coral-400" aria-hidden="true" />
+                <Timer className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" />
                 {secondsLeft !== null ? (
-                  <strong className={cn("font-semibold tabular-nums", secondsLeft <= 60 ? "text-red-600 dark:text-red-400" : "text-ink")}>
+                  <strong className={cn("font-semibold tabular-nums", secondsLeft <= 60 ? "text-red-700 dark:text-red-400" : "text-ink")}>
                     {formatClock(secondsLeft)} left
                   </strong>
                 ) : (

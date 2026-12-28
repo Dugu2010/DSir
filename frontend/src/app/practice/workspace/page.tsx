@@ -124,7 +124,7 @@ export default function WorkspacePage() {
               </h2>
               <button
                 onClick={startNew}
-                className="flex items-center gap-1 text-xs font-medium text-coral-600 dark:text-coral-400 hover:underline"
+                className="flex items-center gap-1 text-xs font-medium text-coral-700 dark:text-coral-400 hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" /> New
               </button>

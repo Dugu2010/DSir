@@ -14,7 +14,7 @@ import toast from "react-hot-toast";
 
 const RATINGS = [
   { quality: 1, label: "Again", hint: "Forgot it", className: "border-red-500/30 bg-red-500/[0.07] text-red-700 hover:bg-red-500/15 dark:text-red-300" },
-  { quality: 2, label: "Hard", hint: "Almost", className: "border-amber-500/30 bg-amber-500/[0.07] text-amber-700 hover:bg-amber-500/15 dark:text-amber-300" },
+  { quality: 2, label: "Hard", hint: "Almost", className: "border-amber-500/30 bg-amber-500/[0.07] text-amber-800 hover:bg-amber-500/15 dark:text-amber-300" },
   { quality: 3, label: "Good", hint: "Got it", className: "border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300" },
   { quality: 4, label: "Easy", hint: "Knew it", className: "border-coral-500/30 bg-coral-500/[0.07] text-coral-700 hover:bg-coral-500/15 dark:text-coral-400" },
 ];

@@ -138,7 +138,7 @@ function NavLink({
       <Icon
         className={cn(
           "h-[18px] w-[18px] flex-shrink-0",
-          isActive ? "text-coral-600 dark:text-coral-400" : "text-ink-tertiary group-hover:text-ink-secondary"
+          isActive ? "text-coral-700 dark:text-coral-400" : "text-ink-tertiary group-hover:text-ink-secondary"
         )}
         aria-hidden="true"
       />
@@ -308,7 +308,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ))}
       {isAdmin && (
         <div className="space-y-0.5">
-          <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-coral-600 dark:text-coral-400">
+          <p className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-coral-700 dark:text-coral-400">
             Admin
           </p>
           {adminItems.map((item) => (

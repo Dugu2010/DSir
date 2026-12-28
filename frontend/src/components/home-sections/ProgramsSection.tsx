@@ -21,7 +21,7 @@ export default function ProgramsSection({ programs }: ProgramsSectionProps) {
         <div className="lg:sticky lg:top-24 lg:self-start">
           <p className="eyebrow mb-4">No. 02 — Our popular programs</p>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold text-ink tracking-tight">
-            A focused path, <em className="italic text-coral-600 dark:text-coral-400">not</em> an infinite library.
+            A focused path, <em className="italic text-coral-700 dark:text-coral-400">not</em> an infinite library.
           </h2>
           <p className="mt-4 text-ink-secondary leading-relaxed">
             Every program is a finite sequence of modules, lessons and exercises built

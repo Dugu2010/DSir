@@ -203,7 +203,7 @@ function AIChat() {
                   aria-current={isActive ? "true" : undefined}
                   className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left text-sm"
                 >
-                  <MessageSquare className={`h-4 w-4 flex-shrink-0 ${isActive ? "text-coral-600 dark:text-coral-400" : "text-ink-tertiary"}`} aria-hidden="true" />
+                  <MessageSquare className={`h-4 w-4 flex-shrink-0 ${isActive ? "text-coral-700 dark:text-coral-400" : "text-ink-tertiary"}`} aria-hidden="true" />
                   <span className="truncate">{conv.title || assistantLabel(conv.assistant_type)}</span>
                 </button>
                 <button
@@ -375,7 +375,7 @@ function AIChat() {
                       disabled={starting}
                       className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-left text-sm text-ink transition-colors hover:border-coral-300 hover:bg-coral-500/[0.04] disabled:opacity-60 dark:hover:border-coral-500/40"
                     >
-                      <Icon className="h-4 w-4 flex-shrink-0 text-coral-600 dark:text-coral-400" aria-hidden="true" />
+                      <Icon className="h-4 w-4 flex-shrink-0 text-coral-700 dark:text-coral-400" aria-hidden="true" />
                       <span className="min-w-0 flex-1">{starter.label}</span>
                     </button>
                   );

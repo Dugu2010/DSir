@@ -40,7 +40,7 @@ export default function SignupPage() {
                 <GraduationCap className="h-4 w-4 text-coral-500" />
               </div>
               <span className="font-display font-bold text-xl text-ink">
-                DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-500 align-middle ml-0.5">Academy</span>
+                DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-700 dark:text-coral-400 align-middle ml-0.5">Academy</span>
               </span>
             </Link>
 
@@ -97,7 +97,7 @@ export default function SignupPage() {
 
             <p className="mt-6 text-center text-sm text-ink-secondary">
               Already have an account?{" "}
-              <Link href="/login" className="text-coral-600 dark:text-coral-400 hover:underline font-medium">
+              <Link href="/login" className="text-coral-700 dark:text-coral-400 hover:underline font-medium">
                 Sign in
               </Link>
             </p>

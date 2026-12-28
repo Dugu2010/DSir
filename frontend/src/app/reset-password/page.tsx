@@ -45,7 +45,7 @@ export default function ResetPasswordPage() {
             <GraduationCap className="h-4 w-4 text-coral-500" />
           </div>
           <span className="font-display font-bold text-xl text-ink">
-            DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-500 align-middle ml-0.5">Academy</span>
+            DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-700 dark:text-coral-400 align-middle ml-0.5">Academy</span>
           </span>
         </Link>
 
