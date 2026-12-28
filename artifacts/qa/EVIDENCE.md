@@ -1,124 +1,112 @@
-# DSir revamp — browser QA evidence log
+# DSir redesign pass — browser QA evidence log
 
-**Date:** 2026-12-27
-**Stack under test:** Next.js production build (`next start`, :3000) → FastAPI (:8010) → PostgreSQL (local, seeded with all six curricula).
-**Tooling:** Playwright + headless Chromium (`chromium_headless_shell`), real network, real DB.
-**Scripts:** `artifacts/qa/run_qa.py` (page crawl, `report.json`), `artifacts/qa/journeys.py` (`journeys.json`), `artifacts/qa/measure_overflow.py` (per-element overflow finder).
-**Final crawl:** 57 page/viewport checks (student + admin; desktop 1440×900, mobile 390×844, tablet 834×1112 on key pages) + public home. **0 console errors, 0 failed `/api/` calls, 0 HTTP 4xx/5xx, 0 horizontal overflows, 0 unexpected redirects.**
-**Journeys:** 11/11 steps passed on the final build.
+**Date:** 2026-12-28
+**Stack under test:** Next.js production build (`next start`, :3000) → FastAPI (:8010) → PostgreSQL (local, seeded: `app.seed`, `app.seed_curriculum`, `app.seed_classroom`).
+**Tooling:** Playwright + headless Chromium (`chromium_headless_shell`), real network, real database. System libraries and DejaVu/Liberation fonts were extracted to `/tmp/clibs` with `/tmp/fonts.conf` (the sandbox has no system fonts; see limitations).
+**Scripts:** `artifacts/qa/run_qa.py` (`report.json`), `artifacts/qa/journeys.py` (`journeys.json`), `artifacts/qa/english_practice.py` (`english_practice.json`), `artifacts/qa/measure_overflow.py`.
 
-## How images were inspected
-
-Every screenshot listed below was opened with the vision-capable model as real image data (PNG decoded by the tool, not filename/DOM/a11y text). Issues listed were found by looking at those images and, where needed, confirmed with a DOM measurement.
-
-## Defects found, fixed and re-checked
-
-| # | Screenshot(s) | Page | Viewport | Issue found (vision / measurement) | Fix | Final inspection result |
-|---|---|---|---|---|---|---|
-| 1 | `desktop__courses_cbse-class-11-business-studies_learn.png` (first run) | `/courses/[slug]/learn` player | desktop | Browser crashed on the player; DOM showed the Python Live Sandbox (Pyodide from CDN) mounting on a Business Studies lesson | `learn/page.tsx`: render `<Sandbox>` and the "Run Code" button only when a runnable code fence exists (`extractStarterCode`); same guard already existed on the lesson page | `desktop__courses_cbse-class-11-business-studies_learn.png`, `journey_learn_player.png`: no sandbox, "Live sandbox" text absent |
-| 2 | `desktop__courses_cbse-class-11-business-studies_learn.png` | `/courses/[slug]/learn` | desktop | Lesson title shown twice — the player header and the markdown H1 | Strip a duplicated leading `# H1` in the player and lesson-page renderers | Re-shot: title appears once (`journey_learn_player.png`) |
-| 3 | `mobile__courses_cbse-class-11-business-studies.png` | `/courses/[slug]` | mobile 390 | Horizontal overflow 473 > 390 px: the `lg:col-span-2` grid child expanded to the min-content of a `truncate` module title | Added `min-w-0` to both grid children; pluralised "1 lesson" | `measure_overflow.py`: `innerWidth 390 scrollWidth 390`; mobile screenshot shows clean 390 px layout |
-| 4 | `desktop__courses_cbse-class-11-business-studies.png` | `/courses/[slug]` | desktop | Eyebrow read "// No. 03 · english curriculum" on a Business Studies course; spec label "Engineers"; "1 LESSONS" | Eyebrow now "Course dossier · <subject> curriculum"; "Learners"; "1 lesson" | Re-shot: "COURSE DOSSIER · BUSINESS STUDIES CURRICULUM", "LEARNERS", "1 LESSON" |
-| 5 | `desktop__home.png`, `desktop__courses.png`, `desktop__courses_cbse-class-11-business-studies.png` | Landing, `/courses`, course page | desktop | Copy still sold "programming education" / "job-ready software engineer" after the platform became a five-subject CBSE Class 11 product | Rewrote hero, FAQ, login panel, `metadata`, `/courses` intro and course eyebrow to subject-neutral CBSE wording | Re-shot `desktop__home.png`: "CBSE Class 11, taught properly", catalog cards for Business Studies, Computer Science, Economics, English Core |
-| 6 | `journey_practice_result.png` | `/practice/[id]` (Business Studies, numeric) | desktop | None visible; verified grading end-to-end | — | "Passed — 100%", reference-solution link and "Insurance claim payable" check shown |
-| 7 | `journey_quiz_result.png` | `/quizzes/[id]` | desktop | None visible; verified submit, score, review answers with explanations | — | "33.3% · 2/6 correct · 2 XP · 0:03", per-question review with correct answers and explanations |
-| 8 | `journey_revision.png` | `/revision` | desktop | None visible; verified flashcard create + review | — | Stats update (Total 1, This week 1, Avg ease 2.5), "No cards due" empty state |
-| 9 | `journey_ai.png` (first run) | `/ai` | desktop | Fallback reply showed literal `**bold**` markers, collapsed line breaks, and talked about "coding exercises" on a commerce question | `ai/page.tsx`: render `**bold**` and keep line breaks; `api/ai.py`: neutral fallback text that states the live AI service is not connected | Re-shot `journey_ai.png`: bold headings, numbered list, clear fallback wording |
-| 10 | `journey_dashboard.png` | `/dashboard` | desktop | Achievement icons render as boxes — emoji glyphs (🐍 📚 🎓) have no emoji font in the QA sandbox | No code change: icons are emoji strings that render on normal devices. Environment limitation (see below) | Recorded as limitation |
-| 11 | Flow test (no screenshot) | `/courses/[slug]` | desktop | After "Enroll Now" the button stayed "Enroll Now" until reload (enrollment query not invalidated) | Invalidate `enrollments` and `course` queries after a successful enroll | `journeys.py`: "toast shown, continue button present" |
-| 12 | Flow test (no screenshot) | `/bookmarks` | desktop | Bookmark list showed only "Lesson" with no title and no link | `GET /users/me/bookmarks` now returns `title` and `href`; bookmarks page links each item to the lesson/exercise | `journeys.py`: "Business: Meaning, Objectives and Classification — LESSON · 12/27/2026" |
-
-## Student journeys (`artifacts/qa/journeys.py`, fresh account per run)
-
-| Step | Result |
-|---|---|
-| Sign up a new learner → lands on `/dashboard` | PASS |
-| Enroll in CBSE Class 11 Business Studies | PASS |
-| Player opens the non-coding lesson without the Python sandbox | PASS |
-| Bookmark lesson, then "Mark as Complete" | PASS (bookmark appears on `/bookmarks` with title + link) |
-| Submit a numeric practice exercise (₹80,000 under the average clause) | PASS — "Passed — 100%" |
-| Take Module 1 Assessment (6 questions) and submit | PASS — score, XP, review with explanations |
-| Create a flashcard and rate it "Easy" | PASS |
-| AI tutor: start a thread and send a question | PASS — reply received (built-in fallback: no LLM key configured in this environment) |
-| Dashboard shows the learner's live state (streak, daily goal, continue learning, recently viewed, skill matrix) | PASS |
-| Console/page errors during the journey | none |
-
-## Pages captured (final crawl, `artifacts/qa/report.json`)
-
-Desktop + mobile (390 px): `/`, `/dashboard`, `/courses`, `/courses/cbse-class-11-business-studies`, `/courses/cbse-class-11-business-studies/learn`, `/courses/cbse-class-11-computer-science/learn`, `/practice`, `/quizzes`, `/exams`, `/revision`, `/classroom`, `/assignments`, `/calendar`, `/messages`, `/library`, `/discussions`, `/projects`, `/ai`, `/achievements`, `/leaderboard`, `/bookmarks`, `/profile`, `/settings`, `/notifications`, `/admin`, `/admin/ai`.
-Tablet (834 px): `/`, `/courses`, `/dashboard`, `/classroom`, `/assignments`, `/admin`.
-Public home `/` was also checked logged out at desktop.
-
-## Environment notes (not product defects)
-
-- The sandbox had no system fonts. Headless Chromium aborted in Skia font fallback until DejaVu fonts were extracted and `FONTCONFIG_FILE` was pointed at them. Real users are unaffected.
-- The sandbox has no emoji font, so achievement emoji show as boxes in screenshots only.
-- No LLM provider key is configured in this environment; the AI tutor answered with its built-in fallback, which now states that clearly.
-- The shared preview URLs (`*.freebuff.site`, `*.agent37.app`) were not reachable from the browser tool (403 private / sign-in required), so QA ran against the local production build at `http://127.0.0.1:3000`.
-
----
-
-# Follow-up pass — 2026-12-27: English short-answer practice + five-subject catalog
-
-Local production build (`npm start` on `http://127.0.0.1:3000`) proxied to the
-real FastAPI backend on `:8010` and PostgreSQL; migration `0013` applied and
-`seed_curriculum` re-run (48 English `short_answer` exercises created; retired
-courses archived, rows preserved).
-
-## Automated checks
+## Final numbers (all on the final build)
 
 | Check | Result |
 |---|---|
-| `pytest -q` | 290 passed, 1 skipped |
-| `npm run typecheck` | passed |
-| `npm run build` | passed |
-| `artifacts/qa/run_qa.py` (crawl) | 58 entries in `report.json`, 0 failed, 0 console errors, 0 overflow |
-| `artifacts/qa/journeys.py` | 11/11 steps (`journeys.json`); selector updated to `#typed-answer` |
-| `artifacts/qa/english_practice.py` | 39/39 checks at 1440 / 834 / 390 (`english_practice.json`) |
+| `pytest -q` (backend) | **291 passed**, 0 failed |
+| `npx tsc --noEmit` (frontend) | 0 errors |
+| `npm run build` (frontend, production) | exit 0 |
+| Page crawl (`run_qa.py`): student + admin, desktop 1440×900, mobile 390×844, tablet 834×1112 on key pages, public home at 3 sizes | **68 checks** — 0 console errors, 0 failed `/api/` calls, 0 HTTP 4xx/5xx, 0 horizontal overflows, 0 unexpected redirects |
+| Student journeys (`journeys.py`, fresh account) | **11/11 steps passed** |
+| English short-answer + catalog checks (`english_practice.py`, 3 viewports) | **39/39 checks passed** |
+| Focused overflow probe (`measure_overflow.py`) on `/`, `/quizzes`, `/assignments`, `/exams` at 390 px | `scrollWidth 390 == innerWidth 390` on all four |
 
-## English practice + catalog checks (per viewport)
+Crawl viewports: desktop 30 page checks, mobile 30, tablet 8. Tablet pages: `/`, `/courses`, `/dashboard`, `/classroom`, `/assignments`, `/admin` (plus `/` home).
 
-Exercise `/practice/<id>` for “Although and but” (grammar, English Core):
+## Before / after captures
+
+- **Before** (previous build on `main`, `90f4997`): 78 screenshots from the 2026-12-27 pass, kept in `artifacts/qa/shots/before/` (for example `before/desktop__dashboard.png`, `before/desktop__courses.png`, `before/desktop__classroom.png`). They show the old `// No. xx` dossier headers, mono stat grids, the old sidebar and the old dashboard.
+- **After** (this pass): screenshots in `artifacts/qa/shots/` — `desktop__*`, `mobile__*`, `tablet__*` (one per crawled page), plus `journey_*.png`, `english_*.png`, `courses_*.png`, `archived_*.png`, `practice_hub_short_answer_desktop.png`.
+- Screenshots are kept untracked in git (same policy as before); they are not part of the commit.
+
+## Images inspected with vision
+
+Each image below was opened as real PNG data (not filename or DOM text) and checked for layout, spacing, clipping and copy.
+
+| Image | What I saw | Defect? |
+|---|---|---|
+| `journey_dashboard.png` | Today plan with Start here task, subjects, goal ring, week strip, next exam, AI card | None |
+| `journey_learn_player.png` | Guided lesson player, step 1 of 10, progress bar, objectives, top bar | None |
+| `journey_quiz_result.png` | "Not quite yet", 33.3%, 2/6, XP, time, review with missed questions | None |
+| `journey_revision.png` | "You're all caught up" state with stats and Add a card | None |
+| `journey_ai.png` | Tutor chat, assistant reply with headings, composer | None |
+| `journey_practice_result.png` | Numeric result "Passed — 100%", matched key term, reference answer link | None |
+| `desktop__dashboard.png` (demo account, empty state) | Greeting, plan, "Pick a subject" cards, clear empty states | None |
+| `desktop__courses.png` | Five subject cards with cover bands and progress | Every card carried a "Featured" chip (noise) → removed and re-shot |
+| `mobile__courses.png` | Single-column subject cards at 390 | Same "Featured" chip → removed |
+| `desktop__courses_cbse-class-11-business-studies.png` | Course header, what you'll learn, course map, sticky progress aside | None |
+| `desktop__practice.png` | Practice hub with 102 exercise cards rendered at once (a wall) | Capped to 12 with "Show more"; type chips scroll sideways on purpose |
+| `desktop__quizzes.png` (first run) | 48 quiz cards, including archived Python quizzes, in alphabetical order ("Module 1, Module 10, Module 11, Module 2…") and a non-working pill toggle | Filtered to the five CBSE subjects, natural module order, grouped by subject with "Show all N" per section, real Quizzes / Mock exams links |
+| `mobile__quizzes.png` (first run) | Same wall + 397 > 390 px overflow from a nowrap course title | Rebuilt; final shot shows 4 cards per subject, Order 1–4, no overflow |
+| `desktop__progress.png` (first run) | Level line read "−54.94505494505495% of the way to level 2" for a 0-XP account | Clamped to 0–100; final shot reads "0% of the way to level 2" |
+| `desktop__exams.png` | Three mock papers with duration, questions, attempts, instructions, Start button | Fake pill toggle replaced with real links |
+| `desktop__revision.png` | Empty state, stats row, New Flashcard action | None |
+| `desktop__classroom.png`, `mobile__classroom.png` | Announcement stream at 405 > 390 px on mobile | Added `min-w-0` to grid children; re-shot clean |
+| `desktop__assignments.png`, `mobile__assignments.png` | Filters, empty state, attendance panel; 405 > 390 px on mobile | Same grid fix + Segmented control no longer uses negative margins; re-shot clean |
+| `desktop__calendar.png` | Month grid, selected day, event legend, Previous/Next/Today | None |
+| `desktop__messages.png` | Thread list + conversation pane, bubbles, composer | None |
+| `desktop__library.png` | Search, type pills, empty state | None |
+| `desktop__admin.png` | Six stats, AI Import tool card, session note | None |
+| `desktop__home.png`, `mobile__home.png` | Landing hero, catalog, principles, FAQ, CTA | Mobile overflow 409 > 390 px from the code-preview panel in the hero grid → added `min-w-0`; re-shot clean |
+| `mobile__dashboard.png` (first run) | Plan task title squeezed to 4 lines beside its CTA | Text block now has a minimum width, so the CTA wraps below on narrow screens; final shot shows title on 2 lines and CTA right-aligned on its own row |
+| `english_exercise_*.png`, `english_feedback_*.png`, `english_result_*.png` | Short-answer editor, partial feedback with Matched / Missed chips, passed state | None |
+
+## Defects found, fixed and re-checked
+
+| # | Where | Issue | Fix | Verified by |
+|---|---|---|---|---|
+| 1 | `/quizzes`, `/exams` | Old pill tabs were static; archived Python quizzes listed; modules sorted 1, 10, 11, 2…; long page | Subject tabs as links, filter to `cbse-class-11-*`, natural module order, group by subject, 4 per group by default with "Show all N" | `desktop__quizzes.png`, `mobile__quizzes.png` |
+| 2 | `/quizzes` mobile | 397 > 390 px overflow (nowrap course title inside grid card) | `line-clamp-1` + `min-w-0` on card | crawl: 0 overflow; `mobile__quizzes.png` |
+| 3 | `/assignments`, `/classroom` mobile | 405 > 390 px overflow (Segmented row forced grid track wider) | Removed `-mx-1` from `Segmented`; `min-w-0` on grid children | `measure_overflow.py` → 390; crawl 0 |
+| 4 | `/` mobile | 409 > 390 px overflow (hero grid item sized by the code preview) | `min-w-0` on both hero columns | `measure_overflow.py` → 390; `mobile__home.png` |
+| 5 | `/progress` | Negative / unrounded level percent | Clamp 0–100 and round | `desktop__progress.png` |
+| 6 | `/practice` | 102 cards rendered at once | Show 12, "Show more (N left)", reset on filter change | `desktop__practice.png`, `mobile__practice.png` |
+| 7 | `/courses` | "Featured" chip on every card | Removed from the cover band | `desktop__courses.png` |
+| 8 | `/revision` | Two buttons named "New Flashcard" (header + empty state) broke strict-mode QA and duplicated the action | Empty-state button renamed "Add a card" | `journeys.py` step 7 |
+| 9 | Today, mobile | Task title crushed beside CTA | `min-w-[13rem]` on text column so CTA wraps | `mobile__dashboard.png` |
+| 10 | `/ai` | Starter prompts were generic; lesson "Ask AI" had no hand-off | Starters tied to the current course from the dashboard; `/ai?q=` auto-starts a tutor chat and sends once; "New chat" button in header | `journey_ai.png`, `journeys.py` step 8 |
+
+## Student journeys (`artifacts/qa/journeys.py`, fresh account, final build)
 
 | Step | Result |
 |---|---|
-| Exercise page shows SHORT ANSWER badge and “Your written answer” editor, no Python editor / Free Practice | PASS |
-| Partial answer `Remove 'but' after although.` → `Failed — 33.3%`, `1/3 KEY TERMS`, MATCHED `remove 'but'`, MISSED `Although it was raining, we played.` and `use only one linker, never both`, model answer shown | PASS |
-| Retry with the model answer → `Passed — 100%`, `3/3 KEY TERMS`, all three terms MATCHED, no MISSED, model answer shown | PASS |
-| `/courses` shows exactly the five CBSE slugs, no HTML / JavaScript / Python track text | PASS |
-| `/courses/html-css-fundamentals` and `/courses/python-programming/learn` → “This course has been archived” + “Browse CBSE courses”, no error state | PASS |
-| `/practice` → Short Answer filter returns only short-answer cards | PASS |
-| Horizontal overflow (document scrollWidth − innerWidth) on all of the above | 0 px at 1440, 834, 390 |
-| Console/page errors | none |
+| Sign up a new learner → lands on `/dashboard` (Today) | PASS |
+| Open Business Studies, Enroll Now → toast "Enrolled successfully", Continue learning present | PASS |
+| Player loads the non-coding lesson without a Python sandbox; Bookmark works | PASS |
+| Mark Complete → button flips to Completed | PASS |
+| Bookmark persisted on `/bookmarks` with lesson title | PASS |
+| Numeric practice exercise (₹80,000 average clause) → "Passed — 100%" | PASS |
+| Module 1 Assessment: one question at a time, answer 6, Next, Submit Quiz → result "Not quite yet", 33.3%, 2/6, review list | PASS |
+| Flashcard: New Flashcard → fill front/back → Create Card → flip → Easy | PASS |
+| AI tutor: New chat → send "In one line, what is partnership deed?" → reply with the topic | PASS (built-in fallback; no LLM key in the sandbox) |
+| Dashboard shows the learner's live state (greeting) | PASS |
+| Console / page errors during the journey | none |
 
-## Real screenshots inspected with vision
+## English short-answer + catalog (`artifacts/qa/english_practice.py`, final build)
 
-| File | What was checked |
-|---|---|
-| `shots/english_exercise_desktop.png` | Two-pane exercise page: spec + instructions on the left, SHORT ANSWER badge, pen icon, “Your written answer”, Submit Answer button, written-answer placeholder, grading note |
-| `shots/english_feedback_desktop.png` | Failed 33.3%, 1/3 key terms, green MATCHED chip, red MISSED chips, feedback sentence, model answer box |
-| `shots/english_result_desktop.png` | Passed 100%, 3/3 key terms, three MATCHED chips, no MISSED, model answer, no stale failure toast |
-| `shots/english_exercise_mobile.png` | 390 px: spec panel on top, editor bar with send button, textarea, grading note, no overflow |
-| `shots/english_feedback_mobile.png` | 390 px: matched/missed chips wrap cleanly inside the panel |
-| `shots/english_result_mobile.png` | 390 px: Passed 100%, chips and model answer, no stale toast |
-| `shots/english_result_tablet.png` | 834 px: instructions panel, editor and result panel stack cleanly |
-| `shots/courses_desktop.png` | Five course cards only (Business, Accountancy, CS, Economics, English), updated hero copy, search placeholder |
-| `shots/courses_mobile.png` | Single-column cards, tags wrap, no overflow |
-| `shots/archived_course_mobile.png` | Friendly “This course has been archived” + “Browse CBSE courses” button |
-| `shots/practice_hub_short_answer_desktop.png` | Short Answer chip selected, pen-icon cards with SHORT ANSWER badge, updated subtitle |
+39/39 checks across 1440 / 834 / 390 px: short-answer editor shows "Short Answer" + "Your written answer" and no Python editor / free-practice control; partial answer shows `Failed — 33.3%`, `1/3 key terms`, Matched and Missed chips, "Matched 1 of 3 key terms." and the model answer; retry with key terms shows `Passed — 100%`, `3/3 key terms`, Matched chips, no Missed, model answer; `/courses` exposes exactly the five CBSE slugs and no retired wording; archived course and archived learn page show the friendly archived state; practice hub Short Answer filter works; 0 horizontal overflow and 0 unexpected console errors at every size.
 
-## Fixed after looking at the screenshots
+## What was NOT verified end to end
 
-1. Duplicate feedback sentence in the short-answer result panel (raw error line
-   plus the same sentence below the chips) — raw line hidden in short-answer mode.
-2. A quick retry showed the old “Failed” toast next to the new “Passed” toast and
-   covered the Submit button — the submit handler now dismisses older toasts.
-3. `/courses` still said “plus flexible tracks for Python and web development” and
-   the practice hub said “coding and numerical exercises” — both updated.
+- **Study time vs daily goal from real timers**: the sandbox account has 0 minutes; the ring and "min left" logic was checked with the demo account's 0/30 state and by reading the code, not by waiting out a real timed study session.
+- **Mock exam auto-submit at 00:00**: the runner counts down and submits on expiry in code, but the QA run submitted manually; a 3-attempt timed expiry was not waited out.
+- **Timed exam with `time_limit_minutes`**: the seeded quizzes are untimed ("Untimed" shown); the timer pill and its red state at ≤60 s were not seen with real data.
+- **Admin AI Import full pipeline**: `/admin/ai` renders at all three viewports with 0 errors; an actual file upload and import were not run (no LLM key).
+- **Light theme**: all after-shots above are dark mode (the default). Light mode uses the same semantic tokens but was not screenshotted in this pass.
+- **Real LLM answers**: no provider key is configured; the AI tutor answered with its built-in fallback text.
+- **Desktop companion window**: `/companion` is a transparent always-on-top overlay for the desktop shell and is not part of the web crawl.
+- **12-week activity heatmap**: not built — the backend has no daily-history endpoint (only today's goal and a string of recent activity).
+- **Revision sheets / formula sheets**: no backend data or endpoint exists, so nothing was shown or faked.
 
-## Environment notes
+## Environment notes (not product defects)
 
-- Emoji render as boxes (no emoji font in the sandbox); the AI tutor uses its
-  built-in fallback (no LLM key configured).
-- `seed_curriculum` logs Redis connection warnings (no Redis in this sandbox);
-  caching fails open and the API works.
+- The sandbox has no system fonts and no libglib/libnss/etc. Headless Chromium only launches with libraries and fonts extracted from Ubuntu 24.04 `.deb` packages into `/tmp/clibs` and `FONTCONFIG_FILE=/tmp/fonts.conf`.
+- No emoji font is installed, so achievement emoji render as boxes in screenshots only.
+- No Redis: rate-limit/cache warnings only; the API fails open.
+- The QA database was re-seeded in this sandbox, so the two hard-coded QA UUIDs (numeric exercise, Business Studies Module 1 quiz) were updated in `artifacts/qa/journeys.py` to the current rows.

@@ -1,5 +1,5 @@
 {
-  "email": "qa.journey.1798400440@example.com",
+  "email": "qa.journey.1798464479@example.com",
   "steps": [
     {
       "step": "signup",
@@ -24,17 +24,17 @@
     {
       "step": "bookmark persisted",
       "ok": true,
-      "detail": "// NO. 12 \u00b7 SAVED REFERENCES |  | Bookmarks |  | Your saved lessons and exercises \u00b7 1 saved. |  | Business: Meaning, Objectives and Classification |  | LESSON \u00b7 12/27/2026"
+      "detail": "Bookmarks |  | 1 saved item to come back to. |  | Business: Meaning, Objectives and Classification |  | Lesson \u00b7 12/28/2026"
     },
     {
       "step": "numeric practice exercise graded",
       "ok": true,
-      "detail": "Passed \u2014 100% | Reveal reference solution | \u2705 Insurance claim payable"
+      "detail": "Passed \u2014 100% | \u2713 Insurance claim payable | Show reference answer | Back to practice"
     },
     {
       "step": "quiz submit and results",
       "ok": true,
-      "detail": "Skip to main content | DSir Academy | OBSIDIAN |  | LEARN |  | Dashboard | Courses | Practice | Quizzes | Mock Exams | Projects | Revision | AI Assistant |  | SCHOOL |  | Class Feed | Assignments | Calendar | Messages | Library |  | LIBRARY |  | Achi"
+      "detail": "Skip to main content |  | Module 1 Assessment \u2014 Nature and Purpose of Business |  | Quiz \u00b7 pass 70% |  | Not quite yet |  | Module 1 Assessment \u2014 Nature and Purpose of Business |  | 33.3% |  | SCORE |  | 2/6 |  | CORRECT |  | +2 |  | XP EAR"
     },
     {
       "step": "flashcard create + review",
@@ -44,7 +44,7 @@
     {
       "step": "AI tutor reply",
       "ok": true,
-      "detail": "or this chapter in your course. | 2. Practice exercises \u2014 Apply what you've learned in the practice hub, with worked solutions. | 3. Revise with flashcards \u2014 Use the revision system and quick-revision sheets to reinforce key concepts. | 4. Ask a classmate or teacher \u2014 Post the question in the class feed or send a message. |  | Once the AI service is connected, ask your question again for a full ex"
+      "detail": "e learned in the practice hub, with worked solutions. | 3. Revise with flashcards \u2014 Use the revision system and quick-revision sheets to reinforce key concepts. | 4. Ask a classmate or teacher \u2014 Post the question in the class feed or send a message. |  | Once the AI service is connected, ask your question again for a full explanation. |  | The tutor can make mistakes. Check important facts with yo"
     },
     {
       "step": "dashboard shows learner state",

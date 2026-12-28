@@ -171,6 +171,7 @@ def main():
     report: list = []
     console_paths = [
         "/dashboard",
+        "/progress",
         "/courses",
         "/courses/cbse-class-11-business-studies",
         "/courses/cbse-class-11-business-studies/learn",
@@ -190,10 +191,12 @@ def main():
         "/leaderboard",
         "/bookmarks",
         "/profile",
+        "/profile/certificates",
         "/settings",
         "/notifications",
+        "/practice/workspace",
     ]
-    admin_paths = ["/dashboard", "/admin"]
+    admin_paths = ["/dashboard", "/admin", "/admin/ai"]
     state = {}
 
     with sync_playwright() as p:
@@ -203,6 +206,11 @@ def main():
         page = context.new_page()
         visit(page, "/", "desktop", report)
         context.close()
+        for vp_name, vp in (("mobile", MOBILE), ("tablet", TABLET)):
+            context = state["browser"].new_context(viewport=vp)
+            page = context.new_page()
+            visit(page, "/", vp_name, report)
+            context.close()
 
         # Resolve the first lesson of the new Business Studies course.
         context = state["browser"].new_context(viewport=DESKTOP)

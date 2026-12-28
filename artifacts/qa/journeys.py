@@ -12,8 +12,8 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = "http://127.0.0.1:3000"
 SHOTS = "artifacts/qa/shots"
-EXERCISE_ID = "3ad3ae4c-efe3-4dc6-8eec-e12d578d4f6c"  # Insurance claim under average clause (₹80,000)
-QUIZ_ID = "e445d066-646c-4383-beb5-9f74199147dd"  # Module 1 Assessment — Nature and Purpose of Business
+EXERCISE_ID = "d0272749-5bda-43f0-862d-6e3f05cd2b9c"  # Insurance claim under the average clause (₹80,000)
+QUIZ_ID = "2484dce4-2fa3-48ca-9416-eefb3cee9fd4"  # Module 1 Assessment — Nature and Purpose of Business
 
 steps: list[dict] = []
 
@@ -105,20 +105,26 @@ def main():
         except Exception as e:  # noqa: BLE001
             step("numeric practice exercise graded", False, e)
 
-        # 6. Module quiz — answer all, submit, see results
+        # 6. Module quiz — one question at a time: pick an answer, Next, Submit
         try:
             page.goto(BASE + f"/quizzes/{QUIZ_ID}", wait_until="networkidle")
-            page.wait_for_timeout(1500)
-            groups = page.locator("div.sm\\:pl-10")
-            n = groups.count()
-            for i in range(n):
-                groups.nth(i).locator("button").first.click()
-            page.wait_for_timeout(500)
+            page.wait_for_selector("[data-quiz-question]", timeout=20000)
+            answered = 0
+            for _ in range(30):
+                page.locator("[data-quiz-option]").first.click()
+                answered += 1
+                nxt = page.get_by_role("button", name="Next question")
+                if nxt.is_enabled():
+                    nxt.click()
+                    page.wait_for_timeout(350)
+                else:
+                    break
+            print(f"quiz: answered {answered} questions", flush=True)
             page.get_by_role("button", name="Submit Quiz").click()
             page.wait_for_timeout(3000)
             body = page.inner_text("body")
             page.screenshot(path=os.path.join(SHOTS, "journey_quiz_result.png"), full_page=True)
-            ok = ("Correct" in body or "Review" in body or "%" in body) and "Submit Quiz" not in body
+            ok = "Review your answers" in body and "Submit Quiz" not in body
             step("quiz submit and results", ok, body[:200].replace("\n", " | "))
         except Exception as e:  # noqa: BLE001
             step("quiz submit and results", False, e)
@@ -150,10 +156,13 @@ def main():
         try:
             page.goto(BASE + "/ai", wait_until="networkidle")
             page.wait_for_timeout(1500)
-            # Start a conversation with the first engine (tutor), then send a message.
-            page.locator("div.md\\:w-72 button").first.click()
-            page.wait_for_selector("input[aria-label='Message the AI assistant']", timeout=15000)
+            # Open a new tutor chat, then send a message.
+            page.get_by_role("button", name="New chat").first.click()
             ta = page.locator("input[aria-label='Message the AI assistant']")
+            page.wait_for_function(
+                "() => { const el = document.querySelector(\"input[aria-label='Message the AI assistant']\"); return !!el && !el.disabled; }",
+                timeout=15000,
+            )
             ta.fill("In one line, what is partnership deed?")
             ta.press("Enter")
             page.wait_for_timeout(15000)

@@ -291,3 +291,47 @@ autocommit `ALTER TYPE exercise_type ADD VALUE IF NOT EXISTS 'short_answer'`).
 - Not tested on physical iOS/Android, Safari or with assistive tech.
 - The AI tutor still runs on its built-in fallback (no LLM key here); emoji show
   as boxes in this sandbox only.
+
+## 9. Redesign pass — calm study app (2026-12-28)
+
+**Scope:** UI/UX redesign of the whole web app. No API contract, schema or
+user-data changes; backend code untouched (`pytest -q`: 291 passed).
+
+### 9.1 What changed
+
+| Area | Before | After |
+|---|---|---|
+| Navigation | One long sidebar list; no mobile tab bar | Primary nav Today (`/dashboard`), Courses, Practice, Revision, AI Tutor; collapsible desktop sidebar; "More" group split into School / Progress / You / Admin; mobile top bar + drawer + 5-tab bottom bar; focus routes (lesson player, exercise, quiz runner) drop the chrome |
+| Today (`/dashboard`) | Greeting + stat cards | Greeting, streak chip, "Today's plan" (3–5 real tasks from progress, due cards, due mistakes, weak topics, quizzes, assignments) with a Start here task and one "Start studying" button; onboarding subject picker when empty; your subjects; daily-goal ring with edit form; week strip; next-exam countdown; AI card |
+| Courses | Search + flat list | Subject-cover cards, filters, progress per enrolled course, states |
+| Course detail | Dossier header | Back link, subject band with enrol CTA, what you'll learn, course map with Done/Next/Not started, sticky progress aside, reviews; archived (410) state kept |
+| Lesson player | Long scroll page | Focus player: guided steps (H2 split) with progress bar and "Read the whole lesson" switch, objectives, code sandbox only for code lessons, Notes modal, Bookmark, Mark Complete, Next step / Next lesson, Lessons drawer; "Ask AI" passes the lesson question to `/ai?q=`; deep links `/learn/[module]/[lesson]` redirect to `?lesson=` |
+| Practice | Exercises list + editor-with-result | Hub with Starting point, Review your mistakes, level/type filters, 12 cards + Show more; exercise page split into question pane and answer pane with hint, per-type grading, Matched/Missed chips, model answer, Try again, free practice only for code |
+| Revision | Card list | 3D flip card, Again/Hard/Good/Easy, due progress, keyboard (Space, 1–4), compact stats, New Flashcard flow |
+| Quizzes / Mock exams | Dossier lists | Subject tabs (real links), CBSE-only, grouped by subject, 4 per group with Show all; one-question-at-a-time runner with timer/elapsed, Answered/Flagged/To do palette (side panel on desktop, toggle on mobile), flag, Previous/Next, single Submit Quiz, auto-submit at 00:00, result with score, XP, time, missed questions first, collapsible correct answers, "Practice what you missed" → `/practice` |
+| AI Tutor | Assistant list + chat | Chat-first layout, course-aware starters, helper chips, chat history (sidebar on desktop, sheet on mobile), bold + line breaks rendered |
+| Progress (new `/progress`) | — | Level + goal ring, four figures, streak, next step, topic mastery (from `users/me/knowledge`), recent activity, links to quizzes/exams/achievements |
+| Secondary pages | `// No. xx` hero cards | Shared `PageHeader` + `Card` + `Badge` + `Button` + `Segmented` + `StatStrip` + `EmptyState`/`ErrorState` on Classroom, Assignments, Calendar, Library, Messages, Discussions, Projects, Project detail, Leaderboard, Achievements, Bookmarks, Notifications, Profile, Certificates, Settings, Admin, Admin AI Import, Python Playground, auth pages, 404, landing |
+| Design system | Inline one-off styles | `PageHeader`, `SectionHeading`, `Stat`, `StatStrip`, `ProgressRing`, `Segmented`, restyled `Card`/`States`, subject metadata helper; semantic tokens only (light/dark); Fraunces / Plus Jakarta Sans / JetBrains Mono kept |
+
+### 9.2 Verification (final build)
+
+- **Backend:** `pytest -q` → 291 passed.
+- **Frontend:** `npx tsc --noEmit` → 0 errors; `npm run build` → exit 0.
+- **Browser crawl** (`run_qa.py`, real production build + real API + local Postgres): 68 page/viewport checks (desktop 1440, mobile 390, tablet 834; student + admin; public home at 3 sizes) → 0 console errors, 0 failed API calls, 0 HTTP 4xx/5xx, 0 horizontal overflows, 0 unexpected redirects.
+- **Student journeys** (`journeys.py`): 11/11 — signup, enrol, player + bookmark + complete, bookmark list, numeric practice, one-question quiz (6 answers, submit, review), flashcard create + flip + Easy, AI chat, Today greeting, no console errors.
+- **English + catalog** (`english_practice.py`): 39/39 across 3 viewports.
+- **Defects found by looking at the screenshots and fixed:** quiz wall + wrong order + dead pill toggle; mobile overflow on `/`, `/quizzes`, `/assignments`, `/classroom`; negative level percent on `/progress`; "Featured" on every course card; 102 practice cards at once; duplicate "New Flashcard" buttons; cramped mobile task row. Details and re-shots: `artifacts/qa/EVIDENCE.md`.
+- **Before shots:** 78 screenshots of `main@90f4997` kept in `artifacts/qa/shots/before/`. After shots: `artifacts/qa/shots/`.
+
+### 9.3 Not done / limitations
+
+- **12-week activity heatmap** is not built: there is no daily-history endpoint, only today's goal and recent activity. Showing a grid would mean inventing data.
+- **Revision sheets / formula sheets** are not shown: the backend has no resource of that kind. Library still lists whatever teachers add.
+- **Mock exam auto-submit at expiry and the timed countdown** are implemented but were not waited out in QA; seeded quizzes are untimed, so the red ≤60 s state was not seen with real data.
+- **Real LLM answers** were not tested (no provider key); the tutor replied with its built-in fallback.
+- **Light theme** uses the same tokens but was not screenshotted in this pass.
+- **Admin AI Import** page renders clean; a real upload/import was not run.
+- **Desktop companion overlay** (`/companion`) is unchanged in behaviour and is outside the web crawl.
+- Emoji render as boxes in the sandbox (no emoji font); not a product issue.
+- Landing keeps its editorial voice and the "01–04" numbers in one section; it is the only page still using `.eyebrow` numbering.
