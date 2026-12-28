@@ -282,3 +282,36 @@ The screenshot account (`qa.heatmap.*@example.com`, deleted after the run) had r
 
 - Intensity levels were seen with QA fixture rows, not with twelve weeks of a real learner's history.
 - Chromium only. Touch devices get no hover tooltip and no tap-to-open tooltip was added; the aria-label still carries the numbers.
+
+---
+
+# Fifth pass — Revision sheets in the Revision area (2026-12-28)
+
+## Content and data
+
+- `backend/app/content/revision/` — 46 sheets, 584 items, one per module of the five live CBSE subjects (Accountancy 12, Business Studies 10, Computer Science 8, Economics 8, English Core 8); 10–15 items per sheet; each item is `point` or `formula`; tags `["revision-sheet", "cbse-class-11", "<subject>", "module:<slug>", ...]`.
+- Model `RevisionSheet` (`revision_sheets`) + migration `0014_revision_sheets`; seed `python -m app.seed_revision_sheets` → first run `46 created … 584 items`; second run `0 created, 0 updated, 46 unchanged`.
+- API: `GET /api/v1/revision/sheets[?course=slug]`, `GET /api/v1/revision/sheets/{id}`; login required; live published courses and live modules only; 404 unknown, 422 malformed; shared content, no per-user state.
+- `GET /api/v1/practice/exercises?course=<slug>` added so "Practise this chapter" opens Practice filtered to the subject.
+
+## Tests and QA numbers
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 319 passed (12 new in `backend/tests/test_revision_sheets_api.py`) |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl | 69 records, all 200, 0 console errors, 0 failed API calls, 0 overflow (`/revision` at desktop and mobile) |
+| `journeys.py` | 11/11 |
+| `light_mode.py` | 183/183 |
+| `light_states.py` | 59/59 |
+| `revision_sheets.py` (new) | 97/97 — `artifacts/qa/revision_sheets.json` |
+
+`revision_sheets.py` checks at dark and light × 1440 / 834 / 390: two tabs, 5 subject groups in order, 46 chapter cards, search `depreciation` → 1 of 46, a no-match message, clear search → 46, reading view (Depreciation: 3 sections, 3 formula blocks, formulas and points visible), both action buttons, no horizontal overflow on list and reading view, the Practice link → `/practice?course=cbse-class-11-accountancy` with Clear filters, "Open flashcards" → Flashcards tab; desktop print media in both themes hides the sidebar and actions and keeps black text (`rgb(17, 17, 17)`) on a white card (`rgb(255, 255, 255)`); no console errors or failed calls.
+
+Screenshots viewed (`artifacts/qa/shots/sheets/`): `sheets_dark_desktop_list.png`, `sheets_light_tablet_list.png`, `sheets_light_mobile_list.png`, `sheets_light_desktop_read.png`, `sheets_dark_desktop_read.png`, `sheets_dark_mobile_read.png`, `sheets_light_mobile_read.png`, `sheets_light_print.png`, `sheets_dark_print.png`, `sheets_light_practise.png`.
+
+## Notes and limits
+
+- Class 11 Economics modules do not include national income or the money multiplier (Class 12 macro); those two formulas were not added.
+- Print was checked with Chromium print-media emulation only; search covers titles, summaries, headings and tags, not every item line; sheets are seed content without an admin editor; Chromium only.

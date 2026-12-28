@@ -327,7 +327,7 @@ user-data changes; backend code untouched (`pytest -q`: 291 passed).
 ### 9.3 Not done / limitations
 
 - **12-week activity heatmap**: built later, from real data — see section 12.
-- **Revision sheets / formula sheets** are not shown: the backend has no resource of that kind. Library still lists whatever teachers add.
+- **Revision sheets** were not shown at first: built later from seed content — see section 13.
 - **Mock exam auto-submit at expiry and the timed countdown** are implemented but were not waited out in QA; seeded quizzes are untimed, so the red ≤60 s state was not seen with real data.
 - **Real LLM answers** were not tested (no provider key); the tutor replied with its built-in fallback.
 - **Light theme** uses the same tokens but was not screenshotted in this pass.
@@ -411,3 +411,34 @@ A GitHub-style 12-week grid, fed only by rows the app already writes.
 **Looked at:** the six clean card shots and the tooltip shots in dark and light at 1440, 834 and 390, and the full `/progress` page in light at 1440 from `light_mode.py`. The grid reads clearly in light mode: beige empty days, a clear coral ramp, the legend and the note are legible; in dark the empty days are faint panes and the coral ramp stays distinct.
 
 **Not verified:** intensity levels were shown with QA fixture rows, not with twelve weeks of a real learner's history; real browsers were Chromium only; touch users get the aria-label but no hover tooltip (no tap-to-open tooltip was added).
+
+## 13. Revision sheets in the Revision area (2026-12-28)
+
+One short, exam-focused sheet per course module for all five live CBSE Class 11 subjects, stored in the database and shown under Revision → Revision sheets.
+
+**Content (`backend/app/content/revision/`)**
+- 46 sheets (Accountancy 12, Business Studies 10, Computer Science 8, Economics 8, English Core 8), 584 items in total. Every sheet has 10–15 items (checked by a test), split into 2–3 sections; each item is a short `point` or a `formula` / `format` shown in a monospace block.
+- Accountancy: journal format and debit/credit rules, ledger format, cash book, BRS, trial balance, suspense account, SLM and WDV depreciation, provision for doubtful debts, Trading / P&L / Balance Sheet formats, adjustments. Economics: demand and supply elasticity, Laspeyres / Paasche / Fisher, mean / median / mode, Karl Pearson and Spearman, CPI and inflation, market equilibrium. Business Studies: key terms and comparison points. English Core: chapter points, poem summaries, formats for notice / letter / speech and grammar rules. Computer Science: number systems, Boolean laws and gates, Python syntax, strings, lists and tuples, dictionaries, modules, cyber law.
+- Tagged clearly: every row has `tags = ["revision-sheet", "cbse-class-11", "<subject>", "module:<module-slug>", ...topic tags]`.
+- Honest note: Class 11 Economics has statistics and microeconomics modules only. National income and the money multiplier are Class 12 macro topics and have no module here, so no sheet covers them; the elasticity and index-number formulas that do belong to Class 11 are included.
+
+**Data**
+- Model `RevisionSheet` (`revision_sheets`): `course_id`, `module_id` (unique), `title`, `summary`, `sections` (JSON), `item_count`, `tags`. Migration `0014_revision_sheets` (revision `0014_revision_sheets`).
+- Seed: `python -m app.seed_revision_sheets` (optional `--course <slug>`). Upserts by module; a second run reports `0 created, 46 unchanged`.
+- API (login required): `GET /api/v1/revision/sheets` (optional `?course=<slug>`), `GET /api/v1/revision/sheets/{id}`. Only sheets of published, non-deleted courses and live modules are returned; unknown id → 404; malformed id → 422; bad `?course=` → empty list. Sheets are shared content with no per-user state.
+
+**Frontend**
+- `/revision` now has two tabs: Flashcards (unchanged, default) and Revision sheets. The sheets tab lists all 46 sheets grouped by subject and chapter, with a search box (chapter title, summary, subject, section headings, tags), result count, empty-search message and clear button.
+- Reading view: subject · chapter · "Revision sheet" eyebrow, chapter title, summary, numbered sections, bullets for points and mono blocks for formulas and formats. Actions: "Open flashcards" (switches tab) and "Practise this chapter" → `/practice?course=<course-slug>`; the Practice page now reads `?course=` and filters the exercise list to that subject, with Clear filters restoring all.
+- Light and dark are deliberate: cards, hover and the reading card use existing tokens; formula blocks use `surface-secondary`.
+- Print: `@media print` hides the sidebar, top bar, page header, tabs and actions (plus `print:hidden` on the shell); `.print-sheet` forces black text on a white card in both themes, wraps long formula lines and avoids breaking sections, lists and formula blocks across pages.
+
+**Verification**
+- `pytest -q`: **319 passed** (12 new in `backend/tests/test_revision_sheets_api.py`: every subject/module has one sheet of 10–20 items, tags, required formulas and formats; login required, list by course, draft/archived/soft-deleted hidden, unknown `?course=`, get one with sections and kinds, unknown id 404, malformed id 422, both learners see the same sheet and the table has no per-user columns).
+- `npx tsc --noEmit` 0; `npm run build` exit 0.
+- Crawl (`run_qa.py`): 69 records, all 200, 0 console errors, 0 failed API calls, 0 overflow. Journeys (`journeys.py`): 11/11. `light_mode.py`: 183/183. `light_states.py`: 59/59.
+- New `artifacts/qa/revision_sheets.py`: **97/97** at dark and light × 1440 / 834 / 390 — tabs, 5 subjects, 46 cards, search hit / empty / clear, reading view (3 sections, formula blocks, both item kinds), actions, no overflow on list and reading view, the Practice link landing filtered, "Open flashcards" returning to the card tab, print media in desktop for both themes (sidebar and actions hidden, sheet title visible, text `rgb(17,17,17)` on `rgb(255,255,255)`), no console errors or failed API calls. Data in `artifacts/qa/revision_sheets.json`; 16 screenshots in `artifacts/qa/shots/sheets/`.
+
+**Looked at:** the full list in dark desktop and light tablet/mobile, the reading view in dark and light desktop and dark/light mobile, both print screenshots, and the Practice page after "Practise this chapter" in light desktop. The list is scannable and the reading view shows formulas as clear mono blocks; light mode text is dark on paper with coral accents; on 390 the formula blocks wrap instead of clipping.
+
+**Not verified:** print was checked with Chromium print-media emulation, not a real printer or a PDF export; search covers titles, summaries, headings and tags, not every item line; sheets are static seed content (no admin editor); Chromium only.

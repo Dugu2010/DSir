@@ -1,0 +1,491 @@
+{
+  "total": 97,
+  "passed": 97,
+  "checks": [
+    {
+      "step": "API: 46 sheets",
+      "ok": true,
+      "detail": "46 sheets"
+    },
+    {
+      "step": "API: 5 subjects in order",
+      "ok": true,
+      "detail": "['Accountancy', 'Business Studies', 'Computer Science', 'Economics', 'English Core']"
+    },
+    {
+      "step": "API: Accountancy has 12 chapter sheets",
+      "ok": true,
+      "detail": "12"
+    },
+    {
+      "step": "API: Depreciation sheet has formulas",
+      "ok": true,
+      "detail": "Depreciation \u00b7 3 formula blocks"
+    },
+    {
+      "step": "API: practice course filter narrows the list",
+      "ok": true,
+      "detail": "accountancy=28 of 102"
+    },
+    {
+      "step": "[dark/desktop] /revision loads with the two tabs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "[dark/desktop] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/desktop] sheets grouped by subject",
+      "ok": true,
+      "detail": "['Accountancy', 'Business Studies', 'Computer Science', 'Economics', 'English Core']"
+    },
+    {
+      "step": "[dark/desktop] all 46 chapter cards shown",
+      "ok": true,
+      "detail": "46 cards"
+    },
+    {
+      "step": "[dark/desktop] list: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] search finds one sheet and says so",
+      "ok": true,
+      "detail": "cards=1"
+    },
+    {
+      "step": "[dark/desktop] empty search shows a clear message",
+      "ok": true,
+      "detail": "empty state shown"
+    },
+    {
+      "step": "[dark/desktop] clear search brings all 46 cards back",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "[dark/desktop] reading view opens the sheet",
+      "ok": true,
+      "detail": "title='Depreciation' sections=3 formula_blocks=3"
+    },
+    {
+      "step": "[dark/desktop] reading view has no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] formulas and points are both shown",
+      "ok": true,
+      "detail": "formula + point found"
+    },
+    {
+      "step": "[dark/desktop] actions visible",
+      "ok": true,
+      "detail": "Open flashcards + Practise this chapter"
+    },
+    {
+      "step": "[dark/print] print shows the sheet only, black text on white",
+      "ok": true,
+      "detail": "sidebar_hidden=True actions_hidden=True title=True colours={'text': 'rgb(17, 17, 17)', 'bg': 'rgb(255, 255, 255)'}"
+    },
+    {
+      "step": "[dark] Practise this chapter lands on Practice for Accountancy",
+      "ok": true,
+      "detail": "url=/practice?course=cbse-class-11-accountancy"
+    },
+    {
+      "step": "[dark] Practice page with the filter: no overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark] Open flashcards switches back to the Flashcards tab",
+      "ok": true,
+      "detail": "flashcards_selected=true"
+    },
+    {
+      "step": "[dark/desktop] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/desktop] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/tablet] /revision loads with the two tabs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "[dark/tablet] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/tablet] sheets grouped by subject",
+      "ok": true,
+      "detail": "['Accountancy', 'Business Studies', 'Computer Science', 'Economics', 'English Core']"
+    },
+    {
+      "step": "[dark/tablet] all 46 chapter cards shown",
+      "ok": true,
+      "detail": "46 cards"
+    },
+    {
+      "step": "[dark/tablet] list: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] search finds one sheet and says so",
+      "ok": true,
+      "detail": "cards=1"
+    },
+    {
+      "step": "[dark/tablet] empty search shows a clear message",
+      "ok": true,
+      "detail": "empty state shown"
+    },
+    {
+      "step": "[dark/tablet] clear search brings all 46 cards back",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "[dark/tablet] reading view opens the sheet",
+      "ok": true,
+      "detail": "title='Depreciation' sections=3 formula_blocks=3"
+    },
+    {
+      "step": "[dark/tablet] reading view has no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] formulas and points are both shown",
+      "ok": true,
+      "detail": "formula + point found"
+    },
+    {
+      "step": "[dark/tablet] actions visible",
+      "ok": true,
+      "detail": "Open flashcards + Practise this chapter"
+    },
+    {
+      "step": "[dark/tablet] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/tablet] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/mobile] /revision loads with the two tabs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "[dark/mobile] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/mobile] sheets grouped by subject",
+      "ok": true,
+      "detail": "['Accountancy', 'Business Studies', 'Computer Science', 'Economics', 'English Core']"
+    },
+    {
+      "step": "[dark/mobile] all 46 chapter cards shown",
+      "ok": true,
+      "detail": "46 cards"
+    },
+    {
+      "step": "[dark/mobile] list: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] search finds one sheet and says so",
+      "ok": true,
+      "detail": "cards=1"
+    },
+    {
+      "step": "[dark/mobile] empty search shows a clear message",
+      "ok": true,
+      "detail": "empty state shown"
+    },
+    {
+      "step": "[dark/mobile] clear search brings all 46 cards back",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "[dark/mobile] reading view opens the sheet",
+      "ok": true,
+      "detail": "title='Depreciation' sections=3 formula_blocks=3"
+    },
+    {
+      "step": "[dark/mobile] reading view has no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] formulas and points are both shown",
+      "ok": true,
+      "detail": "formula + point found"
+    },
+    {
+      "step": "[dark/mobile] actions visible",
+      "ok": true,
+      "detail": "Open flashcards + Practise this chapter"
+    },
+    {
+      "step": "[dark/mobile] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/mobile] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/desktop] /revision loads with the two tabs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "[light/desktop] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/desktop] sheets grouped by subject",
+      "ok": true,
+      "detail": "['Accountancy', 'Business Studies', 'Computer Science', 'Economics', 'English Core']"
+    },
+    {
+      "step": "[light/desktop] all 46 chapter cards shown",
+      "ok": true,
+      "detail": "46 cards"
+    },
+    {
+      "step": "[light/desktop] list: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] search finds one sheet and says so",
+      "ok": true,
+      "detail": "cards=1"
+    },
+    {
+      "step": "[light/desktop] empty search shows a clear message",
+      "ok": true,
+      "detail": "empty state shown"
+    },
+    {
+      "step": "[light/desktop] clear search brings all 46 cards back",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "[light/desktop] reading view opens the sheet",
+      "ok": true,
+      "detail": "title='Depreciation' sections=3 formula_blocks=3"
+    },
+    {
+      "step": "[light/desktop] reading view has no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] formulas and points are both shown",
+      "ok": true,
+      "detail": "formula + point found"
+    },
+    {
+      "step": "[light/desktop] actions visible",
+      "ok": true,
+      "detail": "Open flashcards + Practise this chapter"
+    },
+    {
+      "step": "[light/print] print shows the sheet only, black text on white",
+      "ok": true,
+      "detail": "sidebar_hidden=True actions_hidden=True title=True colours={'text': 'rgb(17, 17, 17)', 'bg': 'rgb(255, 255, 255)'}"
+    },
+    {
+      "step": "[light] Practise this chapter lands on Practice for Accountancy",
+      "ok": true,
+      "detail": "url=/practice?course=cbse-class-11-accountancy"
+    },
+    {
+      "step": "[light] Practice page with the filter: no overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light] Open flashcards switches back to the Flashcards tab",
+      "ok": true,
+      "detail": "flashcards_selected=true"
+    },
+    {
+      "step": "[light/desktop] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/desktop] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/tablet] /revision loads with the two tabs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "[light/tablet] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/tablet] sheets grouped by subject",
+      "ok": true,
+      "detail": "['Accountancy', 'Business Studies', 'Computer Science', 'Economics', 'English Core']"
+    },
+    {
+      "step": "[light/tablet] all 46 chapter cards shown",
+      "ok": true,
+      "detail": "46 cards"
+    },
+    {
+      "step": "[light/tablet] list: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] search finds one sheet and says so",
+      "ok": true,
+      "detail": "cards=1"
+    },
+    {
+      "step": "[light/tablet] empty search shows a clear message",
+      "ok": true,
+      "detail": "empty state shown"
+    },
+    {
+      "step": "[light/tablet] clear search brings all 46 cards back",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "[light/tablet] reading view opens the sheet",
+      "ok": true,
+      "detail": "title='Depreciation' sections=3 formula_blocks=3"
+    },
+    {
+      "step": "[light/tablet] reading view has no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] formulas and points are both shown",
+      "ok": true,
+      "detail": "formula + point found"
+    },
+    {
+      "step": "[light/tablet] actions visible",
+      "ok": true,
+      "detail": "Open flashcards + Practise this chapter"
+    },
+    {
+      "step": "[light/tablet] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/tablet] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/mobile] /revision loads with the two tabs",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "step": "[light/mobile] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/mobile] sheets grouped by subject",
+      "ok": true,
+      "detail": "['Accountancy', 'Business Studies', 'Computer Science', 'Economics', 'English Core']"
+    },
+    {
+      "step": "[light/mobile] all 46 chapter cards shown",
+      "ok": true,
+      "detail": "46 cards"
+    },
+    {
+      "step": "[light/mobile] list: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] search finds one sheet and says so",
+      "ok": true,
+      "detail": "cards=1"
+    },
+    {
+      "step": "[light/mobile] empty search shows a clear message",
+      "ok": true,
+      "detail": "empty state shown"
+    },
+    {
+      "step": "[light/mobile] clear search brings all 46 cards back",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "[light/mobile] reading view opens the sheet",
+      "ok": true,
+      "detail": "title='Depreciation' sections=3 formula_blocks=3"
+    },
+    {
+      "step": "[light/mobile] reading view has no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] formulas and points are both shown",
+      "ok": true,
+      "detail": "formula + point found"
+    },
+    {
+      "step": "[light/mobile] actions visible",
+      "ok": true,
+      "detail": "Open flashcards + Practise this chapter"
+    },
+    {
+      "step": "[light/mobile] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/mobile] no failed API calls",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
