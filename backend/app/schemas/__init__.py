@@ -1201,3 +1201,37 @@ class ActivityResponse(BaseModel):
     today: date
     tz_offset_minutes: int
     days: list[ActivityDay]
+
+
+# ── Revision sheets ─────────────────────────────────────────────
+
+class RevisionSheetItem(BaseModel):
+    kind: str = "point"
+    text: str
+
+
+class RevisionSheetSection(BaseModel):
+    heading: str
+    items: list[RevisionSheetItem]
+
+
+class RevisionSheetSummary(BaseModel):
+    id: UUID
+    course_id: UUID
+    course_slug: str
+    course_title: str
+    subject: str
+    module_id: UUID
+    module_slug: str
+    module_title: str
+    module_order: int
+    title: str
+    summary: str
+    tags: list[str]
+    section_count: int
+    item_count: int
+    headings: list[str]
+
+
+class RevisionSheetDetail(RevisionSheetSummary):
+    sections: list[RevisionSheetSection]

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { practice as practiceApi } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
@@ -48,14 +48,22 @@ const difficultyColors: Record<string, string> = {
 export default function PracticePage() {
   const [difficulty, setDifficulty] = useState("");
   const [exerciseType, setExerciseType] = useState("");
+  const [course, setCourse] = useState("");
   const [visibleCount, setVisibleCount] = useState(12);
 
+  // "Practise this chapter" links arrive as /practice?course=<course slug>.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("course");
+    if (fromUrl) setCourse(fromUrl);
+  }, []);
+
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["exercises", difficulty, exerciseType],
+    queryKey: ["exercises", difficulty, exerciseType, course],
     queryFn: () =>
       practiceApi.listExercises({
         ...(difficulty && { difficulty }),
         ...(exerciseType && { exercise_type: exerciseType }),
+        ...(course && { course }),
       }),
   });
 
@@ -67,7 +75,7 @@ export default function PracticePage() {
   const exercises = data?.items ?? [];
   const shownExercises = exercises.slice(0, visibleCount);
   const firstExerciseId = mistakes?.[0]?.exercise_id ?? exercises[0]?.id;
-  const hasFilters = Boolean(difficulty || exerciseType);
+  const hasFilters = Boolean(difficulty || exerciseType || course);
 
   const levelOptions = useMemo(
     () => [
@@ -172,6 +180,7 @@ export default function PracticePage() {
               onClick={() => {
                 setDifficulty("");
                 setExerciseType("");
+                setCourse("");
               }}
               className="text-xs font-medium text-coral-700 hover:underline dark:text-coral-400"
             >

@@ -370,7 +370,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ── Desktop sidebar ───────────────────────────────────────────── */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-surface transition-[width] duration-200 lg:flex",
+          "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border bg-surface transition-[width] duration-200 print:hidden lg:flex",
           collapsed ? "w-[76px]" : "w-64"
         )}
         aria-label="Primary navigation"
@@ -497,8 +497,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* ── Main column ───────────────────────────────────────────────── */}
-      <div className={cn("flex min-h-screen flex-col transition-[padding] duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface-secondary/85 px-3 backdrop-blur-xl sm:px-4 lg:px-6">
+      <div className={cn("flex min-h-screen flex-col transition-[padding] duration-200 print:pl-0", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface-secondary/85 px-3 backdrop-blur-xl sm:px-4 print:hidden lg:px-6">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -546,7 +546,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main
           id="main-content"
-          className="mx-auto w-full min-w-0 flex-1 animate-fade-in px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8"
+          className="mx-auto w-full min-w-0 flex-1 animate-fade-in px-4 pb-28 pt-5 sm:px-6 print:p-0 lg:px-8 lg:pb-12 lg:pt-8"
         >
           {children}
         </main>
@@ -554,7 +554,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* ── Mobile bottom tabs ────────────────────────────────────────── */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl print:hidden lg:hidden"
         aria-label="Primary navigation"
       >
         <ul className="grid grid-cols-5">

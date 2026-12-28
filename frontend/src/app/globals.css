@@ -153,3 +153,46 @@
 @layer utilities {
   .text-balance { text-wrap: balance; }
 }
+
+/* ── Print: a revision sheet reads as plain black text on white ───────── */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #main-content {
+    background: #ffffff !important;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    color: #111111 !important;
+    background: transparent !important;
+    border-color: #cccccc !important;
+    box-shadow: none !important;
+  }
+
+  /* The sheet is always black on white paper, in dark mode too. */
+  .print-sheet {
+    background: #ffffff !important;
+  }
+
+  .print-sheet pre {
+    border: 1px solid #bbbbbb !important;
+    padding: 8px 10px !important;
+    white-space: pre-wrap !important;
+    word-break: break-word;
+  }
+
+  .print-sheet section,
+  .print-sheet li,
+  .print-sheet pre {
+    break-inside: avoid;
+  }
+}

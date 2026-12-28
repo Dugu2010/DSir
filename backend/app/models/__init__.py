@@ -1129,6 +1129,28 @@ class LibraryResource(Base):
     __table_args__ = (Index("ix_library_resources_tags", tags, postgresql_using="gin"),)
 
 
+class RevisionSheet(Base):
+    """One exam-focused revision sheet for a course module.
+
+    Sheets are shared content (no per-user state). ``sections`` is a JSON list
+    of ``{"heading": str, "items": [{"kind": "point" | "formula", "text": str}]}``;
+    ``formula`` items are shown in a monospace block by the revision UI.
+    """
+
+    __tablename__ = "revision_sheets"
+
+    id = uuid_pk()
+    course_id = Column(UUID(as_uuid=True), ForeignKey("courses.id", ondelete="CASCADE"), nullable=False, index=True)
+    module_id = Column(UUID(as_uuid=True), ForeignKey("modules.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    title = Column(String(255), nullable=False)
+    summary = Column(Text, nullable=False, default="", server_default="")
+    sections = Column(JSON, nullable=False, default=list)
+    item_count = Column(Integer, nullable=False, default=0, server_default="0")
+    tags = Column(ARRAY(Text), nullable=False, default=list, server_default="{}")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class AbsenceReport(Base):
     __tablename__ = "absence_reports"
 

@@ -241,6 +241,12 @@ export const revision = {
   reviewFlashcard: (cardId: string, quality: number) =>
     request(`/api/v1/revision/flashcards/${cardId}/review`, { method: "POST", body: { quality } }),
   getStats: () => request("/api/v1/revision/stats"),
+  // Revision sheets: shared content, one per course module.
+  getSheets: (course?: string) =>
+    request<import("./types").RevisionSheetSummary[]>(
+      `/api/v1/revision/sheets${course ? `?course=${encodeURIComponent(course)}` : ""}`,
+    ),
+  getSheet: (id: string) => request<import("./types").RevisionSheetDetail>(`/api/v1/revision/sheets/${id}`),
 };
 
 // AI

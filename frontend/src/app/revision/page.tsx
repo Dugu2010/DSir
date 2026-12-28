@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageLoader, ErrorState, EmptyState } from "@/components/ui/States";
 import { Layers, Plus, RotateCw } from "lucide-react";
+import { Tabs } from "@/components/ui/Tabs";
+import { RevisionSheets } from "@/components/revision/RevisionSheets";
 import type { Flashcard } from "@/lib/types";
 import toast from "react-hot-toast";
 
@@ -26,6 +28,7 @@ export default function RevisionPage() {
   const [back, setBack] = useState("");
   const [currentCard, setCurrentCard] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [tab, setTab] = useState<"cards" | "sheets">("cards");
 
   const { data: dueCards, isLoading: cardsLoading, error: cardsError, refetch: refetchCards } = useQuery<Flashcard[]>({
     queryKey: ["due-flashcards"],
@@ -105,18 +108,40 @@ export default function RevisionPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       <PageHeader
         title="Revision"
-        description="Short reviews at the right time. Flip each card, say the answer to yourself, then rate how it felt."
-        actions={
-          <Button
-            variant={showCreate ? "outline" : "primary"}
-            leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => setShowCreate((v) => !v)}
-            aria-expanded={showCreate}
-          >
-            New Flashcard
-          </Button>
+        description={
+          tab === "cards"
+            ? "Short reviews at the right time. Flip each card, say the answer to yourself, then rate how it felt."
+            : "One-page revision sheets for every chapter: key terms, formulas and formats. Read one before a test."
         }
-      />
+        className="print-hide"
+        actions={
+          tab === "cards" ? (
+            <Button
+              variant={showCreate ? "outline" : "primary"}
+              leftIcon={<Plus className="h-4 w-4" />}
+              onClick={() => setShowCreate((v) => !v)}
+              aria-expanded={showCreate}
+            >
+              New Flashcard
+            </Button>
+          ) : undefined
+        }
+      >
+        <Tabs
+          className="mt-5 print-hide"
+          activeTab={tab}
+          onChange={(id) => setTab(id as "cards" | "sheets")}
+          tabs={[
+            { id: "cards", label: "Flashcards" },
+            { id: "sheets", label: "Revision sheets" },
+          ]}
+        />
+      </PageHeader>
+
+      {tab === "sheets" ? (
+        <RevisionSheets onOpenFlashcards={() => setTab("cards")} />
+      ) : (
+        <>
 
       {/* Compact stats */}
       {stats && (
@@ -266,6 +291,8 @@ export default function RevisionPage() {
             </Button>
           }
         />
+      )}
+        </>
       )}
     </div>
   );

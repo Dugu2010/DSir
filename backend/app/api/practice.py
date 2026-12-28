@@ -29,7 +29,7 @@ router = APIRouter(prefix="/practice", tags=["Practice"])
 _GRADING_SLOTS = asyncio.Semaphore(2)
 
 @router.get("/exercises", response_model=PaginatedResponse)
-async def list_exercises(page: int = Query(1, ge=1), size: int = Query(20, ge=1, le=100), difficulty: str = None, exercise_type: str = None, skill: str = None, current_user: User = Depends(get_current_active_user), db: AsyncSession = Depends(get_db)):
+async def list_exercises(page: int = Query(1, ge=1), size: int = Query(20, ge=1, le=100), difficulty: str = None, exercise_type: str = None, skill: str = None, course: str = None, current_user: User = Depends(get_current_active_user), db: AsyncSession = Depends(get_db)):
     # Soft-deleted and empty legacy exercises must never appear in the catalog,
     # and exercises of archived courses leave the hub with their course.
     filters = [Exercise.deleted_at.is_(None)]
@@ -45,6 +45,9 @@ async def list_exercises(page: int = Query(1, ge=1), size: int = Query(20, ge=1,
         except ValueError: pass
     if skill:
         filters.append(Exercise.skill_tags.any(skill))
+    if course:
+        # Course slug filter, used by the "Practise this chapter" links.
+        filters.append(Exercise.course_id.in_(select(Course.id).where(Course.slug == course)))
     query = select(Exercise).where(*filters)
     total = (await db.execute(select(func.count(Exercise.id)).where(*filters))).scalar() or 0
     result = await db.execute(query.order_by(Exercise.display_order, Exercise.title).offset((page - 1) * size).limit(size))

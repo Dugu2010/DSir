@@ -637,3 +637,37 @@ export interface ActivityResponse {
   tz_offset_minutes: number;
   days: ActivityDay[];
 }
+
+// ── Revision sheets ──
+
+export interface RevisionSheetItem {
+  kind: "point" | "formula";
+  text: string;
+}
+
+export interface RevisionSheetSection {
+  heading: string;
+  items: RevisionSheetItem[];
+}
+
+export interface RevisionSheetSummary {
+  id: string;
+  course_id: string;
+  course_slug: string;
+  course_title: string;
+  subject: string;
+  module_id: string;
+  module_slug: string;
+  module_title: string;
+  module_order: number;
+  title: string;
+  summary: string;
+  tags: string[];
+  section_count: number;
+  item_count: number;
+  headings: string[];
+}
+
+export interface RevisionSheetDetail extends RevisionSheetSummary {
+  sections: RevisionSheetSection[];
+}

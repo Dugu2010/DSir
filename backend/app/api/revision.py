@@ -5,10 +5,11 @@ from app.database import get_db
 from app.models import (
     Flashcard, FlashcardReview, FlashcardStatus,
     KnowledgeTopic, UserKnowledge, Lesson,
+    ContentStatus, Course, Module, RevisionSheet,
 )
 from app.schemas import (
     FlashcardCreate, FlashcardResponse, FlashcardReviewSubmit,
-    PaginatedResponse,
+    PaginatedResponse, RevisionSheetDetail, RevisionSheetSummary,
 )
 from app.utils.deps import get_current_active_user
 from app.models import User
@@ -236,3 +237,91 @@ async def get_revision_stats(
         "average_ease_factor": round(float(ease_result.scalar() or 2.5), 2),
         "average_stability": round(float(stability_result.scalar() or 0), 2),
     }
+
+
+# ── Revision sheets ─────────────────────────────────────────────
+# Sheets are shared content: there is no per-user state, so every logged-in
+# learner sees the same published sheets. They are written by
+# ``python -m app.seed_revision_sheets`` and tagged ``revision-sheet``.
+
+def _subject_name(course_title: str) -> str:
+    """Short subject name from a course title ('CBSE Class 11 Accountancy — Full Course')."""
+    head = course_title.split("—")[0].strip()
+    for prefix in ("CBSE Class 12", "CBSE Class 11", "CBSE"):
+        if head.startswith(prefix):
+            head = head[len(prefix):].strip(" -–")
+            break
+    return head or course_title
+
+
+def _sheet_query():
+    # Only sheets of live, published courses and live modules are visible.
+    return (
+        select(
+            RevisionSheet,
+            Course.slug,
+            Course.title,
+            Module.slug,
+            Module.title,
+            Module.display_order,
+        )
+        .join(Course, Course.id == RevisionSheet.course_id)
+        .join(Module, Module.id == RevisionSheet.module_id)
+        .where(
+            Course.status == ContentStatus.PUBLISHED,
+            Course.deleted_at.is_(None),
+            Module.deleted_at.is_(None),
+        )
+    )
+
+
+def _summary(sheet: RevisionSheet, course_slug: str, course_title: str, module_slug: str, module_title: str, module_order: int) -> dict:
+    sections = sheet.sections or []
+    return {
+        "id": sheet.id,
+        "course_id": sheet.course_id,
+        "course_slug": course_slug,
+        "course_title": course_title,
+        "subject": _subject_name(course_title),
+        "module_id": sheet.module_id,
+        "module_slug": module_slug,
+        "module_title": module_title,
+        "module_order": module_order,
+        "title": sheet.title,
+        "summary": sheet.summary or "",
+        "tags": list(sheet.tags or []),
+        "section_count": len(sections),
+        "item_count": sheet.item_count or 0,
+        "headings": [section.get("heading", "") for section in sections],
+    }
+
+
+@router.get("/sheets", response_model=list[RevisionSheetSummary])
+async def list_revision_sheets(
+    course: str | None = Query(default=None, description="Course slug to filter by (e.g. cbse-class-11-accountancy)"),
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """All revision sheets for the live subjects, or for one course slug."""
+    query = _sheet_query()
+    if course:
+        query = query.where(Course.slug == course)
+    query = query.order_by(Course.title, Module.display_order, Module.title)
+    rows = (await db.execute(query)).all()
+    return [_summary(*row) for row in rows]
+
+
+@router.get("/sheets/{sheet_id}", response_model=RevisionSheetDetail)
+async def get_revision_sheet(
+    sheet_id: UUID,
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """One revision sheet with its full sections and items."""
+    row = (await db.execute(_sheet_query().where(RevisionSheet.id == sheet_id))).first()
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Revision sheet not found")
+    sheet = row[0]
+    data = _summary(*row)
+    data["sections"] = sheet.sections or []
+    return data
