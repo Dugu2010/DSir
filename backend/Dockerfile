@@ -21,4 +21,4 @@ USER appuser
 
 EXPOSE 8000
 
-CMD ["/bin/sh", "-c", "gunicorn app.main:app --workers ${WORKERS:-1} --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:${PORT:-8000} --timeout 120"]
+CMD ["/bin/sh", "-c", "python -m app.migrate && python -m app.seed && python -m app.seed_classroom && python -m app.seed_curriculum && gunicorn app.main:app --workers ${WORKERS:-1} --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:${PORT:-8000} --timeout 120"]
