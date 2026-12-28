@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { quizzes } from "@/lib/api";
@@ -8,11 +9,14 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { PageLoader, ErrorState } from "@/components/ui/States";
 import {
-  ChevronLeft, CheckCircle, XCircle, Trophy, ClipboardList, Timer, Lock,
+  ChevronLeft, ChevronRight, CheckCircle, XCircle, Trophy, Timer, Lock,
+  Flag, LayoutGrid, RotateCcw, ArrowRight, Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 import type { QuizResult } from "@/lib/types";
+
+const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 function formatClock(totalSeconds: number) {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -40,10 +44,14 @@ export default function QuizPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [flagged, setFlagged] = useState<Set<string>>(new Set());
+  const [currentIdx, setCurrentIdx] = useState(0);
   const [result, setResult] = useState<QuizResult | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [reviewLoading, setReviewLoading] = useState(false);
+  const [showCorrect, setShowCorrect] = useState(false);
 
   // Per-question timing: time accrues to whichever question the learner is
   // currently working on, and is flushed on submission.
@@ -85,7 +93,8 @@ export default function QuizPage() {
       setResult(data);
       queryClient.invalidateQueries({ queryKey: ["quiz", params.id] });
       queryClient.invalidateQueries({ queryKey: ["quizzes"] });
-      if (data.passed) toast.success(`Passed! Score: ${data.score}% 🎉`);
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      if (data.passed) toast.success(`Passed! Score: ${data.score}%`);
       else toast.error(`Score: ${data.score}% — need ${quiz?.passing_score}% to pass.`);
     },
     onError: (err: unknown) => {
@@ -111,6 +120,7 @@ export default function QuizPage() {
     activeSinceRef.current = Date.now();
     questionSecondsRef.current = {};
     autoSubmittedRef.current = false;
+    setCurrentIdx(0);
   }, [attempt, quiz]);
 
   const secondsLeft = attempt?.expires_at
@@ -121,18 +131,33 @@ export default function QuizPage() {
     : 0;
   const timeIsUp = secondsLeft !== null && secondsLeft <= 0;
 
-  const collectQuestionTimes = () => {
-    const times = { ...questionSecondsRef.current };
-    const active = activeQuestionRef.current;
-    if (active) {
-      times[active] = (times[active] ?? 0) + (Date.now() - activeSinceRef.current) / 1000;
+  const flushTiming = () => {
+    const previous = activeQuestionRef.current;
+    if (previous) {
+      questionSecondsRef.current[previous] =
+        (questionSecondsRef.current[previous] ?? 0) + (Date.now() - activeSinceRef.current) / 1000;
     }
+    activeSinceRef.current = Date.now();
+  };
+
+  const collectQuestionTimes = () => {
+    flushTiming();
     return Object.fromEntries(
-      Object.entries(times).map(([questionId, seconds]) => [
+      Object.entries(questionSecondsRef.current).map(([questionId, seconds]) => [
         questionId,
         Math.max(1, Math.round(seconds)),
-      ]),
+      ])
     );
+  };
+
+  const goToQuestion = (index: number) => {
+    if (!quiz) return;
+    const nextIdx = Math.max(0, Math.min(quiz.questions.length - 1, index));
+    flushTiming();
+    activeQuestionRef.current = quiz.questions[nextIdx]?.id ?? null;
+    setCurrentIdx(nextIdx);
+    setPaletteOpen(false);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const submitAnswers = () => {
@@ -172,40 +197,41 @@ export default function QuizPage() {
     return <PageLoader label="Loading quiz..." />;
   }
 
-  const selectAnswer = (questionId: string, optionId: string, multiple: boolean) => {
+  const isExam = quiz.kind === "mock_exam";
+  const backHref = isExam ? "/exams" : "/quizzes";
+  const backLabel = isExam ? "Mock exams" : "Quizzes";
+
+  const selectAnswer = (questionId: string, optionId: string) => {
     if (timeIsUp) return;
     if (activeQuestionRef.current !== questionId) {
-      const previous = activeQuestionRef.current;
-      if (previous) {
-        questionSecondsRef.current[previous] =
-          (questionSecondsRef.current[previous] ?? 0) +
-          (Date.now() - activeSinceRef.current) / 1000;
-      }
+      flushTiming();
       activeQuestionRef.current = questionId;
-      activeSinceRef.current = Date.now();
     }
-    setAnswers((prev) => {
-      if (multiple) {
-        const current = (prev[questionId] as string[]) || [];
-        const next = current.includes(optionId)
-          ? current.filter((id) => id !== optionId)
-          : [...current, optionId];
-        return { ...prev, [questionId]: next };
-      }
-      return { ...prev, [questionId]: optionId };
+    setAnswers((prev) => ({ ...prev, [questionId]: optionId }));
+  };
+
+  const toggleFlag = (questionId: string) => {
+    setFlagged((prev) => {
+      const next = new Set(prev);
+      if (next.has(questionId)) next.delete(questionId);
+      else next.add(questionId);
+      return next;
     });
   };
 
-  const allAnswered = quiz.questions.every((q) => {
-    const a = answers[q.id];
-    return Array.isArray(a) ? a.length > 0 : !!a;
-  });
+  const answeredCount = quiz.questions.filter((q) => !!answers[q.id]).length;
+  const allAnswered = answeredCount === quiz.questions.length;
 
   const handleRetake = () => {
     setResult(null);
     setAnswers({});
+    setFlagged(new Set());
+    setCurrentIdx(0);
+    setShowCorrect(false);
+    setPaletteOpen(false);
     questionSecondsRef.current = {};
     activeQuestionRef.current = null;
+    activeSinceRef.current = Date.now();
     autoSubmittedRef.current = false;
     timingAttemptRef.current = null;
     queryClient.removeQueries({ queryKey: ["quiz-attempt", params.id] });
@@ -223,171 +249,248 @@ export default function QuizPage() {
     }
   };
 
-  // Results view
+  const topBar = (
+    <header className="sticky top-0 z-30 flex h-14 flex-shrink-0 items-center gap-2 border-b border-border bg-surface px-3 sm:px-4">
+      <Link
+        href={backHref}
+        className="rounded-full p-2 text-ink-secondary transition-colors hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
+        aria-label={`Back to ${backLabel.toLowerCase()}`}
+        title={`Back to ${backLabel.toLowerCase()}`}
+      >
+        <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+      </Link>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-ink">{quiz.title}</p>
+        <p className="truncate text-[11px] text-ink-tertiary">
+          {isExam ? "Mock exam" : "Quiz"} · pass {quiz.passing_score}%
+        </p>
+      </div>
+    </header>
+  );
+
+  // ── Results view ────────────────────────────────────────────────
   if (result) {
     const attemptsLeft = result.attempts_remaining;
-    return (
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 text-center px-6 py-10">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-          <div className={cn(
-            "h-16 w-16 rounded-xl border flex items-center justify-center mx-auto mb-4",
-            result.passed
-              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
-              : "border-red-500/30 bg-red-500/10 text-red-500",
-          )}>
-            {result.passed ? <Trophy className="h-8 w-8" /> : <XCircle className="h-8 w-8" />}
-          </div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-            {"// "}Assessment graded
-          </p>
-          <h1 className="font-display text-3xl font-medium text-ink mt-2">
-            {result.passed ? "You passed." : "Not quite yet."}
-          </h1>
-          <p className="text-ink-secondary mt-1">{quiz.title}</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 mt-6">
-            <div>
-              <p className="text-3xl font-display font-medium text-coral-500 tabular-nums">{result.score}%</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary mt-1">Score</p>
-            </div>
-            <div>
-              <p className="text-3xl font-display font-medium text-ink tabular-nums">{result.correct_answers}/{result.total_questions}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary mt-1">Correct</p>
-            </div>
-            <div>
-              <p className="text-3xl font-display font-medium text-amber-500 tabular-nums">{result.xp_earned}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary mt-1">XP earned</p>
-            </div>
-            <div>
-              <p className="text-3xl font-display font-medium text-ink tabular-nums">{formatClock(result.duration_seconds)}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary mt-1">Time taken</p>
-            </div>
-          </div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary mt-4">
-            Attempt {result.attempt_number}
-            {quiz.max_attempts ? ` of ${quiz.max_attempts}` : ""} · Best {result.best_score}%
-            {attemptsLeft === 0 ? " · no attempts left" : ""}
-          </p>
-          {result.xp_earned === 0 && (
-            <p className="text-xs text-ink-tertiary mt-1 max-w-md mx-auto">
-              No new XP this time — retakes only award XP when you beat your best score.
-            </p>
-          )}
-          <div className="flex flex-wrap justify-center gap-3 mt-8">
-            <Button
-              variant="outline"
-              onClick={handleRetake}
-              disabled={attemptsLeft === 0}
-              title={attemptsLeft === 0 ? "You've used every attempt for this quiz." : undefined}
-            >
-              {attemptsLeft === 0 ? "No Attempts Left" : "Retake Quiz"}
-            </Button>
-            <Button onClick={() => router.push("/quizzes")}>Back to Quizzes</Button>
-          </div>
-          {attemptsLeft !== null && attemptsLeft > 0 && (
-            <p className="text-xs text-ink-tertiary mt-3">
-              {attemptsLeft} {attemptsLeft === 1 ? "attempt" : "attempts"} remaining
-            </p>
-          )}
-        </div>
+    const feedback = result.feedback ?? [];
+    const wrong = feedback.filter((item) => !item.correct);
+    const right = feedback.filter((item) => item.correct);
 
-        {result.feedback && result.feedback.length > 0 && (
-          <div className="space-y-3 text-left">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400">
-              {"// "}Post-attempt review
+    return (
+      <div className="min-h-[100dvh] bg-surface-secondary dark:bg-night-600">
+        {topBar}
+        <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+          <Card padding="lg" className="relative overflow-hidden text-center">
+            <span
+              className={cn(
+                "mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl",
+                result.passed
+                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+              )}
+              aria-hidden="true"
+            >
+              {result.passed ? <Trophy className="h-7 w-7" /> : <RotateCcw className="h-7 w-7" />}
+            </span>
+            <h1 className="font-display text-3xl font-medium tracking-tight text-ink">
+              {result.passed ? "You passed" : "Not quite yet"}
+            </h1>
+            <p className="mt-1 text-sm text-ink-secondary">{quiz.title}</p>
+
+            <div className="mt-6 flex flex-wrap items-end justify-center gap-x-10 gap-y-4">
+              <div>
+                <p className={cn("font-display text-5xl font-medium leading-none tabular-nums", result.passed ? "text-emerald-700 dark:text-emerald-400" : "text-coral-700 dark:text-coral-400")}>
+                  {result.score}%
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">Score</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl font-medium leading-none text-ink tabular-nums">
+                  {result.correct_answers}/{result.total_questions}
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">Correct</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl font-medium leading-none text-ink tabular-nums">+{result.xp_earned}</p>
+                <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">XP earned</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl font-medium leading-none text-ink tabular-nums">{formatClock(result.duration_seconds)}</p>
+                <p className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">Time</p>
+              </div>
+            </div>
+
+            <p className="mt-5 text-xs text-ink-tertiary">
+              Attempt {result.attempt_number}
+              {quiz.max_attempts ? ` of ${quiz.max_attempts}` : ""} · Best {result.best_score}%
+              {attemptsLeft === 0 ? " · no attempts left" : ""}
             </p>
-            <h2 className="font-display text-xl font-medium text-ink">Review your answers</h2>
-            <p className="text-sm text-ink-secondary -mt-2">
-              The explanations below are shown only after you submit.
-            </p>
-            {result.feedback.map((item, index) => {
-              const question = quiz.questions.find((q) => q.id === item.question_id);
-              const correctOptions = (question?.options ?? []).filter((option) =>
-                item.correct_option_ids.includes(option.id),
-              );
-              const spent = result.question_times?.[item.question_id];
-              return (
-                <Card
-                  key={item.question_id}
-                  padding="md"
-                  className={cn(
-                    "border",
-                    item.correct
-                      ? "border-emerald-500/30"
-                      : "border-red-500/30",
-                  )}
+            {result.xp_earned === 0 && (
+              <p className="mx-auto mt-1 max-w-md text-xs text-ink-tertiary">
+                No new XP this time. Retakes award XP when you beat your best score.
+              </p>
+            )}
+
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
+              <Button
+                variant="outline"
+                onClick={handleRetake}
+                disabled={attemptsLeft === 0}
+                title={attemptsLeft === 0 ? "You have used every attempt for this quiz." : undefined}
+                leftIcon={<RotateCcw className="h-4 w-4" />}
+              >
+                {attemptsLeft === 0 ? "No attempts left" : "Retake quiz"}
+              </Button>
+              {wrong.length > 0 ? (
+                <Link
+                  href="/practice"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600 active:scale-[0.98]"
                 >
-                  <div className="flex items-start gap-3">
-                    {item.correct ? (
-                      <CheckCircle className="h-5 w-5 text-emerald-500 shrink-0 mt-0.5" aria-label="Correct" />
-                    ) : (
-                      <XCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" aria-label="Incorrect" />
-                    )}
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="text-sm font-medium text-ink break-words">
-                          {index + 1}. {item.question}
-                        </p>
-                        {typeof spent === "number" && (
-                          <span
-                            className="text-[11px] text-ink-tertiary whitespace-nowrap shrink-0 flex items-center gap-1"
-                            title="Time spent on this question"
-                            aria-label={`Time spent on this question: ${formatSpent(spent)}`}
-                          >
-                            <Timer className="h-3 w-3" /> {formatSpent(spent)}
-                          </span>
+                  Practice what you missed <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              ) : (
+                <Button onClick={() => router.push(backHref)} rightIcon={<ArrowRight className="h-4 w-4" />}>
+                  Back to {backLabel.toLowerCase()}
+                </Button>
+              )}
+            </div>
+            {wrong.length > 0 && (
+              <button
+                type="button"
+                onClick={() => router.push(backHref)}
+                className="mt-4 text-sm font-medium text-ink-secondary underline decoration-border underline-offset-4 hover:text-ink"
+              >
+                Back to {backLabel.toLowerCase()}
+              </button>
+            )}
+          </Card>
+
+          {feedback.length > 0 && (
+            <section aria-labelledby="review-heading" className="space-y-3">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <h2 id="review-heading" className="font-display text-2xl font-medium tracking-tight text-ink">
+                    Review your answers
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    {right.length} correct · {wrong.length} to review
+                  </p>
+                </div>
+              </div>
+
+              {/* Missed questions first */}
+              {wrong.map((item, index) => {
+                const question = quiz.questions.find((q) => q.id === item.question_id);
+                const correctOptions = (question?.options ?? []).filter((option) => item.correct_option_ids.includes(option.id));
+                const spent = result.question_times?.[item.question_id];
+                return (
+                  <Card key={item.question_id} padding="md" className="border-red-500/25 dark:border-red-500/25">
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-red-500/10 text-xs font-semibold text-red-700 dark:text-red-400">
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="text-[15px] font-medium leading-relaxed text-ink">{item.question}</p>
+                          {typeof spent === "number" && (
+                            <span className="flex flex-shrink-0 items-center gap-1 whitespace-nowrap text-[11px] text-ink-tertiary" title="Time spent on this question">
+                              <Clock className="h-3 w-3" aria-hidden="true" /> {formatSpent(spent)}
+                            </span>
+                          )}
+                        </div>
+                        {correctOptions.length > 0 && (
+                          <p className="text-sm text-emerald-800 dark:text-emerald-300">
+                            <span className="font-medium">Correct answer:</span> {correctOptions.map((option) => option.content).join(", ")}
+                          </p>
+                        )}
+                        {item.selected_option_ids.length === 0 && (
+                          <p className="text-xs text-ink-tertiary">You left this question unanswered.</p>
+                        )}
+                        {item.explanation && (
+                          <p className="text-sm leading-relaxed text-ink-secondary">{item.explanation}</p>
                         )}
                       </div>
-                      {!item.correct && correctOptions.length > 0 && (
-                        <p className="text-sm text-emerald-700 dark:text-emerald-400 break-words">
-                          Correct answer: {correctOptions.map((option) => option.content).join(", ")}
-                        </p>
-                      )}
-                      {!item.correct && item.selected_option_ids.length === 0 && (
-                        <p className="text-xs text-ink-tertiary">You left this question unanswered.</p>
-                      )}
-                      {item.explanation && (
-                        <p className="text-sm text-ink-secondary leading-relaxed break-words">
-                          {item.explanation}
-                        </p>
-                      )}
                     </div>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
-        )}
+                  </Card>
+                );
+              })}
+
+              {right.length > 0 && (
+                <div className="rounded-2xl border border-border bg-surface">
+                  <button
+                    type="button"
+                    onClick={() => setShowCorrect((v) => !v)}
+                    aria-expanded={showCorrect}
+                    className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                      <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      {right.length} correct {right.length === 1 ? "answer" : "answers"}
+                    </span>
+                    <span className="text-xs font-medium text-coral-700 dark:text-coral-400">
+                      {showCorrect ? "Hide" : "Show"}
+                    </span>
+                  </button>
+                  {showCorrect && (
+                    <div className="space-y-4 border-t border-border px-5 py-4">
+                      {right.map((item) => {
+                        const question = quiz.questions.find((q) => q.id === item.question_id);
+                        const correctOptions = (question?.options ?? []).filter((option) => item.correct_option_ids.includes(option.id));
+                        const spent = result.question_times?.[item.question_id];
+                        return (
+                          <div key={item.question_id} className="flex items-start gap-3">
+                            <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="text-sm font-medium leading-relaxed text-ink">{item.question}</p>
+                              {correctOptions.length > 0 && (
+                                <p className="text-sm text-ink-secondary">{correctOptions.map((option) => option.content).join(", ")}</p>
+                              )}
+                              {item.explanation && (
+                                <p className="text-sm leading-relaxed text-ink-secondary">{item.explanation}</p>
+                              )}
+                              {typeof spent === "number" && (
+                                <p className="text-[11px] text-ink-tertiary">Time: {formatSpent(spent)}</p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+        </main>
       </div>
     );
   }
 
-  // No attempts left, or the limit was hit between page load and start.
+  // ── No attempts left ────────────────────────────────────────────
   if (!quiz.can_attempt || errorStatus(attemptError) === 409) {
     return (
-      <div className="max-w-2xl mx-auto">
-        <Card padding="lg" className="text-center space-y-4">
-          <div className="h-16 w-16 rounded-xl border border-border dark:border-white/10 bg-surface-secondary dark:bg-white/5 flex items-center justify-center mx-auto">
-            <Lock className="h-8 w-8 text-ink-tertiary" />
-          </div>
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-tertiary">{"// "}Attempt quota exhausted</p>
-            <h1 className="font-display text-2xl font-medium text-ink mt-1">No attempts left</h1>
-            <p className="text-sm text-ink-secondary mt-1">
-              {quiz.title}
+      <div className="min-h-[100dvh] bg-surface-secondary dark:bg-night-600">
+        {topBar}
+        <main className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
+          <Card padding="lg" className="space-y-4 text-center">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-tertiary text-ink-tertiary" aria-hidden="true">
+              <Lock className="h-7 w-7" />
+            </span>
+            <div>
+              <h1 className="font-display text-2xl font-medium text-ink">No attempts left</h1>
+              <p className="mt-1 text-sm text-ink-secondary">{quiz.title}</p>
+            </div>
+            <p className="mx-auto max-w-md text-sm text-ink-secondary">
+              You have used all {quiz.max_attempts ?? quiz.attempts_used} attempts for this quiz.
+              {quiz.best_score > 0 && ` Your best score is ${quiz.best_score}%.`}
             </p>
-          </div>
-          <p className="text-sm text-ink-secondary max-w-md mx-auto">
-            You&apos;ve used all {quiz.max_attempts ?? quiz.attempts_used} attempts for this quiz.
-            {quiz.best_score > 0 && ` Your best score is ${quiz.best_score}%.`}
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Button variant="outline" onClick={handleReviewLast} loading={reviewLoading}>
-              Review Last Attempt
-            </Button>
-            <Button onClick={() => router.push("/quizzes")}>Back to Quizzes</Button>
-          </div>
-        </Card>
+            <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+              <Button variant="outline" onClick={handleReviewLast} loading={reviewLoading} leftIcon={<RotateCcw className="h-4 w-4" />}>
+                Review last attempt
+              </Button>
+              <Button onClick={() => router.push(backHref)}>Back to {backLabel.toLowerCase()}</Button>
+            </div>
+          </Card>
+        </main>
       </div>
     );
   }
@@ -405,148 +508,218 @@ export default function QuizPage() {
     return <PageLoader label="Starting attempt..." />;
   }
 
-  return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-28">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => router.back()}
-          className="p-2 rounded-lg text-ink-tertiary hover:text-ink hover:bg-surface-tertiary dark:hover:bg-white/5"
-          aria-label="Go back"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-          — Assessment // Quiz runner —
-        </p>
-      </div>
+  // ── Exam mode ───────────────────────────────────────────────────
+  const currentQuestion = quiz.questions[Math.min(currentIdx, quiz.questions.length - 1)];
+  const isFirst = currentIdx === 0;
+  const isLast = currentIdx >= quiz.questions.length - 1;
+  const currentSelected = answers[currentQuestion.id];
 
-      <header className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-        <div className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary flex items-center gap-1.5">
-                <ClipboardList className="h-3.5 w-3.5 text-coral-500" /> Timed assessment
-              </p>
-              <h1 className="font-display text-xl sm:text-2xl font-medium text-ink mt-2 leading-snug">
-                {quiz.title}
-              </h1>
-              {quiz.description && (
-                <p className="text-sm text-ink-secondary mt-1 max-w-2xl">{quiz.description}</p>
-              )}
-            </div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400 border border-coral-500/30 bg-coral-500/5 rounded-full px-3 py-1 shrink-0 tabular-nums">
-              Pass {quiz.passing_score}%
-            </span>
-          </div>
-        </div>
-        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-border dark:bg-white/10 border-t border-border dark:border-white/10">
-          <div className="bg-surface dark:bg-night-500 px-4 py-3">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">Attempt</dt>
-            <dd className="text-sm text-ink mt-0.5 tabular-nums">
-              {attempt.attempts_used + 1}
-              {attempt.max_attempts ? ` of ${attempt.max_attempts}` : ""}
-            </dd>
-          </div>
-          <div className="bg-surface dark:bg-night-500 px-4 py-3">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">
-              {secondsLeft !== null ? "Remaining" : "Elapsed"}
-            </dt>
-            <dd
+  const palette = (
+    <div className="rounded-2xl border border-border bg-surface p-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm font-medium text-ink">Questions</p>
+        <span className="text-xs tabular-nums text-ink-tertiary">{answeredCount} of {quiz.questions.length} answered</span>
+      </div>
+      <div className="grid grid-cols-6 gap-1.5">
+        {quiz.questions.map((q, i) => {
+          const answered = !!answers[q.id];
+          const isFlagged = flagged.has(q.id);
+          const isCurrent = i === currentIdx;
+          return (
+            <button
+              key={q.id}
+              type="button"
+              onClick={() => goToQuestion(i)}
+              aria-label={`Question ${i + 1}${answered ? ", answered" : ", not answered"}${isFlagged ? ", flagged" : ""}`}
+              aria-current={isCurrent ? "true" : undefined}
               className={cn(
-                "text-sm mt-0.5 tabular-nums font-mono",
-                secondsLeft !== null && secondsLeft <= 60 ? "text-red-600 dark:text-red-400" : "text-ink",
+                "relative flex h-9 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors",
+                answered
+                  ? "bg-coral-500 text-white hover:bg-coral-600"
+                  : "bg-surface-secondary text-ink-secondary ring-1 ring-inset ring-border hover:text-ink dark:bg-white/[0.04]",
+                isFlagged && !answered && "ring-amber-400 text-amber-700 dark:text-amber-300",
+                isCurrent && "ring-2 ring-ink ring-offset-2 ring-offset-surface dark:ring-white"
               )}
             >
-              {secondsLeft !== null ? formatClock(secondsLeft) : formatClock(elapsedSeconds)}
-            </dd>
-          </div>
-          <div className="bg-surface dark:bg-night-500 px-4 py-3">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">Record</dt>
-            <dd className="text-sm text-ink mt-0.5 tabular-nums">
-              {attempt.best_score > 0 ? `Best ${attempt.best_score}%` : "No record"}
-            </dd>
-          </div>
-          <div className="bg-surface dark:bg-night-500 px-4 py-3">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">Progress</dt>
-            <dd className="text-sm text-ink mt-0.5 tabular-nums">
-              {Object.keys(answers).length} of {quiz.questions.length} answered
-            </dd>
-          </div>
-        </dl>
-      </header>
-
-      {timeIsUp && (
-        <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-2">
-          <Timer className="h-4 w-4" /> Time&apos;s up — submitting your answers.
-        </p>
-      )}
-
-      <div className="space-y-4">
-        {quiz.questions.map((q, idx) => {
-          // Current question types all have exactly one correct option. Only
-          // multi-select types (not present in the enum yet) would allow more.
-          const multiple = false;
-          const selected = answers[q.id];
-          const isSelected = (oid: string) =>
-            multiple ? (selected as string[] || []).includes(oid) : selected === oid;
-          return (
-            <Card key={q.id} padding="md">
-              <div className="flex items-start gap-3 mb-4">
-                <span className="h-7 w-7 rounded-md border border-coral-500/30 bg-coral-500/10 text-coral-600 dark:text-coral-400 flex items-center justify-center font-mono text-[11px] flex-shrink-0 tabular-nums">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-ink leading-relaxed break-words">{q.content}</p>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary mt-1">
-                    {q.points} pts · Choose one answer
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-2 sm:pl-10">
-                {q.options.map((opt) => (
-                  <button
-                    key={opt.id}
-                    onClick={() => selectAnswer(q.id, opt.id, multiple)}
-                    disabled={timeIsUp}
-                    className={cn(
-                      "w-full text-left px-4 py-3 rounded-lg border transition-colors text-sm",
-                      isSelected(opt.id)
-                        ? "border-coral-500 bg-coral-50 dark:bg-coral-500/10 text-ink font-medium"
-                        : "border-border dark:border-white/10 text-ink-secondary hover:border-coral-400/60 hover:bg-surface-secondary dark:hover:bg-white/5",
-                      timeIsUp && "opacity-60 cursor-not-allowed",
-                    )}
-                  >
-                    <span className="flex items-center gap-2">
-                      {isSelected(opt.id) ? <CheckCircle className="h-4 w-4 text-coral-500 shrink-0" /> : <span className="h-4 w-4 rounded-full border border-ink-tertiary/40 shrink-0" />}
-                      <span className="break-words">{opt.content}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </Card>
+              {i + 1}
+              {isFlagged && (
+                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-surface" aria-hidden="true" />
+              )}
+            </button>
           );
         })}
       </div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-tertiary">
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-coral-500" aria-hidden="true" /> Answered</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-400" aria-hidden="true" /> Flagged</span>
+        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm ring-1 ring-inset ring-border" aria-hidden="true" /> To do</span>
+      </div>
+    </div>
+  );
 
-      <div className="fixed bottom-0 inset-x-0 lg:left-64 bg-surface/90 dark:bg-night-500/90 backdrop-blur-xl border-t border-border dark:border-white/5 p-4">
-        <div className="max-w-3xl mx-auto pb-[env(safe-area-inset-bottom)]">
-          <div className="h-1 rounded-full bg-surface-tertiary dark:bg-white/10 overflow-hidden mb-3" aria-hidden="true">
-            <div
-              className="h-full bg-coral-500 transition-all"
-              style={{ width: `${Math.round((Object.keys(answers).length / quiz.questions.length) * 100)}%` }}
-            />
+  return (
+    <div className="flex min-h-[100dvh] flex-col bg-surface-secondary dark:bg-night-600">
+      {topBar}
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pb-40 pt-5 sm:px-6 lg:pb-32">
+        {timeIsUp && (
+          <p className="mb-4 flex items-center gap-2 rounded-xl border border-red-500/25 bg-red-500/[0.07] px-4 py-2.5 text-sm text-red-800 dark:text-red-300" role="status">
+            <Timer className="h-4 w-4" aria-hidden="true" /> Time is up. Submitting your answers now.
+          </p>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+          <section className="min-w-0">
+            {/* Exam header line */}
+            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-secondary">
+              <span className="flex items-center gap-1.5">
+                <Timer className="h-4 w-4 text-coral-600 dark:text-coral-400" aria-hidden="true" />
+                {secondsLeft !== null ? (
+                  <strong className={cn("font-semibold tabular-nums", secondsLeft <= 60 ? "text-red-600 dark:text-red-400" : "text-ink")}>
+                    {formatClock(secondsLeft)} left
+                  </strong>
+                ) : (
+                  <span className="tabular-nums">{formatClock(elapsedSeconds)} elapsed</span>
+                )}
+              </span>
+              <span className="text-ink-tertiary">
+                Attempt {attempt.attempts_used + 1}{attempt.max_attempts ? ` of ${attempt.max_attempts}` : ""}
+              </span>
+              {attempt.best_score > 0 && <span className="text-ink-tertiary">Best so far {attempt.best_score}%</span>}
+              <button
+                type="button"
+                onClick={() => setPaletteOpen((v) => !v)}
+                aria-expanded={paletteOpen}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-ink-secondary ring-1 ring-inset ring-border lg:hidden"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" /> Questions
+              </button>
+            </div>
+
+            {paletteOpen && <div className="mb-4 lg:hidden">{palette}</div>}
+
+            {/* Question card */}
+            <Card padding="md" className="min-h-[320px]">
+              <div data-quiz-question={currentQuestion.id}>
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-coral-700 dark:text-coral-400">
+                      Question {currentIdx + 1} of {quiz.questions.length}
+                    </p>
+                    <p className="mt-1 text-xs text-ink-tertiary">
+                      {currentQuestion.points} {currentQuestion.points === 1 ? "mark" : "marks"} · choose one answer
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleFlag(currentQuestion.id)}
+                    aria-pressed={flagged.has(currentQuestion.id)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                      flagged.has(currentQuestion.id)
+                        ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
+                        : "text-ink-secondary ring-1 ring-inset ring-border hover:text-ink"
+                    )}
+                  >
+                    <Flag className={cn("h-3.5 w-3.5", flagged.has(currentQuestion.id) && "fill-current")} aria-hidden="true" />
+                    {flagged.has(currentQuestion.id) ? "Flagged" : "Flag for later"}
+                  </button>
+                </div>
+
+                <p className="text-[17px] font-medium leading-relaxed text-ink sm:text-lg">{currentQuestion.content}</p>
+
+                <div className="mt-5 space-y-2.5">
+                  {currentQuestion.options.map((opt, optIdx) => {
+                    const selected = currentSelected === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-quiz-option
+                        onClick={() => selectAnswer(currentQuestion.id, opt.id)}
+                        disabled={timeIsUp}
+                        aria-pressed={selected}
+                        className={cn(
+                          "flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left text-[15px] leading-relaxed transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                          selected
+                            ? "border-coral-500 bg-coral-500/[0.07] font-medium text-ink ring-1 ring-coral-500"
+                            : "border-border text-ink-secondary hover:border-coral-300 hover:bg-surface-secondary/60 hover:text-ink dark:hover:border-coral-500/40"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-xs font-semibold",
+                            selected
+                              ? "bg-coral-500 text-white"
+                              : "bg-surface-secondary text-ink-tertiary ring-1 ring-inset ring-border"
+                          )}
+                          aria-hidden="true"
+                        >
+                          {LETTERS[optIdx] ?? optIdx + 1}
+                        </span>
+                        <span className="min-w-0 flex-1 break-words">{opt.content}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </Card>
+          </section>
+
+          {/* Palette (desktop) */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-20">{palette}</div>
+          </aside>
+        </div>
+      </div>
+
+      {/* Bottom action bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+        <div className="mx-auto max-w-5xl px-4 py-3 sm:px-6">
+          <div className="mb-2 flex items-center gap-3 sm:hidden">
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-tertiary dark:bg-white/10" aria-hidden="true">
+              <div className="h-full rounded-full bg-coral-500 transition-all" style={{ width: `${Math.round((answeredCount / quiz.questions.length) * 100)}%` }} />
+            </div>
+            <span className="flex-shrink-0 text-xs tabular-nums text-ink-tertiary">
+              {answeredCount}/{quiz.questions.length} answered
+            </span>
           </div>
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary tabular-nums">
-              {Object.keys(answers).length}/{quiz.questions.length} answered
-            </p>
+          <div className="flex items-center gap-2">
+            <div className="hidden flex-1 items-center gap-3 sm:flex">
+              <div className="h-1.5 max-w-[220px] flex-1 overflow-hidden rounded-full bg-surface-tertiary dark:bg-white/10" aria-hidden="true">
+                <div className="h-full rounded-full bg-coral-500 transition-all" style={{ width: `${Math.round((answeredCount / quiz.questions.length) * 100)}%` }} />
+              </div>
+              <span className="flex-shrink-0 text-xs tabular-nums text-ink-tertiary">
+                {answeredCount} of {quiz.questions.length} answered
+              </span>
+            </div>
             <Button
+              variant="outline"
+              size="sm"
+              onClick={() => goToQuestion(currentIdx - 1)}
+              disabled={isFirst}
+              leftIcon={<ChevronLeft className="h-4 w-4" />}
+              aria-label="Previous question"
+            >
+              <span className="hidden sm:inline">Previous</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => goToQuestion(currentIdx + 1)}
+              disabled={isLast}
+              rightIcon={<ChevronRight className="h-4 w-4" />}
+              aria-label="Next question"
+            >
+              <span className="hidden sm:inline">Next</span>
+            </Button>
+            <Button
+              size="sm"
               onClick={submitAnswers}
               loading={submitMutation.isPending}
-              disabled={!allAnswered && !timeIsUp}
+              disabled={(!allAnswered && !timeIsUp) || submitMutation.isPending}
+              title={!allAnswered && !timeIsUp ? "Answer every question to submit, or use Flag to come back" : undefined}
             >
-              {timeIsUp ? "Submit Answers" : "Submit Quiz"}
+              Submit Quiz
             </Button>
           </div>
         </div>

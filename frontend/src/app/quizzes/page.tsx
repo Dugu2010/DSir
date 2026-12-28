@@ -1,147 +1,193 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { quizzes } from "@/lib/api";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Segmented } from "@/components/ui/Tabs";
 import { PageLoader, EmptyState, ErrorState } from "@/components/ui/States";
-import { ClipboardList, ArrowRight } from "lucide-react";
+import { ClipboardList, ArrowRight, Timer, GraduationCap } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { QuizListItem } from "@/lib/types";
 
+const SUBJECT_ORDER = [
+  "cbse-class-11-accountancy",
+  "cbse-class-11-business-studies",
+  "cbse-class-11-economics",
+  "cbse-class-11-english-core",
+  "cbse-class-11-computer-science",
+];
+
+const SUBJECT_LABEL: Record<string, string> = {
+  "cbse-class-11-accountancy": "Accountancy",
+  "cbse-class-11-business-studies": "Business Studies",
+  "cbse-class-11-economics": "Economics",
+  "cbse-class-11-english-core": "English Core",
+  "cbse-class-11-computer-science": "Computer Science",
+};
+
+function moduleOrder(title: string) {
+  const match = title.match(/^Module\s+(\d+)/i);
+  return match ? Number(match[1]) : 999;
+}
+
+function QuizCard({ quiz }: { quiz: QuizListItem }) {
+  return (
+    <li>
+      <Link
+        href={`/quizzes/${quiz.id}`}
+        className="group flex h-full min-w-0 flex-col rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-coral-300 dark:hover:border-coral-500/40"
+      >
+        {quiz.course_title && (
+          <p className="mb-1.5 line-clamp-1 text-[11px] font-medium uppercase tracking-[0.12em] text-coral-700 dark:text-coral-400">
+            {quiz.course_title}
+          </p>
+        )}
+        <h3 className="font-display text-lg font-medium leading-snug text-ink transition-colors group-hover:text-coral-700 dark:group-hover:text-coral-400">
+          {quiz.title}
+        </h3>
+        {quiz.description && (
+          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-secondary">{quiz.description}</p>
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border pt-3.5 text-xs text-ink-tertiary">
+          <span className="tabular-nums">{quiz.question_count} questions</span>
+          <span className="tabular-nums">Pass {quiz.passing_score}%</span>
+          <span className="flex items-center gap-1 tabular-nums">
+            <Timer className="h-3.5 w-3.5" aria-hidden="true" />
+            {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} min` : "Untimed"}
+          </span>
+          <span className="ml-auto inline-flex items-center gap-1 font-medium text-coral-700 transition-all group-hover:gap-2 dark:text-coral-400">
+            Start quiz <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
 export default function QuizzesPage() {
+  const [subject, setSubject] = useState("all");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["quizzes"],
     queryFn: () => quizzes.list(),
   });
 
-  if (isLoading) return <PageLoader label="Loading quizzes..." />;
-  if (error || !data) {
-    return (
-      <ErrorState
-        title="Couldn't load quizzes"
-        description="Check your connection and try again."
-        onRetry={() => refetch()}
-      />
-    );
-  }
+  const allItems: QuizListItem[] = data?.items ?? [];
+  // Only current CBSE subjects belong here; archived tracks (for example the
+  // retired Python course) stay out of the catalog.
+  const items = useMemo(
+    () =>
+      allItems
+        .filter((quiz) => {
+          const slug = quiz.course_slug || "";
+          return SUBJECT_ORDER.includes(slug);
+        })
+        .sort((a, b) => {
+          const sa = SUBJECT_ORDER.indexOf(a.course_slug || "");
+          const sb = SUBJECT_ORDER.indexOf(b.course_slug || "");
+          return sa - sb || moduleOrder(a.title) - moduleOrder(b.title) || a.title.localeCompare(b.title);
+        }),
+    [allItems]
+  );
 
-  const items: QuizListItem[] = data.items;
-  const totalQuestions = items.reduce((sum, quiz) => sum + quiz.question_count, 0);
-  const averagePass = items.length
-    ? Math.round(items.reduce((sum, quiz) => sum + quiz.passing_score, 0) / items.length)
-    : 0;
-  const timedQuizzes = items.filter((quiz) => !!quiz.time_limit_minutes).length;
+  const subjectOptions = useMemo(() => {
+    const present = SUBJECT_ORDER.filter((slug) => items.some((quiz) => quiz.course_slug === slug));
+    return [
+      { value: "all", label: "All subjects", count: items.length },
+      ...present.map((slug) => ({
+        value: slug,
+        label: SUBJECT_LABEL[slug],
+        count: items.filter((quiz) => quiz.course_slug === slug).length,
+      })),
+    ];
+  }, [items]);
+
+  const visible = subject === "all" ? items : items.filter((quiz) => quiz.course_slug === subject);
+  const groups = SUBJECT_ORDER.filter((slug) => visible.some((quiz) => quiz.course_slug === slug)).map((slug) => ({
+    slug,
+    label: SUBJECT_LABEL[slug],
+    quizzes: visible.filter((quiz) => quiz.course_slug === slug),
+  }));
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-      <header className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-        <div className="p-6 md:p-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-            {"// "}No. 05 · Assessments &amp; benchmarks
-          </p>
-          <h1 className="font-display text-3xl md:text-5xl font-medium tracking-tight leading-[1.08] text-ink mt-3">
-            Quizzes &amp; Skill{" "}
-            <span className="italic text-coral-600 dark:text-coral-400">Benchmarks.</span>
-          </h1>
-          <p className="text-ink-secondary mt-3 max-w-2xl">
-            Test your knowledge under a fixed clock. Attempts are limited, and retakes only earn XP
-            when you beat your best score.
-          </p>
+    <div className="mx-auto max-w-4xl space-y-7">
+      <PageHeader
+        title="Quizzes"
+        description="Short tests to check what you remember. Each one is marked at once, and you can review every answer."
+      >
+        <div className="mt-5 flex flex-wrap items-center gap-2" role="group" aria-label="Assessment type">
+          <Link
+            href="/quizzes"
+            aria-current="page"
+            className="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1.5 text-sm font-medium text-white"
+          >
+            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" /> Quizzes
+          </Link>
+          <Link
+            href="/exams"
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium text-ink-secondary ring-1 ring-inset ring-border transition-colors hover:text-ink hover:ring-coral-300 dark:hover:ring-coral-500/40"
+          >
+            <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" /> Mock exams
+          </Link>
         </div>
-        {items.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border dark:bg-white/10 border-t border-border dark:border-white/10">
-            {[
-              { label: "Catalog", value: `${items.length}`, suffix: "quizzes" },
-              { label: "Depth", value: `${totalQuestions}`, suffix: "questions" },
-              { label: "Pass mark", value: `${averagePass}%`, suffix: "average" },
-              { label: "Timed", value: `${timedQuizzes}`, suffix: `of ${items.length}` },
-            ].map((stat) => (
-              <div key={stat.label} className="bg-surface dark:bg-night-500 px-5 py-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary">
-                  {stat.label}
-                </p>
-                <p className="font-display text-2xl font-medium text-ink mt-1 tabular-nums">
-                  {stat.value}
-                </p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">
-                  {stat.suffix}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </header>
+      </PageHeader>
 
-      {items.length === 0 ? (
+      {isLoading ? (
+        <PageLoader label="Loading quizzes..." />
+      ) : error || !data ? (
+        <ErrorState title="Couldn't load quizzes" description="Check your connection and try again." onRetry={() => refetch()} />
+      ) : items.length === 0 ? (
         <EmptyState
           title="No quizzes yet"
           description="Quizzes will appear here once they're published."
-          icon={<ClipboardList className="h-8 w-8" />}
+          icon={<ClipboardList className="h-5 w-5" />}
         />
       ) : (
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary">
-              {"// "}All assessments
-            </p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary">
-              {String(items.length).padStart(2, "0")} tracks
-            </p>
-          </div>
-          <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 divide-y divide-border dark:divide-white/10 overflow-hidden">
-            {items.map((quiz, index) => (
-              <Link
-                key={quiz.id}
-                href={`/quizzes/${quiz.id}`}
-                className="group grid gap-4 p-5 sm:p-6 sm:grid-cols-[1fr_auto] sm:items-start hover:bg-surface-secondary dark:hover:bg-white/[0.03] transition-colors"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400">
-                      Track // {String(index + 1).padStart(2, "0")}
+        <>
+          <Segmented ariaLabel="Filter by subject" options={subjectOptions} value={subject} onChange={setSubject} />
+
+          {groups.length === 0 ? (
+            <EmptyState
+              title="No quizzes in this subject yet"
+              description="Pick another subject, or try a mock exam."
+              icon={<ClipboardList className="h-5 w-5" />}
+            />
+          ) : (
+            <div className="space-y-8">
+              {groups.map((group) => (
+                <section key={group.slug} aria-labelledby={`quizzes-${group.slug}`}>
+                  <div className="mb-3 flex items-baseline justify-between gap-3">
+                    <h2 id={`quizzes-${group.slug}`} className={cn("font-display text-xl font-medium text-ink")}>
+                      {group.label}
+                    </h2>
+                    <span className="text-xs text-ink-tertiary">
+                      {group.quizzes.length} {group.quizzes.length === 1 ? "quiz" : "quizzes"}
                     </span>
-                    {quiz.course_title && (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary truncate">
-                        {quiz.course_title}
-                      </span>
-                    )}
                   </div>
-                  <h3 className="font-display text-lg sm:text-xl font-medium text-ink leading-snug group-hover:text-coral-700 dark:group-hover:text-coral-400 transition-colors">
-                    {quiz.title}
-                  </h3>
-                  {quiz.description && (
-                    <p className="text-sm text-ink-secondary mt-1 line-clamp-2">{quiz.description}</p>
+                  <ul className="grid gap-3 sm:grid-cols-2">
+                    {(subject === "all" && !expanded[group.slug] ? group.quizzes.slice(0, 4) : group.quizzes).map((quiz) => (
+                      <QuizCard key={quiz.id} quiz={quiz} />
+                    ))}
+                  </ul>
+                  {subject === "all" && group.quizzes.length > 4 && (
+                    <div className="mt-3 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={() => setExpanded((prev) => ({ ...prev, [group.slug]: !prev[group.slug] }))}
+                        aria-expanded={!!expanded[group.slug]}
+                        className="rounded-full px-4 py-2 text-sm font-medium text-coral-700 transition-colors hover:bg-coral-500/10 dark:text-coral-400"
+                      >
+                        {expanded[group.slug] ? "Show fewer" : `Show all ${group.quizzes.length} ${group.label} quizzes`}
+                      </button>
+                    </div>
                   )}
-                  <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4">
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">Length</dt>
-                      <dd className="text-sm text-ink mt-0.5 tabular-nums">{quiz.question_count} questions</dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">Timer</dt>
-                      <dd className="text-sm text-ink mt-0.5 tabular-nums">
-                        {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} min` : "Untimed"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">Pass mark</dt>
-                      <dd className="text-sm text-ink mt-0.5 tabular-nums">{quiz.passing_score}%</dd>
-                    </div>
-                    <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">Quota</dt>
-                      <dd className="text-sm text-ink mt-0.5 tabular-nums">
-                        {quiz.max_attempts ? `${quiz.max_attempts} attempts` : "Unlimited"}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-                <span className="inline-flex items-center gap-1.5 self-end sm:self-center font-mono text-[11px] uppercase tracking-[0.14em] text-coral-600 dark:text-coral-400 group-hover:gap-2.5 transition-all shrink-0">
-                  Start quiz <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
+                </section>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
