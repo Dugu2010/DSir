@@ -232,3 +232,53 @@ Fixes made from this check (all light mode; dark values kept):
 - Dark mode was not re-screenshotted in this pass; the changed classes keep their previous dark values (`dark:` overrides) except the rounded focus outline on course and practice card links, which now follows the card corners in both modes.
 - Hover and focus were checked on the listed targets only (plus the landing, auth and footer links). Other pages keep the shared tokens (coral-600 outline, coral-600 button/input rings) but were not forced through this script.
 - Still open from earlier passes: 12-week heatmap, revision/formula sheets, real LLM answers, Admin AI Import upload, companion overlay, sandbox emoji font.
+
+---
+
+# Fourth pass — 12-week study activity heatmap on `/progress` (2026-12-28)
+
+## Backend: `GET /api/v1/progress/activity?weeks=12&tz_offset_minutes=0`
+
+- Auth required (401 without a token). `weeks` 1–26 (default 12), `tz_offset_minutes` −720..840 (east positive).
+- 84 day entries: 12 whole Monday-to-Sunday weeks ending with the current week; days after today are `is_future` and always zero. Fields: `date`, `lessons_completed`, `practice_answered`, `quiz_attempts`, `minutes_studied`, `level` (0–4), `is_today`, `is_future`.
+- Real sources only: `lesson_progress.completed_at` (is_completed), `submissions.submitted_at`, `quiz_attempts.completed_at` (status not `in_progress`). Minutes = quiz `duration_seconds` + `lesson_progress.time_spent_seconds` (by `updated_at`), rounded to the nearest minute; an estimate, and the card says so.
+- `level` from items done that day: 0 → 0, 1–2 → 1, 3–5 → 2, 6–9 → 3, ≥10 → 4.
+- No schema change, so no Alembic migration.
+
+## Tests
+
+`backend/tests/test_progress_activity.py` — 16 tests, all passing; full suite **307 passed**:
+
+| Test | Checks |
+|---|---|
+| `test_window_is_whole_monday_to_sunday_weeks_ending_with_today` / `..._monday_and_of_a_sunday` | 12 columns Mon–Sun, 84 days, stable within a week |
+| `test_local_date_shifts_across_midnight...` / `..._naive_database_datetimes` | +330 and −300 offsets, 23:30 / 00:30 boundary, naive rows read as UTC |
+| `test_utc_window_covers_exactly_the_local_days` | window starts/ends at local midnight |
+| `test_heat_level_thresholds`, `test_build_activity_sums_counts_minutes_and_flags`, `..._by_local_day_not_utc_day`, `..._drops_rows_outside_the_grid`, `..._clamps_offset_and_weeks` | level scale, per-day sums, minutes rounding, local-day bucketing, 12-week cut-off |
+| `test_activity_requires_authentication` | 401 |
+| `test_empty_history_returns_twelve_weeks_of_honest_zeros` | fresh learner: 84 contiguous days, all zeros, one `is_today`, correct `is_future` |
+| `test_a_few_days_of_real_rows_are_counted_per_day` | lesson + quiz day (1 lesson, 1 quiz, 35 min, level 1), time-only day (5 min, level 0), 3 practice answers (level 2), in-progress quiz not counted, nothing outside those days |
+| `test_timezone_day_boundary_moves_an_event_to_the_learner_day` | answer at 00:30 IST lands on the IST day with `tz_offset_minutes=330` and on the UTC day with `0` |
+| `test_activity_is_private_to_the_logged_in_learner` | another learner sees zeros |
+| `test_activity_weeks_and_offset_are_validated` | 422 for weeks 0 / 27 / text and offsets ±beyond range; `weeks=13` → 91 days |
+
+## Frontend and QA results
+
+- `frontend/src/components/progress/ActivityHeatmap.tsx` on `/progress`; `npx tsc --noEmit` 0, `npm run build` exit 0.
+- `artifacts/qa/heatmap.py`: **83/83** (`artifacts/qa/heatmap.json`) at dark and light × 1440 / 834 / 390: theme applied, 12 columns, one cell per past day (future days blank), 5-swatch legend, hover tooltip with the real numbers (`2 lessons · 8 practice · 2 quizzes`, `120 min studied`), honest `No activity` label, focus tooltip, ArrowRight moves a week, no console errors, no failed API calls, no overflow; layout shift 0 px with a 1.2 s delayed API.
+- Crawl `run_qa.py`: 69 records, all 200, 0 console errors, 0 failed calls, 0 overflow. Journeys `journeys.py`: 11/11. `light_mode.py`: 183/183. `light_states.py`: 59/59.
+
+Screenshots (`artifacts/qa/shots/heatmap/`), all viewed:
+
+| File | What it shows |
+|---|---|
+| `heatmap_dark_desktop.png`, `heatmap_dark_tablet.png`, `heatmap_dark_mobile.png` | 12×7 grid, empty days as faint panes, coral ramp, legend, note |
+| `heatmap_light_desktop.png`, `heatmap_light_tablet.png`, `heatmap_light_mobile.png` | same in light: beige empty days, coral ramp from coral-200 to coral-600, all text legible |
+| `heatmap_{dark,light}_{desktop,tablet,mobile}_tooltip.png` | tooltip on hover over the level-4 day: date line, items, minutes; opens below the top-row cell |
+
+The screenshot account (`qa.heatmap.*@example.com`, deleted after the run) had rows written in the app's own tables on past days so every level appears. Real activity from `light_mode.py`'s account shows the same card with "1 active day" and one coral square for today (`artifacts/qa/shots/light/desktop__progress.png`).
+
+## Not verified
+
+- Intensity levels were seen with QA fixture rows, not with twelve weeks of a real learner's history.
+- Chromium only. Touch devices get no hover tooltip and no tap-to-open tooltip was added; the aria-label still carries the numbers.

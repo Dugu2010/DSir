@@ -1,0 +1,421 @@
+{
+  "total": 83,
+  "passed": 83,
+  "checks": [
+    {
+      "step": "API: 84 days returned",
+      "ok": true,
+      "detail": "84 days"
+    },
+    {
+      "step": "API: level 4 day",
+      "ok": true,
+      "detail": "{'date': '2026-12-14', 'lessons_completed': 2, 'practice_answered': 8, 'quiz_attempts': 2, 'minutes_studied': 120, 'level': 4, 'is_today': False, 'is_future': False}"
+    },
+    {
+      "step": "API: level 3 day",
+      "ok": true,
+      "detail": "{'date': '2026-12-19', 'lessons_completed': 2, 'practice_answered': 4, 'quiz_attempts': 0, 'minutes_studied': 60, 'level': 3, 'is_today': False, 'is_future': False}"
+    },
+    {
+      "step": "API: level 1 day",
+      "ok": true,
+      "detail": "{'date': '2026-12-26', 'lessons_completed': 1, 'practice_answered': 0, 'quiz_attempts': 1, 'minutes_studied': 30, 'level': 1, 'is_today': False, 'is_future': False}"
+    },
+    {
+      "step": "[dark/desktop] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/desktop] page status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[dark/desktop] no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/desktop] one cell per past/current day",
+      "ok": true,
+      "detail": "78 cells, 6 future days blank"
+    },
+    {
+      "step": "[dark/desktop] 12 week columns, 7 days down",
+      "ok": true,
+      "detail": "12 columns"
+    },
+    {
+      "step": "[dark/desktop] legend has 5 swatches",
+      "ok": true,
+      "detail": "5 swatches"
+    },
+    {
+      "step": "[dark/desktop] level-4 cell has an accessible label",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026: 2 lessons completed, 8 practice answers, 2 quiz attempts, 120 min studied"
+    },
+    {
+      "step": "[dark/desktop] hover tooltip shows day and numbers",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 |  | 2 lessons \u00b7 8 practice \u00b7 2 quizzes |  | 120 min studied"
+    },
+    {
+      "step": "[dark/desktop] empty day is honest",
+      "ok": true,
+      "detail": "Fri, 25 Dec 2026: No activity"
+    },
+    {
+      "step": "[dark/desktop] focus tooltip visible",
+      "ok": true,
+      "detail": "tooltip_count=1"
+    },
+    {
+      "step": "[dark/desktop] arrow key moves to the same weekday next week",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 -> Mon, 21 Dec 2026"
+    },
+    {
+      "step": "[dark/desktop] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/desktop] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/tablet] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/tablet] page status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[dark/tablet] no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/tablet] one cell per past/current day",
+      "ok": true,
+      "detail": "78 cells, 6 future days blank"
+    },
+    {
+      "step": "[dark/tablet] 12 week columns, 7 days down",
+      "ok": true,
+      "detail": "12 columns"
+    },
+    {
+      "step": "[dark/tablet] legend has 5 swatches",
+      "ok": true,
+      "detail": "5 swatches"
+    },
+    {
+      "step": "[dark/tablet] level-4 cell has an accessible label",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026: 2 lessons completed, 8 practice answers, 2 quiz attempts, 120 min studied"
+    },
+    {
+      "step": "[dark/tablet] hover tooltip shows day and numbers",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 |  | 2 lessons \u00b7 8 practice \u00b7 2 quizzes |  | 120 min studied"
+    },
+    {
+      "step": "[dark/tablet] empty day is honest",
+      "ok": true,
+      "detail": "Fri, 25 Dec 2026: No activity"
+    },
+    {
+      "step": "[dark/tablet] focus tooltip visible",
+      "ok": true,
+      "detail": "tooltip_count=1"
+    },
+    {
+      "step": "[dark/tablet] arrow key moves to the same weekday next week",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 -> Mon, 21 Dec 2026"
+    },
+    {
+      "step": "[dark/tablet] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/tablet] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/mobile] theme active",
+      "ok": true,
+      "detail": "dark_class=True"
+    },
+    {
+      "step": "[dark/mobile] page status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[dark/mobile] no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[dark/mobile] one cell per past/current day",
+      "ok": true,
+      "detail": "78 cells, 6 future days blank"
+    },
+    {
+      "step": "[dark/mobile] 12 week columns, 7 days down",
+      "ok": true,
+      "detail": "12 columns"
+    },
+    {
+      "step": "[dark/mobile] legend has 5 swatches",
+      "ok": true,
+      "detail": "5 swatches"
+    },
+    {
+      "step": "[dark/mobile] level-4 cell has an accessible label",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026: 2 lessons completed, 8 practice answers, 2 quiz attempts, 120 min studied"
+    },
+    {
+      "step": "[dark/mobile] hover tooltip shows day and numbers",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 |  | 2 lessons \u00b7 8 practice \u00b7 2 quizzes |  | 120 min studied"
+    },
+    {
+      "step": "[dark/mobile] empty day is honest",
+      "ok": true,
+      "detail": "Fri, 25 Dec 2026: No activity"
+    },
+    {
+      "step": "[dark/mobile] focus tooltip visible",
+      "ok": true,
+      "detail": "tooltip_count=1"
+    },
+    {
+      "step": "[dark/mobile] arrow key moves to the same weekday next week",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 -> Mon, 21 Dec 2026"
+    },
+    {
+      "step": "[dark/mobile] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[dark/mobile] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/desktop] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/desktop] page status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[light/desktop] no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/desktop] one cell per past/current day",
+      "ok": true,
+      "detail": "78 cells, 6 future days blank"
+    },
+    {
+      "step": "[light/desktop] 12 week columns, 7 days down",
+      "ok": true,
+      "detail": "12 columns"
+    },
+    {
+      "step": "[light/desktop] legend has 5 swatches",
+      "ok": true,
+      "detail": "5 swatches"
+    },
+    {
+      "step": "[light/desktop] level-4 cell has an accessible label",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026: 2 lessons completed, 8 practice answers, 2 quiz attempts, 120 min studied"
+    },
+    {
+      "step": "[light/desktop] hover tooltip shows day and numbers",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 |  | 2 lessons \u00b7 8 practice \u00b7 2 quizzes |  | 120 min studied"
+    },
+    {
+      "step": "[light/desktop] empty day is honest",
+      "ok": true,
+      "detail": "Fri, 25 Dec 2026: No activity"
+    },
+    {
+      "step": "[light/desktop] focus tooltip visible",
+      "ok": true,
+      "detail": "tooltip_count=1"
+    },
+    {
+      "step": "[light/desktop] arrow key moves to the same weekday next week",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 -> Mon, 21 Dec 2026"
+    },
+    {
+      "step": "[light/desktop] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/desktop] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/tablet] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/tablet] page status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[light/tablet] no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/tablet] one cell per past/current day",
+      "ok": true,
+      "detail": "78 cells, 6 future days blank"
+    },
+    {
+      "step": "[light/tablet] 12 week columns, 7 days down",
+      "ok": true,
+      "detail": "12 columns"
+    },
+    {
+      "step": "[light/tablet] legend has 5 swatches",
+      "ok": true,
+      "detail": "5 swatches"
+    },
+    {
+      "step": "[light/tablet] level-4 cell has an accessible label",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026: 2 lessons completed, 8 practice answers, 2 quiz attempts, 120 min studied"
+    },
+    {
+      "step": "[light/tablet] hover tooltip shows day and numbers",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 |  | 2 lessons \u00b7 8 practice \u00b7 2 quizzes |  | 120 min studied"
+    },
+    {
+      "step": "[light/tablet] empty day is honest",
+      "ok": true,
+      "detail": "Fri, 25 Dec 2026: No activity"
+    },
+    {
+      "step": "[light/tablet] focus tooltip visible",
+      "ok": true,
+      "detail": "tooltip_count=1"
+    },
+    {
+      "step": "[light/tablet] arrow key moves to the same weekday next week",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 -> Mon, 21 Dec 2026"
+    },
+    {
+      "step": "[light/tablet] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/tablet] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/mobile] theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[light/mobile] page status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[light/mobile] no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[light/mobile] one cell per past/current day",
+      "ok": true,
+      "detail": "78 cells, 6 future days blank"
+    },
+    {
+      "step": "[light/mobile] 12 week columns, 7 days down",
+      "ok": true,
+      "detail": "12 columns"
+    },
+    {
+      "step": "[light/mobile] legend has 5 swatches",
+      "ok": true,
+      "detail": "5 swatches"
+    },
+    {
+      "step": "[light/mobile] level-4 cell has an accessible label",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026: 2 lessons completed, 8 practice answers, 2 quiz attempts, 120 min studied"
+    },
+    {
+      "step": "[light/mobile] hover tooltip shows day and numbers",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 |  | 2 lessons \u00b7 8 practice \u00b7 2 quizzes |  | 120 min studied"
+    },
+    {
+      "step": "[light/mobile] empty day is honest",
+      "ok": true,
+      "detail": "Fri, 25 Dec 2026: No activity"
+    },
+    {
+      "step": "[light/mobile] focus tooltip visible",
+      "ok": true,
+      "detail": "tooltip_count=1"
+    },
+    {
+      "step": "[light/mobile] arrow key moves to the same weekday next week",
+      "ok": true,
+      "detail": "Mon, 14 Dec 2026 -> Mon, 21 Dec 2026"
+    },
+    {
+      "step": "[light/mobile] no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[light/mobile] no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "layout shift: section height identical before/after data",
+      "ok": true,
+      "detail": "before=328.2 after=328.2"
+    }
+  ]
+}

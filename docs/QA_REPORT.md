@@ -326,7 +326,7 @@ user-data changes; backend code untouched (`pytest -q`: 291 passed).
 
 ### 9.3 Not done / limitations
 
-- **12-week activity heatmap** is not built: there is no daily-history endpoint, only today's goal and recent activity. Showing a grid would mean inventing data.
+- **12-week activity heatmap**: built later, from real data — see section 12.
 - **Revision sheets / formula sheets** are not shown: the backend has no resource of that kind. Library still lists whatever teachers add.
 - **Mock exam auto-submit at expiry and the timed countdown** are implemented but were not waited out in QA; seeded quizzes are untimed, so the red ≤60 s state was not seen with real data.
 - **Real LLM answers** were not tested (no provider key); the tutor replied with its built-in fallback.
@@ -380,3 +380,34 @@ Frontend only; dark-mode colours unchanged.
 - `npx tsc --noEmit` 0 errors; `npm run build` exit 0.
 
 **Not verified:** dark mode was not re-screenshotted (changed classes keep their dark values); hover/focus was scripted on the listed targets only.
+
+## 12. Study activity heatmap on `/progress` (2026-12-28)
+
+A GitHub-style 12-week grid, fed only by rows the app already writes.
+
+**Backend**
+- New `GET /api/v1/progress/activity?weeks=12&tz_offset_minutes=0` (auth required). `weeks` 1–26, `tz_offset_minutes` −720..840 (east positive, the browser sends `-new Date().getTimezoneOffset()`), so days split at the learner's midnight.
+- One entry per day for 12 whole Monday-to-Sunday weeks (84 days; the last column is the current week, days after today are flagged `is_future`). Each day: `date`, `lessons_completed`, `practice_answered`, `quiz_attempts`, `minutes_studied`, `level` (0–4), `is_today`, `is_future`.
+- Sources: `lesson_progress.completed_at` (completed lessons), `submissions.submitted_at` (practice answers), `quiz_attempts.completed_at` where status is not `in_progress`, and recorded seconds for minutes: quiz `duration_seconds` + `lesson_progress.time_spent_seconds` of lessons last updated that day, rounded to the nearest minute. Minutes are an estimate (lesson time is stored once per lesson) and the card says so.
+- Intensity: items = lessons + practice answers + quiz attempts; 0 → 0, 1–2 → 1, 3–5 → 2, 6–9 → 3, ≥10 → 4. No new column or table, so no Alembic migration.
+- Code: `backend/app/services/activity.py` (pure calendar and bucket logic), `backend/app/api/progress.py`, `ActivityDay` / `ActivityResponse` schemas, router in `app/main.py`.
+
+**Frontend**
+- `frontend/src/components/progress/ActivityHeatmap.tsx` on `/progress` between the streak cards and Topics. 12 week columns, 7 day rows (Mon–Sun), weekday labels, month labels, 5-swatch legend, "N active days".
+- Honest days: a day without rows is a visible empty square with "No activity"; future days are blank and are not counted. 1 square = 1 day.
+- Tooltip on hover and on keyboard focus: full date, items (`2 lessons · 8 practice · 2 quizzes`) and `120 min studied`. It opens below the cell for the top rows and above for the bottom rows, so it never covers the heading. Cells are buttons with full spoken labels; the grid is one tab stop and arrow keys / Home / End move between days.
+- Colours: level 0 `surface-tertiary` (light) / `white/6%` (dark); levels 1–4 `coral-200, 300, 400, 600` in light and `coral-500` at 25/45/70/100% in dark.
+- Loading shows the same 12×7 skeleton, so the card height does not change when data arrives (measured: 0 px shift with a 1.2 s delayed API).
+
+**Verification**
+- `pytest -q`: **307 passed** (16 new in `backend/tests/test_progress_activity.py`: empty history, a few days of rows, timezone day boundary at local midnight, auth required, privacy between learners, parameter validation; pure tests cover the week window, offset shifts, thresholds and clamping).
+- `npx tsc --noEmit`: 0 errors. `npm run build`: exit 0.
+- Crawl (`run_qa.py`): 69 page/viewport records, all 200, 0 console errors, 0 failed API calls, 0 horizontal overflow (includes `/progress` at 1440 and 390).
+- Journeys (`journeys.py`): 11/11.
+- `light_mode.py`: 183/183 (includes `/progress` at 1440 / 834 / 390 with the text contrast audit; the new legend, labels and note meet AA). `light_states.py`: 59/59.
+- New `artifacts/qa/heatmap.py` (real build + real API + local Postgres): **83/83** — 6 theme × viewport passes check theme applied, 12 columns, one cell per past/current day, 5-swatch legend, hover tooltip text with the real numbers, honest empty-day label, focus tooltip, arrow-key move, no console errors, no failed API calls, no horizontal overflow; plus the layout-shift measurement. Screenshots: `artifacts/qa/shots/heatmap/heatmap_{dark,light}_{desktop,tablet,mobile}.png` and `..._tooltip.png`.
+  For the screenshots only, a throwaway account `qa.heatmap.*@example.com` gets rows in the app's own tables on past days (deleted at the end of the run) so every intensity level is visible; the endpoint reads nothing else.
+
+**Looked at:** the six clean card shots and the tooltip shots in dark and light at 1440, 834 and 390, and the full `/progress` page in light at 1440 from `light_mode.py`. The grid reads clearly in light mode: beige empty days, a clear coral ramp, the legend and the note are legible; in dark the empty days are faint panes and the coral ramp stays distinct.
+
+**Not verified:** intensity levels were shown with QA fixture rows, not with twelve weeks of a real learner's history; real browsers were Chromium only; touch users get the aria-label but no hover tooltip (no tap-to-open tooltip was added).
