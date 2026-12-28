@@ -1,0 +1,358 @@
+{
+  "results": [
+    {
+      "group": "landing",
+      "target": "light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "group": "landing",
+      "target": "header_signup_primary: hover",
+      "ok": true,
+      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_header_signup_primary_hover.png"
+    },
+    {
+      "group": "landing",
+      "target": "header_signup_primary: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_header_signup_primary_focus.png"
+    },
+    {
+      "group": "landing",
+      "target": "hero_browse_secondary: hover",
+      "ok": true,
+      "detail": "changed=['borderColor'] text_contrast=17.67 need=4.5 shot=states_hero_browse_secondary_hover.png"
+    },
+    {
+      "group": "landing",
+      "target": "hero_browse_secondary: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_hero_browse_secondary_focus.png"
+    },
+    {
+      "group": "landing",
+      "target": "faq_row: hover",
+      "ok": true,
+      "detail": "changed=['borderColor'] text_contrast=17.67 need=4.5 shot=states_faq_row_hover.png"
+    },
+    {
+      "group": "landing",
+      "target": "faq_row: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_faq_row_focus.png"
+    },
+    {
+      "group": "landing",
+      "target": "footer_link: hover",
+      "ok": true,
+      "detail": "changed=['color', 'outlineColor'] text_contrast=5.5 need=4.5"
+    },
+    {
+      "group": "landing",
+      "target": "footer_link: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3"
+    },
+    {
+      "group": "auth",
+      "target": "login_email_input: hover",
+      "ok": true,
+      "detail": "changed=['borderColor'] text_contrast=17.67 need=4.5 shot=states_login_email_input_hover.png"
+    },
+    {
+      "group": "auth",
+      "target": "login_email_input: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=3.76 need=3 shot=states_login_email_input_focus.png"
+    },
+    {
+      "group": "auth",
+      "target": "login_primary_button: hover",
+      "ok": true,
+      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_login_primary_button_hover.png"
+    },
+    {
+      "group": "auth",
+      "target": "login_primary_button: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=3.76 need=3 shot=states_login_primary_button_focus.png"
+    },
+    {
+      "group": "auth",
+      "target": "login_create_link: hover",
+      "ok": true,
+      "detail": "changed=['textDecoration'] text_contrast=5.5 need=4.5 shot=states_login_create_link_hover.png"
+    },
+    {
+      "group": "auth",
+      "target": "login_create_link: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_login_create_link_focus.png"
+    },
+    {
+      "group": "nav",
+      "target": "sidebar_item: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'color', 'outlineColor'] text_contrast=15.25 need=4.5 shot=states_sidebar_item_hover.png"
+    },
+    {
+      "group": "nav",
+      "target": "sidebar_item: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_sidebar_item_focus.png"
+    },
+    {
+      "group": "buttons",
+      "target": "primary_start_studying: hover",
+      "ok": true,
+      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_primary_start_studying_hover.png"
+    },
+    {
+      "group": "buttons",
+      "target": "primary_start_studying: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=4.06 need=3 shot=states_primary_start_studying_focus.png"
+    },
+    {
+      "group": "buttons",
+      "target": "outline_start_quiz: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor'] text_contrast=5.27 need=4.5 shot=states_outline_start_quiz_hover.png"
+    },
+    {
+      "group": "buttons",
+      "target": "outline_start_quiz: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=4.06 need=3 shot=states_outline_start_quiz_focus.png"
+    },
+    {
+      "group": "cards",
+      "target": "course_card: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor'] text_contrast=16.36 need=4.5 shot=states_course_card_hover.png"
+    },
+    {
+      "group": "cards",
+      "target": "course_card: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_course_card_focus.png"
+    },
+    {
+      "group": "buttons",
+      "target": "secondary_filters: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor'] text_contrast=4.91 need=4.5 shot=states_secondary_filters_hover.png"
+    },
+    {
+      "group": "buttons",
+      "target": "secondary_filters: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=3.76 need=3 shot=states_secondary_filters_focus.png"
+    },
+    {
+      "group": "lesson",
+      "target": "topbar_lessons_button: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'color', 'outlineColor'] text_contrast=15.25 need=4.5 shot=states_topbar_lessons_button_hover.png"
+    },
+    {
+      "group": "lesson",
+      "target": "topbar_lessons_button: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_topbar_lessons_button_focus.png"
+    },
+    {
+      "group": "buttons",
+      "target": "outline_mark_complete: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor'] text_contrast=5.27 need=4.5 shot=states_outline_mark_complete_hover.png"
+    },
+    {
+      "group": "buttons",
+      "target": "outline_mark_complete: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=4.06 need=3 shot=states_outline_mark_complete_focus.png"
+    },
+    {
+      "group": "buttons",
+      "target": "primary_next_step: hover",
+      "ok": true,
+      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_primary_next_step_hover.png"
+    },
+    {
+      "group": "buttons",
+      "target": "primary_next_step: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=4.06 need=3 shot=states_primary_next_step_focus.png"
+    },
+    {
+      "group": "lesson",
+      "target": "lesson_step_row: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'color', 'outlineColor'] text_contrast=15.25 need=4.5 shot=states_lesson_step_row_hover.png"
+    },
+    {
+      "group": "lesson",
+      "target": "lesson_step_row: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_lesson_step_row_focus.png"
+    },
+    {
+      "group": "practice",
+      "target": "filter_pill: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'color', 'outlineColor'] text_contrast=15.25 need=4.5 shot=states_filter_pill_hover.png"
+    },
+    {
+      "group": "practice",
+      "target": "filter_pill: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_filter_pill_focus.png"
+    },
+    {
+      "group": "cards",
+      "target": "practice_card: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor'] text_contrast=16.36 need=4.5 shot=states_practice_card_hover.png"
+    },
+    {
+      "group": "cards",
+      "target": "practice_card: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_practice_card_focus.png"
+    },
+    {
+      "group": "practice",
+      "target": "answer_box: hover",
+      "ok": true,
+      "detail": "changed=nothing text_contrast=17.67 need=4.5 (hover optional for a text box) shot=states_answer_box_hover.png"
+    },
+    {
+      "group": "practice",
+      "target": "answer_box: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=3.76 need=3 shot=states_answer_box_focus.png"
+    },
+    {
+      "group": "buttons",
+      "target": "primary_submit_answer: hover",
+      "ok": true,
+      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_primary_submit_answer_hover.png"
+    },
+    {
+      "group": "buttons",
+      "target": "primary_submit_answer: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=3.76 need=3 shot=states_primary_submit_answer_focus.png"
+    },
+    {
+      "group": "cards",
+      "target": "flashcard_front: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor'] text_contrast=16.36 need=4.5 shot=states_flashcard_front_hover.png"
+    },
+    {
+      "group": "cards",
+      "target": "flashcard_front: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_flashcard_front_focus.png"
+    },
+    {
+      "group": "cards",
+      "target": "flashcard_back: hover",
+      "ok": true,
+      "detail": "changed=['borderColor'] text_contrast=17.67 need=4.5 shot=states_flashcard_back_hover.png"
+    },
+    {
+      "group": "cards",
+      "target": "flashcard_back: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_flashcard_back_focus.png"
+    },
+    {
+      "group": "revision",
+      "target": "rating_good: hover",
+      "ok": true,
+      "detail": "changed=['bg'] text_contrast=4.56 need=4.5 shot=states_rating_good_hover.png"
+    },
+    {
+      "group": "revision",
+      "target": "rating_good: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_rating_good_focus.png"
+    },
+    {
+      "group": "revision",
+      "target": "rating_again: hover",
+      "ok": true,
+      "detail": "changed=['bg'] text_contrast=4.85 need=4.5 shot=states_rating_again_hover.png"
+    },
+    {
+      "group": "revision",
+      "target": "rating_again: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=3.76 need=3 shot=states_rating_again_focus.png"
+    },
+    {
+      "group": "exam",
+      "target": "palette_current: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'color', 'boxShadow', 'outlineColor'] text_contrast=15.68 need=4.5 shot=states_palette_current_hover.png"
+    },
+    {
+      "group": "exam",
+      "target": "palette_current: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_palette_current_focus.png"
+    },
+    {
+      "group": "exam",
+      "target": "palette_todo: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'color', 'boxShadow', 'outlineColor'] text_contrast=15.68 need=4.5 shot=states_palette_todo_hover.png"
+    },
+    {
+      "group": "exam",
+      "target": "palette_todo: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_palette_todo_focus.png"
+    },
+    {
+      "group": "exam",
+      "target": "answer_option: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor', 'color', 'outlineColor'] text_contrast=16.8 need=4.5 shot=states_answer_option_hover.png"
+    },
+    {
+      "group": "exam",
+      "target": "answer_option: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_answer_option_focus.png"
+    },
+    {
+      "group": "exam",
+      "target": "flag_button: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'color', 'boxShadow', 'outlineColor'] text_contrast=15.25 need=4.5 shot=states_flag_button_hover.png"
+    },
+    {
+      "group": "exam",
+      "target": "flag_button: focus",
+      "ok": true,
+      "detail": "focus_visible=True outline 2px rgb(226, 68, 40) contrast=4.06 need=3 shot=states_flag_button_focus.png"
+    },
+    {
+      "group": "exam",
+      "target": "next_button: hover",
+      "ok": true,
+      "detail": "changed=['bg', 'borderColor'] text_contrast=5.24 need=4.5 shot=states_next_button_hover.png"
+    },
+    {
+      "group": "exam",
+      "target": "next_button: focus",
+      "ok": true,
+      "detail": "focus_visible=True ring rgb(226, 68, 40) (box-shadow) contrast=4.02 need=3 shot=states_next_button_focus.png"
+    }
+  ]
+}

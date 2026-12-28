@@ -181,3 +181,54 @@ QA-only quiz: `backend/app/seed_qa_timed.py` (run: `python -m app.seed_qa_timed`
 
 - Between sessions the sandbox cleared `/tmp`, `node_modules` and the Python venvs. The runtime was rebuilt (Postgres via `pgserver`, backend venv, `npm ci`, Playwright Chromium with libraries in `/tmp/clibs`), the database was migrated and seeded again (`alembic upgrade head`, `app.seed`, `app.seed_learning`, `app.seed_curriculum`, `app.seed_classroom`), and the QA timed quiz was reseeded.
 - Because the seed creates new UUIDs, the IDs hard-coded in `artifacts/qa/journeys.py` and `artifacts/qa/light_mode.py` were refreshed to the new rows: numeric exercise `847d9e3d-b2de-4f02-b963-5093948c5936`, English exercise `84fb6f85-fd55-4eb1-87e7-512f4880e43b`, Business Studies Module 1 quiz `6ce8c5ea-08b9-4fa0-8c44-7127843ed212`. All numbers above come from this rebuilt environment on the final build.
+
+
+---
+
+# Third pass — live light-mode timer, hover and focus states (2026-12-28)
+
+## Light-mode timed exam, live (`artifacts/qa/timed_exam.py`, `QA_THEME=light`)
+
+Reseeded the QA-only quiz first: `python -m app.seed_qa_timed` → new id `0ed46aad-f308-4335-9340-0b4b4baa8740` ("QA TEST — 1-minute timed quiz (do not use)", 1 minute, 3 questions, no course, hidden from every list). The same script now takes `QA_THEME=light`: it sets `localStorage.theme = "light"` before every page load, saves `*_light` screenshots and writes `artifacts/qa/timed_exam_light.json`.
+
+**23 / 23 checks passed in light mode** (fresh `qa.timed.*@example.com` users only):
+
+| Check | Result |
+|---|---|
+| Light theme applied at 390 px and 1440 px (`html` has no `dark` class) | PASS |
+| Mobile 390: timer reads `0:59 left`, class `text-red-700`, computed colour `rgb(185, 28, 28)` on page `rgb(247, 244, 237)` = **5.89:1** (AA normal text needs 4.5) | PASS (`timed_exam_red_mobile_light.png`) |
+| Desktop 1440: timer reads `0:59 left`, same red-700, 5.89:1 on the light page | PASS (`timed_exam_red_desktop_light.png`) |
+| Next → Next → Previous moves between Q2 and Q3 and back; flag, palette (`Question 1, answered, flagged`, `Question 2, not answered`, `Question 3, not answered`), palette jump back to Q1, Submit disabled while unanswered | PASS |
+| Countdown ran to 00:00; auto-submit opened the result page after **60.7 s** with exactly one `POST /quizzes/{id}/submit`; result "Attempt 1"; server stored `attempt_number: 1`, `total_questions: 3` | PASS (`timed_exam_result_auto_light.png`) |
+| Attempt 2: answered all 3, flag, Previous / Next, one click on Submit Quiz → one submit request, result "Attempt 2", server `attempt_number: 2` | PASS |
+| Console errors / failed API calls | 0 / 0 |
+
+Screenshots (light): `artifacts/qa/shots/timed_exam_red_desktop_light.png`, `timed_exam_red_mobile_light.png`, `timed_exam_nav_light.png`, `timed_exam_result_auto_light.png`, `timed_exam_result_manual_light.png`.
+
+## Light-mode hover and focus states (`artifacts/qa/light_states.py`)
+
+Real mouse hover and real keyboard-style focus on 59 state checks: desktop 1440, light theme, fresh QA user. Each target is checked for a visible hover change, readable hover text (AA), and a focus indicator of at least 2 px with at least 3:1 contrast against what is next to it. Data: `artifacts/qa/light_states.json`; 56 clipped screenshots: `artifacts/qa/shots/light/states_<target>_{hover,focus}.png`.
+
+Coverage: landing header Sign Up, hero Browse Courses, FAQ row, footer link; login email input, Sign In button, "Create one free" link; sidebar nav item; primary button (Today "Start studying", "Next step", "Submit answer"), outline button ("Start quiz", "Mark Complete", "Next"), secondary ("Filters"); course card, practice card, quiz card, flashcard front and back; lesson top-bar "Lessons", lesson step row in the drawer; practice filter pill and answer box; exam answer option, palette current, palette to-do, Flag button; Revision rating "Good" and "Again".
+
+**Result: 59 / 59 passed.** Every element shows a visible hover change and a focus indicator. Measured focus contrast: 2 px coral-600 outline `rgb(226, 68, 40)` = 3.76:1 on the page and 4.06:1 on a card; focus rings on buttons, inputs and the answer box = 3.76–4.06:1. Lowest non-brand hover text contrast: 4.56 ("Good" rating on hover). White on the coral brand fill stays 4.12:1 on hover (brand fill note, as before).
+
+Fixes made from this check (all light mode; dark values kept):
+
+| Item | Before (light) | After (light) |
+|---|---|---|
+| Global focus outline (nav items, cards, palette, flip card, rating buttons, links) | coral-500, 2.79:1 on the page (below 3:1) | `--coral-focus: 226 68 40` → coral-600, 3.76:1; dark keeps coral-500 |
+| Button focus ring | coral-500 ring, ~2.8–3.0:1 | `ring-coral-600` (3.76–4.06:1); `dark:ring-coral-500` |
+| Input and answer box focus | coral-500 ring with 30% ring on the answer box (nearly invisible) | solid coral-600 ring and border in light; dark keeps its old values |
+| Flashcard flip card hover | no hover style at all | coral-300 border + faint paper tint on the front face, stronger coral border on the back face (light only) |
+| Exam palette "to do" button hover | text colour only | coral-500/10 fill + coral-300 ring (light) |
+| "Flag for later" hover | text colour only | cream fill + stronger ring (light) |
+| FAQ row hover (landing) | none | coral-300 border on the card (light only) |
+| Rating "Good" hover text | 4.37:1 | 4.56:1 (hover fill 15% → 10% in light) |
+| Course and practice card focus outline | square outline around a rounded card | `rounded-2xl` on the link so the outline follows the card |
+
+## Still not verified
+
+- Dark mode was not re-screenshotted in this pass; the changed classes keep their previous dark values (`dark:` overrides) except the rounded focus outline on course and practice card links, which now follows the card corners in both modes.
+- Hover and focus were checked on the listed targets only (plus the landing, auth and footer links). Other pages keep the shared tokens (coral-600 outline, coral-600 button/input rings) but were not forced through this script.
+- Still open from earlier passes: 12-week heatmap, revision/formula sheets, real LLM answers, Admin AI Import upload, companion overlay, sandbox emoji font.

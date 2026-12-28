@@ -26,6 +26,14 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 BASE = "http://127.0.0.1:3000"
 SHOTS = "artifacts/qa/shots"
 ID_FILE = "/tmp/qa_timed_id.txt"
+# QA_THEME=light runs the same flow with the app in LIGHT mode and saves
+# *_light screenshots and timed_exam_light.json.
+THEME = os.environ.get("QA_THEME", "dark")
+LIGHT = THEME == "light"
+SUFFIX = "_light" if LIGHT else ""
+THEME_INIT = "try{localStorage.setItem('theme','light');}catch(e){}" if LIGHT else ""
+# red-700 in light (185,28,28), red-400 in dark (248,113,113)
+EXPECT_RED = [185, 28, 28] if LIGHT else [248, 113, 113]
 VIEWPORTS = [("desktop", 1440, 900), ("mobile", 390, 844)]
 
 steps: list[dict] = []
@@ -62,11 +70,23 @@ def make_user() -> dict:
 
 def timer_state(page) -> dict:
     return page.evaluate(
-        """() => {
+        r"""() => {
           const el = [...document.querySelectorAll('strong')].find(e => /left$/.test(e.textContent.trim()));
           if (!el) return null;
           const cs = getComputedStyle(el);
-          return {text: el.textContent.trim(), color: cs.color, cls: el.className};
+          function parse(c){const m=c.match(/rgba?\(([^)]+)\)/); if(!m) return null;
+            const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);
+            return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1};}
+          function lum({r,g,b}){const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)};
+            return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}
+          let cur = el, bg = null;
+          while(cur && cur.nodeType===1){const c=parse(getComputedStyle(cur).backgroundColor);
+            if(c && c.a>=1){bg=c; break;} cur=cur.parentElement;}
+          const fg = parse(cs.color);
+          let ratio = null;
+          if (bg && fg) { const L1=lum(fg), L2=lum(bg); ratio = Math.round(((Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05))*100)/100; }
+          return {text: el.textContent.trim(), color: cs.color, cls: el.className,
+                  bg: bg ? `rgb(${bg.r}, ${bg.g}, ${bg.b})` : null, ratio};
         }"""
     )
 
@@ -99,7 +119,7 @@ def main() -> None:
         # ── Mobile: red timer state at 390 px ─────────────────────────────
         ctx = browser.new_context(viewport={"width": 390, "height": 844})
         ctx.add_init_script(
-            "localStorage.setItem('access_token', %s);localStorage.setItem('refresh_token', %s);"
+            THEME_INIT + "localStorage.setItem('access_token', %s);localStorage.setItem('refresh_token', %s);"
             % (json.dumps(tokens_mobile["access_token"]), json.dumps(tokens_mobile["refresh_token"]))
         )
         page = ctx.new_page()
@@ -107,18 +127,21 @@ def main() -> None:
         open_lesson(page, BASE + f"/quizzes/{quiz_id}", {"console": [], "failed": []})
         ts = timer_state(page)
         m = parse_rgb(ts["color"]) if ts else [0, 0, 0]
+        dark_m = page.evaluate("document.documentElement.classList.contains('dark')")
+        step(f"mobile 390 ({THEME}): theme applied", dark_m is (not LIGHT), f"dark_class={dark_m}")
         step(
-            "mobile 390: timer is red and counting",
-            bool(ts) and ts["text"].endswith("left") and m[0] > 200 and m[0] > m[1] * 1.8 and m[0] > m[2] * 1.8 and "text-red-700" in ts["cls"],
-            ts,
+            f"mobile 390 ({THEME}): timer is red and readable on its background",
+            bool(ts) and ts["text"].endswith("left") and m == EXPECT_RED and "text-red-700" in ts["cls"]
+            and ts.get("ratio") is not None and ts["ratio"] >= (4.5 if LIGHT else 3.0),
+            f"{ts} ratio={ts.get('ratio') if ts else None} expected_rgb={EXPECT_RED}",
         )
-        page.screenshot(path=os.path.join(SHOTS, "timed_exam_red_mobile.png"))
+        page.screenshot(path=os.path.join(SHOTS, f"timed_exam_red_mobile{SUFFIX}.png"))
         ctx.close()
 
         # ── Desktop: full timed flow ──────────────────────────────────────
         ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         ctx.add_init_script(
-            "localStorage.setItem('access_token', %s);localStorage.setItem('refresh_token', %s);"
+            THEME_INIT + "localStorage.setItem('access_token', %s);localStorage.setItem('refresh_token', %s);"
             % (json.dumps(tokens["access_token"]), json.dumps(tokens["refresh_token"]))
         )
         page = ctx.new_page()
@@ -157,14 +180,17 @@ def main() -> None:
 
         ts = timer_state(page)
         rgb = parse_rgb(ts["color"]) if ts else [0, 0, 0]
+        dark_d = page.evaluate("document.documentElement.classList.contains('dark')")
+        step(f"desktop ({THEME}): theme applied", dark_d is (not LIGHT), f"dark_class={dark_d}")
         step(
-            "desktop: red timer at <=60 s (red-700 in light, red-400 in dark, not grey)",
-            bool(ts) and rgb[0] > 200 and rgb[0] > rgb[1] * 1.8 and rgb[0] > rgb[2] * 1.8 and "text-red-700" in ts["cls"],
-            ts,
+            f"desktop ({THEME}): red timer at <=60 s, AA contrast on its background",
+            bool(ts) and rgb == EXPECT_RED and "text-red-700" in ts["cls"]
+            and ts.get("ratio") is not None and ts["ratio"] >= (4.5 if LIGHT else 3.0),
+            f"{ts} ratio={ts.get('ratio') if ts else None} expected_rgb={EXPECT_RED}",
         )
         mins = ts["text"].split(" ")[0] if ts else ""
         step("timer starts near 1:00", mins.startswith("0:5") or mins == "1:00", ts["text"] if ts else None)
-        page.screenshot(path=os.path.join(SHOTS, "timed_exam_red_desktop.png"))
+        page.screenshot(path=os.path.join(SHOTS, f"timed_exam_red_desktop{SUFFIX}.png"))
 
         # Answer Q1, flag it, walk Next / Next / Previous and read the palette.
         page.locator("[data-quiz-option]").first.click()
@@ -199,7 +225,7 @@ def main() -> None:
         page.get_by_role("button", name="Question 1, answered, flagged").click()
         page.wait_for_timeout(300)
         step("palette jumps back to Q1", "Flagged" in page.inner_text("body"), "flag state shown on Q1")
-        page.screenshot(path=os.path.join(SHOTS, "timed_exam_nav.png"))
+        page.screenshot(path=os.path.join(SHOTS, f"timed_exam_nav{SUFFIX}.png"))
 
         # Let the countdown run out. The page auto-submits at 00:00.
         saw_time_up = False
@@ -216,7 +242,7 @@ def main() -> None:
         step("auto-submit at 00:00 reached the result page", "Review your answers" in body and "Submit Quiz" not in body, f"after {waited}s")
         step("auto-submit made exactly one submit request", len(submits) == 1, submits)
         step("result shows the attempt number", "Attempt 1" in body, body[:200].replace("\n", " | "))
-        page.screenshot(path=os.path.join(SHOTS, "timed_exam_result_auto.png"), full_page=True)
+        page.screenshot(path=os.path.join(SHOTS, f"timed_exam_result_auto{SUFFIX}.png"), full_page=True)
 
         res = api(f"/api/v1/quizzes/{quiz_id}/results", token=tokens["access_token"])
         step(
@@ -257,7 +283,7 @@ def main() -> None:
         body = page.inner_text("body")
         step("manual submit once -> result page", "Review your answers" in body and "Submit Quiz" not in body and "Attempt 2" in body, body[:160].replace("\n", " | "))
         step("manual submit sent exactly one submit request", len(submits) == 1, submits)
-        page.screenshot(path=os.path.join(SHOTS, "timed_exam_result_manual.png"), full_page=True)
+        page.screenshot(path=os.path.join(SHOTS, f"timed_exam_result_manual{SUFFIX}.png"), full_page=True)
         res2 = api(f"/api/v1/quizzes/{quiz_id}/results", token=tokens["access_token"])
         step("server stored attempt 2", res2.get("attempt_number") == 2, {k: res2.get(k) for k in ("attempt_number", "score", "total_answered", "total_questions")})
         step("no console errors during the timed flow", not console, "; ".join(console[:3]))
@@ -265,10 +291,10 @@ def main() -> None:
         ctx.close()
         browser.close()
 
-    with open("artifacts/qa/timed_exam.json", "w") as fh:
-        json.dump({"quiz_id": quiz_id, "steps": steps}, fh, indent=2)
+    with open(f"artifacts/qa/timed_exam{SUFFIX}.json", "w") as fh:
+        json.dump({"quiz_id": quiz_id, "theme": THEME, "steps": steps}, fh, indent=2)
     passed = sum(1 for s in steps if s["ok"])
-    print(f"\n{passed}/{len(steps)} timed-exam checks passed")
+    print(f"\n{passed}/{len(steps)} timed-exam checks passed ({THEME} mode)")
 
 
 if __name__ == "__main__":

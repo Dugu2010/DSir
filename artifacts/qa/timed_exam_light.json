@@ -1,0 +1,121 @@
+{
+  "quiz_id": "0ed46aad-f308-4335-9340-0b4b4baa8740",
+  "theme": "light",
+  "steps": [
+    {
+      "step": "mobile 390 (light): theme applied",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "mobile 390 (light): timer is red and readable on its background",
+      "ok": true,
+      "detail": "{'text': '0:59 left', 'color': 'rgb(185, 28, 28)', 'cls': 'font-semibold tabular-nums text-red-700 dark:text-red-400', 'bg': 'rgb(247, 244, 237)', 'ratio': 5.89} ratio=5.89 expected_rgb=[185, 28, 28]"
+    },
+    {
+      "step": "timed quiz page has the QA title",
+      "ok": true,
+      "detail": "['Skip to main content', '', 'QA TEST \u2014 1-minute timed quiz (do not use)']"
+    },
+    {
+      "step": "exactly one question is shown",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "step": "desktop (light): theme applied",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "desktop (light): red timer at <=60 s, AA contrast on its background",
+      "ok": true,
+      "detail": "{'text': '0:59 left', 'color': 'rgb(185, 28, 28)', 'cls': 'font-semibold tabular-nums text-red-700 dark:text-red-400', 'bg': 'rgb(247, 244, 237)', 'ratio': 5.89} ratio=5.89 expected_rgb=[185, 28, 28]"
+    },
+    {
+      "step": "timer starts near 1:00",
+      "ok": true,
+      "detail": "0:59 left"
+    },
+    {
+      "step": "Next / Next / Previous navigate between questions",
+      "ok": true,
+      "detail": "q2='QUESTION 2 OF 3\\n\\n1 mark \u00b7 choose one answer\\n\\nFlag for later\\n' q3='QUESTION 3 OF 3\\n\\n1 mark \u00b7 choose one answer\\n\\nFlag for later\\n'"
+    },
+    {
+      "step": "Previous is disabled on Q1, Next enabled",
+      "ok": true,
+      "detail": "checked after moving back to Q2"
+    },
+    {
+      "step": "palette shows answered + flagged + todo",
+      "ok": true,
+      "detail": "['Question 1, answered, flagged', 'Question 2, not answered', 'Question 3, not answered']"
+    },
+    {
+      "step": "Submit Quiz is disabled before all questions are answered",
+      "ok": true,
+      "detail": "disabled"
+    },
+    {
+      "step": "palette jumps back to Q1",
+      "ok": true,
+      "detail": "flag state shown on Q1"
+    },
+    {
+      "step": "auto-submit at 00:00 reached the result page",
+      "ok": true,
+      "detail": "after 60.7s"
+    },
+    {
+      "step": "auto-submit made exactly one submit request",
+      "ok": true,
+      "detail": "[{'url': '/api/v1/quizzes/0ed46aad-f308-4335-9340-0b4b4baa8740/submit', 'method': 'POST'}]"
+    },
+    {
+      "step": "result shows the attempt number",
+      "ok": true,
+      "detail": "Skip to main content |  | QA TEST \u2014 1-minute timed quiz (do not use) |  | Quiz \u00b7 pass 50% |  | Not quite yet |  | QA TEST \u2014 1-minute timed quiz (do not use) |  | 0% |  | SCORE |  | 0/3 |  | CORRECT |  | +0 |  | XP EARNED |  | 1:00 |  | TIME |  | Attemp"
+    },
+    {
+      "step": "server stored the auto-submitted attempt",
+      "ok": true,
+      "detail": "{'attempt_number': 1, 'score': 0.0, 'total_answered': None, 'total_questions': 3, 'passed': False}"
+    },
+    {
+      "step": "countdown really ran about a minute",
+      "ok": true,
+      "detail": "60.7s"
+    },
+    {
+      "step": "attempt 2: answered all questions",
+      "ok": true,
+      "detail": "answered=3"
+    },
+    {
+      "step": "manual submit once -> result page",
+      "ok": true,
+      "detail": "Skip to main content |  | QA TEST \u2014 1-minute timed quiz (do not use) |  | Quiz \u00b7 pass 50% |  | Not quite yet |  | QA TEST \u2014 1-minute timed quiz (do not use) |  | 0% |  | SCORE |  | 0/3 |  | CO"
+    },
+    {
+      "step": "manual submit sent exactly one submit request",
+      "ok": true,
+      "detail": "[{'url': '/api/v1/quizzes/0ed46aad-f308-4335-9340-0b4b4baa8740/submit', 'method': 'POST'}]"
+    },
+    {
+      "step": "server stored attempt 2",
+      "ok": true,
+      "detail": "{'attempt_number': 2, 'score': 0.0, 'total_answered': None, 'total_questions': 3}"
+    },
+    {
+      "step": "no console errors during the timed flow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "no failed API calls during the timed flow",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

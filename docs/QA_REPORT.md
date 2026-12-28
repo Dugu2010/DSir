@@ -362,3 +362,21 @@ Frontend changes only, plus one QA-only backend seed script (`app/seed_qa_timed.
 - Light-mode red timer verified from the class/contrast, not from a live timed attempt in light mode (the timed attempt was run in dark mode; the runner was screenshotted in light mode untimed).
 - Hover screenshots cover a course card and a quiz card in light mode; other hover states rely on the shared tokens.
 - Still open from section 9: 12-week heatmap, revision/formula sheets, real LLM answers, Admin AI Import upload, companion overlay, sandbox emoji font.
+
+
+## 11. Third pass — live light timer, hover and focus states (2026-12-28)
+
+Frontend only; dark-mode colours unchanged.
+
+| Item | Change |
+|---|---|
+| Focus indicator, light mode | Global `:focus-visible` outline is coral-600 (`226 68 40`) instead of coral-500; Button and Input focus rings use coral-600; the practice answer box gets a solid coral-600 ring and border. Dark keeps coral-500. |
+| Hover states, light mode | Flashcard flip card: new hover cue on both faces. Exam palette to-do button: coral tint + ring. "Flag for later": cream fill + ring. Landing FAQ row: coral border. Rating "Good": lighter hover fill so the text stays at AA (4.56:1). Course and practice card links are `rounded-2xl` so the focus outline follows the card. |
+| QA tooling | `artifacts/qa/timed_exam.py` accepts `QA_THEME=light`; new `artifacts/qa/light_states.py` checks 59 hover/focus states in light mode. |
+
+**Results (final build):**
+- Light-mode timed exam, live: **23/23** — timer `0:59 left` in red-700 `rgb(185, 28, 28)` on paper `5.89:1` (desktop + mobile), auto-submit at 00:00 after 60.7 s → result page, one submit, Attempt 1 stored; Attempt 2 manual single submit stored. Shots: `artifacts/qa/shots/timed_exam_red_desktop_light.png`, `timed_exam_red_mobile_light.png`, `timed_exam_result_auto_light.png`.
+- Light-mode hover and focus: **59/59** — every target has a visible hover change, AA hover text and a focus indicator of ≥2 px at ≥3.76:1. Shots: `artifacts/qa/shots/light/states_*.png`.
+- `npx tsc --noEmit` 0 errors; `npm run build` exit 0.
+
+**Not verified:** dark mode was not re-screenshotted (changed classes keep their dark values); hover/focus was scripted on the listed targets only.
