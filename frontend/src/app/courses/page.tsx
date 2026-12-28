@@ -311,7 +311,7 @@ function CourseCard({
 
   return (
     <div className="group relative flex">
-      <Link href={`/courses/${course.slug}`} className="flex w-full">
+      <Link href={`/courses/${course.slug}`} className="flex w-full rounded-2xl">
         <Card hover padding="none" className="flex h-full w-full flex-col overflow-hidden">
           {/* Subject cover */}
           <div className={`relative flex h-28 items-end justify-between px-5 pb-4 ${meta.band}`}>

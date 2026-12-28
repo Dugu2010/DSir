@@ -358,7 +358,7 @@ export default function LandingPage() {
             {faqs.map((faq, i) => {
               const isOpen = openFaq === i;
               return (
-                <div key={faq.q} className="rounded-2xl border border-border bg-surface">
+                <div key={faq.q} className="rounded-2xl border border-border bg-surface transition-colors hover:border-coral-300 dark:hover:border-border">
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : i)}
                     aria-expanded={isOpen}

@@ -536,7 +536,7 @@ export default function QuizPage() {
                 "relative flex h-9 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors",
                 answered
                   ? "bg-coral-500 text-white hover:bg-coral-600"
-                  : "bg-surface-secondary text-ink-secondary ring-1 ring-inset ring-border hover:text-ink dark:bg-white/[0.04]",
+                  : "bg-surface-secondary text-ink-secondary ring-1 ring-inset ring-border hover:bg-coral-500/10 hover:text-ink hover:ring-coral-300 dark:bg-white/[0.04] dark:hover:bg-white/[0.04] dark:hover:ring-border",
                 isFlagged && !answered && "ring-amber-400 text-amber-700 dark:text-amber-300",
                 isCurrent && "ring-2 ring-ink ring-offset-2 ring-offset-surface dark:ring-white"
               )}
@@ -617,7 +617,7 @@ export default function QuizPage() {
                       "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
                       flagged.has(currentQuestion.id)
                         ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                        : "text-ink-secondary ring-1 ring-inset ring-border hover:text-ink"
+                        : "text-ink-secondary ring-1 ring-inset ring-border hover:bg-surface-tertiary hover:text-ink hover:ring-border-light dark:hover:bg-transparent dark:hover:ring-border"
                     )}
                   >
                     <Flag className={cn("h-3.5 w-3.5", flagged.has(currentQuestion.id) && "fill-current")} aria-hidden="true" />

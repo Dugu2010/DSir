@@ -278,7 +278,7 @@ export default function ExercisePage() {
                     onChange={(e) => setAnswer(e.target.value)}
                     spellCheck={shortAnswer}
                     className={cn(
-                      "w-full rounded-2xl border border-border bg-surface p-4 text-[15px] leading-relaxed text-ink shadow-none outline-none transition focus:border-coral-400 focus:ring-2 focus:ring-coral-500/30",
+                      "w-full rounded-2xl border border-border bg-surface p-4 text-[15px] leading-relaxed text-ink shadow-none outline-none transition focus:border-coral-600 focus:ring-2 focus:ring-coral-600 dark:focus:border-coral-400 dark:focus:ring-coral-500/30",
                       shortAnswer ? "min-h-[220px] font-sans" : "min-h-[220px] font-mono text-sm"
                     )}
                     placeholder={

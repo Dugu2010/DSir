@@ -15,7 +15,7 @@ import toast from "react-hot-toast";
 const RATINGS = [
   { quality: 1, label: "Again", hint: "Forgot it", className: "border-red-500/30 bg-red-500/[0.07] text-red-700 hover:bg-red-500/15 dark:text-red-300" },
   { quality: 2, label: "Hard", hint: "Almost", className: "border-amber-500/30 bg-amber-500/[0.07] text-amber-800 hover:bg-amber-500/15 dark:text-amber-300" },
-  { quality: 3, label: "Good", hint: "Got it", className: "border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300" },
+  { quality: 3, label: "Good", hint: "Got it", className: "border-emerald-500/30 bg-emerald-500/[0.07] text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/15" },
   { quality: 4, label: "Easy", hint: "Knew it", className: "border-coral-500/30 bg-coral-500/[0.07] text-coral-700 hover:bg-coral-500/15 dark:text-coral-400" },
 ];
 
@@ -191,7 +191,7 @@ export default function RevisionPage() {
             onClick={() => setFlipped((v) => !v)}
             aria-pressed={flipped}
             aria-label={flipped ? "Show question" : "Show answer"}
-            className="block h-[320px] w-full text-left sm:h-[340px] [perspective:1400px]"
+            className="group block h-[320px] w-full cursor-pointer text-left sm:h-[340px] [perspective:1400px]"
           >
             <div
               className="relative h-full w-full transition-transform duration-500 [transform-style:preserve-3d]"
@@ -199,7 +199,7 @@ export default function RevisionPage() {
             >
               {/* Front */}
               <div
-                className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-border bg-surface p-8 text-center shadow-sm [backface-visibility:hidden]"
+                className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-border bg-surface p-8 text-center shadow-sm transition-colors group-hover:border-coral-300 group-hover:bg-surface-secondary/40 [backface-visibility:hidden] dark:group-hover:border-border dark:group-hover:bg-surface"
                 style={{ backfaceVisibility: "hidden" }}
               >
                 <span className="mb-3 rounded-full bg-coral-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-coral-700 dark:text-coral-400">
@@ -212,7 +212,7 @@ export default function RevisionPage() {
               </div>
               {/* Back */}
               <div
-                className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-coral-300 bg-surface p-8 text-center shadow-sm dark:border-coral-500/40"
+                className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl border border-coral-300 bg-surface p-8 text-center shadow-sm transition-colors group-hover:border-coral-500/60 dark:border-coral-500/40 dark:group-hover:border-coral-500/40"
                 style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
               >
                 <span className="mb-3 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">

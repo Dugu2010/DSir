@@ -19,6 +19,7 @@
     --border-light: 203 195 178; /* stronger outline #CBC3B2 */
     --toast-bg: #FFFDF8;
     --toast-color: #0B1729;
+    --coral-focus: 226 68 40; /* coral-600: 3.76:1 on paper for focus rings */
   }
 
   .dark {
@@ -33,6 +34,7 @@
     --border-light: 55 65 81;      /* #374151 active outline */
     --toast-bg: #111827;
     --toast-color: #F9FAFB;
+    --coral-focus: 255 92 57;
   }
 
   html {

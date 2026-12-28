@@ -199,7 +199,7 @@ export default function PracticePage() {
             {shownExercises.map((ex) => {
               const Icon = typeIcons[ex.exercise_type] || Code2;
               return (
-                <Link key={ex.id} href={`/practice/${ex.id}`} className="group block">
+                <Link key={ex.id} href={`/practice/${ex.id}`} className="group block rounded-2xl">
                   <Card hover padding="md" className="flex h-full flex-col">
                     <div className="flex items-start justify-between gap-3">
                       <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-coral-500/10 text-coral-700 dark:text-coral-400" aria-hidden="true">
