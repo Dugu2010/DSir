@@ -1,0 +1,2306 @@
+{
+  "steps": [
+    {
+      "step": "[desktop] landing: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] landing: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] landing: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] landing: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] login: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] login: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] login: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] login: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] signup: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] signup: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] signup: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] signup: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] landing_faq_open: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] landing_faq_open: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] landing_faq_open: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] public pages: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[desktop] public pages: no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[desktop] today: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] today: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] today: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] today: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] courses: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] courses: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] courses: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] courses: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] courses_card_hover: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] courses_card_hover: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] courses_card_hover: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] course_detail: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] course_detail: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] course_detail: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] course_detail: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] lesson_player: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] lesson_player: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] lesson_player: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] practice: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] practice: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] practice: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] practice: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] exercise_feedback: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] exercise_feedback: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] exercise_feedback: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] revision_form: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] revision_form: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] revision_form: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] revision: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] revision: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] revision: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] quizzes: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] quizzes: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] quizzes: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] quizzes: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] quizzes_card_hover: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] quizzes_card_hover: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] quizzes_card_hover: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] exam_runner: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] exam_runner: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] exam_runner: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] ai_tutor: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] ai_tutor: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] ai_tutor: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] progress: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[desktop] progress: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[desktop] progress: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[desktop] progress: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[desktop] student pages: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[desktop] student pages: no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[tablet] landing: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] landing: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] landing: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] landing: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] login: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] login: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] login: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] login: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] signup: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] signup: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] signup: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] signup: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] public pages: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[tablet] public pages: no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[tablet] today: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] today: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] today: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] today: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] courses: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] courses: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] courses: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] courses: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] course_detail: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] course_detail: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] course_detail: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] course_detail: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] lesson_player: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] lesson_player: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] lesson_player: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] practice: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] practice: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] practice: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] practice: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] exercise_feedback: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] exercise_feedback: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] exercise_feedback: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] revision_form: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] revision_form: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] revision_form: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] revision: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] revision: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] revision: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] quizzes: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] quizzes: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] quizzes: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] quizzes: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] exam_runner: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] exam_runner: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] exam_runner: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] ai_tutor: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] ai_tutor: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] ai_tutor: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] progress: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[tablet] progress: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[tablet] progress: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[tablet] progress: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[tablet] student pages: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[tablet] student pages: no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[mobile] landing: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] landing: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] landing: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] landing: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] login: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] login: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] login: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] login: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] signup: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] signup: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] signup: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] signup: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] public pages: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[mobile] public pages: no failed API calls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[mobile] today: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] today: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] today: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] today: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] courses: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] courses: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] courses: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] courses: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] course_detail: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] course_detail: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] course_detail: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] course_detail: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] lesson_player: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] lesson_player: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] lesson_player: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 1 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] practice: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] practice: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] practice: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] practice: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] exercise_feedback: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] exercise_feedback: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] exercise_feedback: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] revision_form: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] revision_form: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] revision_form: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] revision: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] revision: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] revision: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] quizzes: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] quizzes: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] quizzes: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] quizzes: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] exam_runner: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] exam_runner: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] exam_runner: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] ai_tutor: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] ai_tutor: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] ai_tutor: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 3 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] progress: status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "step": "[mobile] progress: light theme active",
+      "ok": true,
+      "detail": "dark_class=False"
+    },
+    {
+      "step": "[mobile] progress: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0px"
+    },
+    {
+      "step": "[mobile] progress: contrast audit (text AA)",
+      "ok": true,
+      "detail": "all visible text meets AA; 2 brand-fill notes (white on coral)"
+    },
+    {
+      "step": "[mobile] student pages: no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "[mobile] student pages: no failed API calls",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "contrast": {
+    "desktop/landing": [
+      {
+        "t": "Sign Up",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-9 items-center justify-center rounded-full bg-coral-500 "
+      },
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      },
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      }
+    ],
+    "desktop/login": [
+      {
+        "t": "Sign In",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/signup": [
+      {
+        "t": "Create Account",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/landing_faq_open": [
+      {
+        "t": "Sign Up",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-9 items-center justify-center rounded-full bg-coral-500 "
+      },
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      },
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      }
+    ],
+    "desktop/today": [
+      {
+        "t": "1",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Start studying",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "Continue lesson",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "28",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-"
+      }
+    ],
+    "desktop/courses": [
+      {
+        "t": "1",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      }
+    ],
+    "desktop/courses_card_hover": [
+      {
+        "t": "1",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      }
+    ],
+    "desktop/course_detail": [
+      {
+        "t": "1",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "01",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl te"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/lesson_player": [
+      {
+        "t": "Next step",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/practice": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Start practising",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "All levels",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      },
+      {
+        "t": "All types",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      }
+    ],
+    "desktop/exercise_feedback": [
+      {
+        "t": "Try again",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "Check answer",
+        "ratio": 4.12,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(226,68,40)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/revision_form": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Create Card",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "Add a card",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/revision": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "New Flashcard",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/quizzes": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Quizzes",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1"
+      },
+      {
+        "t": "All subjects",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      },
+      {
+        "t": "26",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 11,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "text-[11px] tabular-nums text-white"
+      }
+    ],
+    "desktop/quizzes_card_hover": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Quizzes",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1"
+      },
+      {
+        "t": "All subjects",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      },
+      {
+        "t": "26",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 11,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "text-[11px] tabular-nums text-white"
+      }
+    ],
+    "desktop/exam_runner": [
+      {
+        "t": "A",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 12,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text"
+      },
+      {
+        "t": "1",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "relative flex h-9 items-center justify-center rounded-lg text-sm font-"
+      },
+      {
+        "t": "Submit Quiz",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/ai_tutor": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "In one line, what is partnership deed?",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 15,
+        "weight": 400,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "P",
+        "cls": "whitespace-pre-wrap text-[15px] leading-relaxed"
+      },
+      {
+        "t": "New chat",
+        "ratio": 4.12,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(226,68,40)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "desktop/progress": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-coral-500 px-4"
+      }
+    ],
+    "tablet/landing": [
+      {
+        "t": "Sign Up",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-9 items-center justify-center rounded-full bg-coral-500 "
+      },
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      },
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      }
+    ],
+    "tablet/login": [
+      {
+        "t": "Sign In",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/signup": [
+      {
+        "t": "Create Account",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/today": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Start studying",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "Continue lesson",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "28",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-"
+      }
+    ],
+    "tablet/courses": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      }
+    ],
+    "tablet/course_detail": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "02",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl te"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/lesson_player": [
+      {
+        "t": "Next step",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/practice": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Start practising",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "All levels",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      },
+      {
+        "t": "All types",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      }
+    ],
+    "tablet/exercise_feedback": [
+      {
+        "t": "Check answer",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "Try again",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/revision_form": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "New Flashcard",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/revision": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "New Flashcard",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/quizzes": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Quizzes",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1"
+      },
+      {
+        "t": "All subjects",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      },
+      {
+        "t": "26",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 11,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "text-[11px] tabular-nums text-white"
+      }
+    ],
+    "tablet/exam_runner": [
+      {
+        "t": "A",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 12,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text"
+      },
+      {
+        "t": "Submit Quiz",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/ai_tutor": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "In one line, what is partnership deed?",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 15,
+        "weight": 400,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "P",
+        "cls": "whitespace-pre-wrap text-[15px] leading-relaxed"
+      },
+      {
+        "t": "New chat",
+        "ratio": 4.12,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(226,68,40)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "tablet/progress": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-coral-500 px-4"
+      }
+    ],
+    "mobile/landing": [
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      },
+      {
+        "t": "Start Learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 16,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-cor"
+      }
+    ],
+    "mobile/login": [
+      {
+        "t": "Sign In",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/signup": [
+      {
+        "t": "Create Account",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/today": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Start studying",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "Continue lesson",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "28",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-"
+      }
+    ],
+    "mobile/courses": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      }
+    ],
+    "mobile/course_detail": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "02",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl te"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/lesson_player": [
+      {
+        "t": "Next step",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/practice": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Start practising",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "All levels",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      },
+      {
+        "t": "All types",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      }
+    ],
+    "mobile/exercise_feedback": [
+      {
+        "t": "Check answer",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      },
+      {
+        "t": "Try again",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/revision_form": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "New Flashcard",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/revision": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "New Flashcard",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/quizzes": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Quizzes",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1"
+      },
+      {
+        "t": "All subjects",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 13,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-"
+      },
+      {
+        "t": "26",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 11,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "text-[11px] tabular-nums text-white"
+      }
+    ],
+    "mobile/exam_runner": [
+      {
+        "t": "A",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 12,
+        "weight": 600,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text"
+      },
+      {
+        "t": "Submit Quiz",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/ai_tutor": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "In one line, what is partnership deed?",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 15,
+        "weight": 400,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "P",
+        "cls": "whitespace-pre-wrap text-[15px] leading-relaxed"
+      },
+      {
+        "t": "New chat",
+        "ratio": 4.12,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(226,68,40)",
+        "tag": "BUTTON",
+        "cls": "inline-flex items-center justify-center font-medium transition-all dur"
+      }
+    ],
+    "mobile/progress": [
+      {
+        "t": "2",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 10,
+        "weight": 700,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "SPAN",
+        "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Continue learning",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-coral-500 px-4"
+      }
+    ]
+  },
+  "contrast_other": 0,
+  "contrast_brand": 117
+}

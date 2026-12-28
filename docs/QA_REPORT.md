@@ -335,3 +335,30 @@ user-data changes; backend code untouched (`pytest -q`: 291 passed).
 - **Desktop companion overlay** (`/companion`) is unchanged in behaviour and is outside the web crawl.
 - Emoji render as boxes in the sandbox (no emoji font); not a product issue.
 - Landing keeps its editorial voice and the "01–04" numbers in one section; it is the only page still using `.eyebrow` numbering.
+
+## 10. Second pass — light mode, landing cleanup, timed exam (2026-12-28)
+
+Frontend changes only, plus one QA-only backend seed script (`app/seed_qa_timed.py`, never imported by app startup).
+
+### 10.1 What changed
+
+| Item | Change |
+|---|---|
+| Landing | Removed the `01`–`04` numbered section: the four principles now sit on a coral left rule. Stat labels and the footer tag are plain text instead of mono uppercase. |
+| Light-mode tokens | `--ink-tertiary` light darkened to `#6B655A`; `.eyebrow` and all coral text / links / hovers use `text-coral-700` in light (`dark:text-coral-400` unchanged); brand "Academy" tag, landing code-preview colours, active filter count, Revision "Hard" label and the ≤60 s exam timer colour now pass WCAG AA on paper. |
+| Kept | White text on coral-500/600 brand fills (buttons, active pills, badges): 3.26:1 / 4.12:1, unchanged to keep the brand and design direction. |
+| Timed exam seed | `python -m app.seed_qa_timed` creates one quiz "QA TEST — 1-minute timed quiz (do not use)" (1 minute, 3 copied MCQs, 5 attempts, no course so it is hidden from every list). Idempotent: re-running replaces only that row and its attempts. |
+| QA scripts | New `artifacts/qa/light_mode.py` (48 light-mode views + text-contrast audit) and `artifacts/qa/timed_exam.py` (countdown to 00:00, auto-submit, flag / palette / Previous / Next, single manual submit). |
+
+### 10.2 Results (final build)
+
+- **Light mode:** 183/183 checks, 48 views at 1440 / 834 / 390, 0 overflow, 0 console errors, 0 failed API calls, **0 non-brand low-contrast text items**; 117 white-on-coral brand-fill notes reported. Screenshots in `artifacts/qa/shots/light/`, data in `artifacts/qa/light_mode.json`.
+- **Timed exam:** 21/21 checks. Red timer at `0:59 left` (desktop + mobile), palette/flag/Previous/Next, auto-submit at 00:00 reached the result page after 61.5 s with exactly one submit request, attempt 1 stored (0/3, one wrong answer); attempt 2 answered all 3 and submitted once → result "Attempt 2", server `attempt_number: 2`. Details: `artifacts/qa/EVIDENCE.md`.
+- **Regression:** `pytest -q` 291 passed; `npx tsc --noEmit` 0; `npm run build` exit 0; `run_qa.py` 68 checks with 0 console errors, 0 failed API calls, 0 non-200, 0 overflow; `journeys.py` 11/11.
+
+### 10.3 Not verified / limits
+
+- White on coral brand fill stays at 3.26:1 / 4.12:1 by decision.
+- Light-mode red timer verified from the class/contrast, not from a live timed attempt in light mode (the timed attempt was run in dark mode; the runner was screenshotted in light mode untimed).
+- Hover screenshots cover a course card and a quiz card in light mode; other hover states rely on the shared tokens.
+- Still open from section 9: 12-week heatmap, revision/formula sheets, real LLM answers, Admin AI Import upload, companion overlay, sandbox emoji font.

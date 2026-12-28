@@ -110,3 +110,74 @@ Each image below was opened as real PNG data (not filename or DOM text) and chec
 - No emoji font is installed, so achievement emoji render as boxes in screenshots only.
 - No Redis: rate-limit/cache warnings only; the API fails open.
 - The QA database was re-seeded in this sandbox, so the two hard-coded QA UUIDs (numeric exercise, Business Studies Module 1 quiz) were updated in `artifacts/qa/journeys.py` to the current rows.
+
+---
+
+# Second pass — light mode, landing cleanup, timed exam (2026-12-28)
+
+## What changed in this pass
+
+- **Landing cleanup** (`frontend/src/app/page.tsx`): the "How DSir works" beliefs no longer carry the `01`–`04` mono numbers. Each principle now sits on a coral left rule, like the section headers elsewhere. The catalog stat labels and the footer tag are plain text, not mono uppercase. The landing is the same editorial page; the numbered eyebrow section is gone.
+- **Light-mode colours** (design tokens + one-class fixes; dark mode unchanged):
+  - `--ink-tertiary` light: `#7A7468` → `#6B655A` (5.26 on paper, 5.68 on surface, 4.9 on surface-tertiary; was 4.22 / 4.56 / 3.94).
+  - `.eyebrow`, coral links, coral text and coral text hovers: `text-coral-700` in light (`#B3331C`, 5.61–6.06 on paper), `dark:text-coral-400` in dark (7.09 on the dark page, 6.56 on the card surface).
+  - Brand "Academy" tags (landing, login, signup, forgot, reset): coral-700 in light instead of coral-500 (2.96 → 5.6+).
+  - Landing code preview: emerald and sky tokens use the 700 step in light (was 3.43–4.03).
+  - Active `Segmented` count is solid white (was white/80 on coral, 2.57).
+  - Revision "Hard" rating uses amber-800 in light (6.15 on its tinted background; was 4.36).
+  - Timed exam timer at ≤60 s: `text-red-700` in light (6.5 on paper), `text-red-400` in dark (7.09). Both are the same red in reading, both pass AA.
+- **Not changed on purpose:** white text on the coral brand fill (`bg-coral-500`, hover `bg-coral-600`) for primary buttons, active pills and number badges. Measured 3.26:1 and 4.12:1. It is the brand's action colour in both themes; changing it would change the design direction. Every view keeps this one brand exception, listed in the audit output.
+
+## Light mode (`artifacts/qa/light_mode.py`, final build)
+
+- **183 / 183 checks passed** across 48 views: 1440, 834, 390 px; light theme set through `localStorage.theme = "light"` before every page load.
+- Views per viewport: public `landing`, `login`, `signup`; student `today`, `courses`, `course_detail`, `lesson_player`, `practice`, `exercise_feedback` (partial English answer submitted, result scrolled into view), `revision_form`, `revision` (card flipped to the answer), `quizzes`, `exam_runner` (option picked + flagged), `ai_tutor` (question sent, answer received), `progress`; plus desktop `landing_faq_open`, `courses_card_hover`, `quizzes_card_hover`. Files: `artifacts/qa/shots/light/{desktop|tablet|mobile}__<view>.png`.
+- Every view: HTTP 200, `html` has no `dark` class, 0 px horizontal overflow, 0 console errors, 0 failed `/api/` calls.
+- **Text contrast audit** (`artifacts/qa/light_mode.json`): 0 non-brand low-contrast text items across the 48 views (WCAG AA: 4.5 normal, 3.0 large). 117 brand-fill notes: white on coral-500/600, as described above.
+- Defects fixed after seeing the PNGs / the audit: muted helper text and dates (all `text-ink-tertiary`), coral eyebrow + coral links + coral hover states, "Academy" tag on the landing and auth pages, the landing code preview's green and blue tokens, the active filter count, the "Hard" rating label, the light-mode timer red.
+
+## Landing and auth in both modes
+
+- Checked in light at 1440 / 834 / 390 (`light/*__landing.png`, `*__login.png`, `*__signup.png`, `desktop__landing_faq_open.png`), in dark by the crawl (`artifacts/qa/shots/desktop__home.png`, `mobile__home.png`, and the auth pages) and by the earlier pass. Both modes show the same layout with no overflow. The FAQ open state, the dark navy CTA block on paper and the navy right-hand panel on login all read as deliberate in light mode.
+
+## Timed exam (`artifacts/qa/timed_exam.py`, final build — 21 / 21 checks)
+
+QA-only quiz: `backend/app/seed_qa_timed.py` (run: `python -m app.seed_qa_timed`). One row titled "QA TEST — 1-minute timed quiz (do not use)": 1 minute, 3 copied multiple-choice questions, 5 attempts, **no course / module / lesson**, so it never appears in the Quizzes or Mock exams lists. Re-running replaces only that row and its attempts. No seeded course, quiz or other user's data is touched. The test used fresh `qa.timed.*@example.com` users.
+
+| Check | Result |
+|---|---|
+| Mobile 390: timer reads `0:59 left`, red (`text-red-700` light / `text-red-400` dark), class and computed colour checked | PASS (`timed_exam_red_mobile.png`) |
+| Desktop: page shows "QA TEST — 1-minute timed quiz (do not use)", one question at a time | PASS |
+| Desktop: timer starts at `0:59 left` and is red, not grey | PASS (`timed_exam_red_desktop.png`) |
+| Next → Next → Previous moves between Q2 and Q3 and back to Q2 | PASS |
+| Palette shows `Question 1, answered, flagged`, `Question 2, not answered`, `Question 3, not answered`; clicking Q1 goes back and shows the flag | PASS (`timed_exam_nav.png`) |
+| `Submit Quiz` is disabled while questions are unanswered | PASS |
+| Countdown runs to 00:00 → auto-submit reaches the result page after 61.5 s, body has "Review your answers" and no "Submit Quiz" | PASS (`timed_exam_result_auto.png`) |
+| Auto-submit sent exactly one `POST /api/v1/quizzes/{id}/submit` | PASS |
+| Result shows "Attempt 1"; server `GET /quizzes/{id}/results` has `attempt_number: 1`, `total_questions: 3`, score 0% (only Q1 answered, wrong option) | PASS |
+| Attempt 2: answer all 3, flag, Previous / Next, click `Submit Quiz` once → result page "Attempt 2", exactly one submit request, server `attempt_number: 2` | PASS (`timed_exam_result_manual.png`) |
+| Console errors / failed API calls during the timed flow | 0 / 0 |
+
+## Regression on the final build
+
+| Check | Result |
+|---|---|
+| `pytest -q` (backend) | 291 passed |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl (68 page/viewport checks; 30 desktop, 30 mobile, 8 tablet; student + admin + public home) | 0 console errors, 0 failed API calls, 0 non-200, 0 px overflow, 0 unexpected redirects |
+| `journeys.py` (fresh learner, real backend) | 11 / 11 |
+| `light_mode.py` | 183 / 183 |
+| `timed_exam.py` | 21 / 21 |
+
+## Still not verified / limits after this pass
+
+- **White on coral brand fill** (primary buttons, active pills, badges): 3.26:1 / 4.12:1, kept as the brand action in both themes. It is the only contrast item left in the light-mode audit (117 notes across 48 views).
+- **Light-mode timed exam**: the red timer was captured in dark mode at desktop and mobile; the light colour (`text-red-700`) was verified from the class change and contrast numbers, not screenshotted inside a live countdown. The light-mode runner itself was screenshotted (`light/desktop__exam_runner.png`, untimed quiz).
+- **Hover states**: verified for a course card and a quiz card (light, desktop) plus primary buttons by their hover token (`bg-coral-600`, `hover:text-coral-700`); other hover states were not screenshotted.
+- **Still open from the first pass (unchanged):** 12-week heatmap (no daily-history API), revision/formula sheets (no backend data), real LLM answers (no key), Admin AI Import full upload, desktop companion `/companion`, emoji font in the sandbox.
+
+## Environment note (second pass)
+
+- Between sessions the sandbox cleared `/tmp`, `node_modules` and the Python venvs. The runtime was rebuilt (Postgres via `pgserver`, backend venv, `npm ci`, Playwright Chromium with libraries in `/tmp/clibs`), the database was migrated and seeded again (`alembic upgrade head`, `app.seed`, `app.seed_learning`, `app.seed_curriculum`, `app.seed_classroom`), and the QA timed quiz was reseeded.
+- Because the seed creates new UUIDs, the IDs hard-coded in `artifacts/qa/journeys.py` and `artifacts/qa/light_mode.py` were refreshed to the new rows: numeric exercise `847d9e3d-b2de-4f02-b963-5093948c5936`, English exercise `84fb6f85-fd55-4eb1-87e7-512f4880e43b`, Business Studies Module 1 quiz `6ce8c5ea-08b9-4fa0-8c44-7127843ed212`. All numbers above come from this rebuilt environment on the final build.

@@ -12,8 +12,8 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = "http://127.0.0.1:3000"
 SHOTS = "artifacts/qa/shots"
-EXERCISE_ID = "d0272749-5bda-43f0-862d-6e3f05cd2b9c"  # Insurance claim under the average clause (₹80,000)
-QUIZ_ID = "2484dce4-2fa3-48ca-9416-eefb3cee9fd4"  # Module 1 Assessment — Nature and Purpose of Business
+EXERCISE_ID = "847d9e3d-b2de-4f02-b963-5093948c5936"  # Insurance claim under the average clause (₹80,000)
+QUIZ_ID = "6ce8c5ea-08b9-4fa0-8c44-7127843ed212"  # Module 1 Assessment — Nature and Purpose of Business
 
 steps: list[dict] = []
 
