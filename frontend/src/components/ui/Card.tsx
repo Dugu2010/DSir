@@ -11,21 +11,21 @@ interface CardProps {
 const paddings = {
   none: "",
   sm: "p-4",
-  md: "p-6",
-  lg: "p-8",
+  md: "p-5 sm:p-6",
+  lg: "p-6 sm:p-8",
 };
 
-// Obsidian card: sharp corners, single-pixel outline, no heavy shadows.
+// Calm surface: soft radius, single quiet outline, no heavy shadow.
 export function Card({ children, className, padding = "md", hover, onClick }: CardProps) {
   return (
     <div
       onClick={onClick}
       className={cn(
-        "rounded-xl border border-border bg-surface",
+        "rounded-2xl border border-border bg-surface",
         "shadow-none",
         paddings[padding],
         hover &&
-          "hover:border-border-light hover:bg-surface-secondary transition-colors duration-200 cursor-pointer",
+          "transition-colors duration-200 hover:border-coral-300 dark:hover:border-coral-500/40 hover:bg-surface-secondary/40",
         className
       )}
     >
@@ -35,7 +35,7 @@ export function Card({ children, className, padding = "md", hover, onClick }: Ca
 }
 
 export function CardHeader({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("flex items-start justify-between mb-4", className)}>{children}</div>;
+  return <div className={cn("mb-4 flex items-start justify-between gap-3", className)}>{children}</div>;
 }
 
 export function CardTitle({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -43,5 +43,5 @@ export function CardTitle({ children, className }: { children: React.ReactNode; 
 }
 
 export function CardDescription({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn("text-sm text-ink-secondary mt-1", className)}>{children}</p>;
+  return <p className={cn("mt-1 text-sm text-ink-secondary", className)}>{children}</p>;
 }

@@ -8,10 +8,10 @@ export function Spinner({ className }: { className?: string }) {
 
 export function PageLoader({ label = "Loading..." }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center min-h-[60vh]">
-      <div className="flex flex-col items-center gap-4" role="status" aria-live="polite">
-        <Spinner className="h-8 w-8" />
-        <p className="text-sm font-mono text-ink-tertiary">{label}</p>
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
+        <Spinner className="h-7 w-7" />
+        <p className="text-sm text-ink-tertiary">{label}</p>
       </div>
     </div>
   );
@@ -22,18 +22,29 @@ export function EmptyState({
   description,
   icon,
   action,
+  className,
 }: {
   title: string;
   description?: string;
   icon?: React.ReactNode;
   action?: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      {icon && <div className="text-ink-tertiary mb-4">{icon}</div>}
-      <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
-      {description && <p className="text-sm text-ink-secondary mt-1 max-w-md">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-14 text-center",
+        className
+      )}
+    >
+      {icon && (
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-coral-500/10 text-coral-600 dark:text-coral-400" aria-hidden="true">
+          {icon}
+        </div>
+      )}
+      <h3 className="font-display text-lg font-medium text-ink">{title}</h3>
+      {description && <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-secondary">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -51,14 +62,14 @@ export function ErrorState({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center py-16 text-center", className)}>
-      <div className="h-14 w-14 rounded-2xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center mb-4">
-        <AlertTriangle className="h-7 w-7 text-red-500 dark:text-red-400" aria-hidden="true" />
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10">
+        <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" aria-hidden="true" />
       </div>
-      <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
-      <p className="text-sm text-ink-secondary mt-1 max-w-md">{description}</p>
+      <h3 className="font-display text-lg font-medium text-ink">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm text-ink-secondary">{description}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry} leftIcon={<RefreshCw className="h-3.5 w-3.5" />} className="mt-4">
-          Try Again
+          Try again
         </Button>
       )}
     </div>

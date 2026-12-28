@@ -1,10 +1,13 @@
 export { Button } from './Button';
 export { Input } from './Input';
-export { Card } from './Card';
+export { Card, CardHeader, CardTitle, CardDescription } from './Card';
 export { Badge } from './Badge';
 export { Skeleton, CardSkeleton, DashboardSkeleton } from './Skeleton';
 export { Alert } from './Alert';
 export { ProgressBar, Rating } from './ProgressBar';
 export { Modal } from './Modal';
-export { Tabs } from './Tabs';
+export { Tabs, Segmented } from './Tabs';
 export { CodeBlock } from './CodeBlock';
+export { PageHeader, SectionHeading } from './PageHeader';
+export { Stat, StatStrip } from './Stat';
+export { ProgressRing } from './ProgressRing';

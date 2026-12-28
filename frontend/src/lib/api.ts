@@ -182,9 +182,22 @@ export const learning = {
     request(`/api/v1/learn/${courseSlug}/${moduleSlug}/${lessonSlug}/progress`, { method: "PUT", body: data }),
   getRecentlyViewed: () => request("/api/v1/learn/me/recently-viewed"),
   getCourseProgress: (courseSlug: string) =>
-    request<{ next_lesson: { lesson_slug: string } | null; completed_lessons: number; total_lessons: number }>(
-      `/api/v1/learn/me/course-progress/${courseSlug}`
-    ),
+    request<{
+      course_id: string;
+      course_slug: string;
+      course_title: string;
+      total_lessons: number;
+      completed_lessons: number;
+      progress_percentage: number;
+      completed_lesson_ids: string[];
+      next_lesson: {
+        lesson_id: string;
+        lesson_slug: string;
+        lesson_title: string;
+        module_slug: string;
+        module_title: string;
+      } | null;
+    }>(`/api/v1/learn/me/course-progress/${courseSlug}`),
   getExercises: (courseSlug: string, moduleSlug: string, lessonSlug: string) =>
     request<import("./types").Exercise[]>(`/api/v1/learn/${courseSlug}/${moduleSlug}/${lessonSlug}/exercises`),
 };
