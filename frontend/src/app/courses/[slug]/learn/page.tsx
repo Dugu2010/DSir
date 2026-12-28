@@ -3,20 +3,18 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { ApiError, courses as coursesApi, learning, users } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { EmptyState, PageLoader } from "@/components/ui/States";
-import { CodeBlock } from "@/components/ui/CodeBlock";
 import Sandbox from "@/components/Sandbox";
-import { formatDuration, difficultyColor, extractStarterCode } from "@/lib/utils";
-import type { Lesson } from "@/lib/types";
+import { renderLessonContent, splitLessonSteps } from "@/lib/lessonContent";
+import { extractStarterCode, formatDuration } from "@/lib/utils";
+import { subjectMeta } from "@/lib/subjects";
+import type { CourseStructure, Lesson } from "@/lib/types";
 import {
-  ChevronLeft, ChevronRight, CheckCircle2, Clock, BookOpen,
-  BookMarked, MessageSquare, MessageCircle, PenLine, Play,
-  List, X, Copy, Check, Code2, Lightbulb, ThumbsUp, ArrowRight,
+  ChevronLeft, ChevronRight, CheckCircle2, Clock, List, X, BookMarked,
+  PenLine, Sparkles, Play, Circle, ExternalLink,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -24,70 +22,81 @@ export default function LearnPage() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const requestedLesson = searchParams.get("lesson");
 
-  const [drawer, setDrawer] = useState<"closed" | "mobile" | "desktop">("closed");
   const [activeLesson, setActiveLesson] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [noteText, setNoteText] = useState("");
+  const [step, setStep] = useState(0);
+  const [readAll, setReadAll] = useState(false);
   const sandboxRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { data: courseStructure, isLoading: structLoading, error: structureError } = useQuery({
+  const { data: courseStructure, isLoading: structLoading, error: structureError } = useQuery<CourseStructure[]>({
     queryKey: ["course-lessons", slug],
     queryFn: () => coursesApi.getLessons(slug),
     retry: (count, err) => !(err instanceof ApiError && (err.status === 404 || err.status === 410)) && count < 1,
   });
   // Archived (410) or unknown (404) courses get a friendly panel, not an empty player.
-  const courseUnavailable = structureError instanceof ApiError && (structureError.status === 410 || structureError.status === 404) ? structureError : null;
+  const courseUnavailable =
+    structureError instanceof ApiError && (structureError.status === 410 || structureError.status === 404)
+      ? structureError
+      : null;
 
   // Open the lesson the course page linked to, else resume where the learner
   // stopped, else start at the first lesson.
-  const searchParams = useSearchParams();
-  const requestedLesson = searchParams.get("lesson");
   const { data: courseProgress } = useQuery({
     queryKey: ["course-progress", slug],
     queryFn: () => learning.getCourseProgress(slug),
+    enabled: !courseUnavailable,
   });
+  const completedIds = useMemo(
+    () => new Set(courseProgress?.completed_lesson_ids ?? []),
+    [courseProgress]
+  );
 
   useEffect(() => {
-    if (courseStructure && courseStructure.length > 0 && !activeLesson) {
+    if (!courseStructure || courseStructure.length === 0) return;
+    if (requestedLesson) {
+      setActiveLesson(requestedLesson);
+      return;
+    }
+    if (!activeLesson) {
       const firstLesson = courseStructure[0].lessons?.[0]?.slug;
       const nextLesson = courseProgress?.next_lesson?.lesson_slug;
-      setActiveLesson(requestedLesson || nextLesson || firstLesson || null);
+      setActiveLesson(nextLesson || firstLesson || null);
     }
   }, [courseStructure, activeLesson, requestedLesson, courseProgress]);
 
-  // Open the curriculum sidebar by default on desktop
-  useEffect(() => {
-    if (window.matchMedia("(min-width: 1024px)").matches) {
-      setDrawer("desktop");
-    }
-  }, []);
-
-  const toggleDrawer = useCallback(() => {
-    setDrawer((current) => {
-      if (current !== "closed") return "closed";
-      return window.matchMedia("(min-width: 1024px)").matches ? "desktop" : "mobile";
+  // Find the current module and lesson position in the course.
+  const { currentModuleSlug, currentModule, lessonIndex, allLessons } = useMemo(() => {
+    const flat: Array<{ slug: string; moduleSlug: string; title: string }> = [];
+    let moduleSlug = "";
+    let moduleTitle = "";
+    let moduleIdx = 0;
+    let index = -1;
+    (courseStructure ?? []).forEach((mod, mIdx) => {
+      mod.lessons?.forEach((l) => {
+        flat.push({ slug: l.slug, moduleSlug: mod.slug, title: l.title });
+        if (l.slug === activeLesson) {
+          moduleSlug = mod.slug;
+          moduleTitle = mod.title;
+          moduleIdx = mIdx;
+          index = flat.length - 1;
+        }
+      });
     });
-  }, []);
+    return {
+      currentModuleSlug: moduleSlug,
+      currentModule: { slug: moduleSlug, title: moduleTitle, index: moduleIdx },
+      lessonIndex: index,
+      allLessons: flat,
+    };
+  }, [courseStructure, activeLesson]);
 
-  const scrollToSandbox = useCallback(() => {
-    sandboxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, []);
-
-  // Find current lesson info
-  let currentModuleSlug = "";
-  if (activeLesson && courseStructure) {
-    for (const mod of courseStructure) {
-      const found = mod.lessons?.find((l: { slug: string }) => l.slug === activeLesson);
-      if (found) {
-        currentModuleSlug = mod.slug;
-        break;
-      }
-    }
-  }
-
-  const { data: lesson, isLoading: lessonLoading } = useQuery({
+  const { data: lesson, isLoading: lessonLoading } = useQuery<Lesson>({
     queryKey: ["lesson", slug, currentModuleSlug, activeLesson],
     queryFn: () => learning.getLesson(slug, currentModuleSlug, activeLesson!),
     enabled: !!activeLesson && !!currentModuleSlug,
@@ -103,12 +112,11 @@ export default function LearnPage() {
     mutationFn: (data: { is_completed: boolean }) =>
       learning.updateProgress(slug, currentModuleSlug, activeLesson!, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["lesson-progress", slug, currentModuleSlug, activeLesson],
-      });
+      queryClient.invalidateQueries({ queryKey: ["lesson-progress", slug, currentModuleSlug, activeLesson] });
+      queryClient.invalidateQueries({ queryKey: ["course-progress", slug] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["knowledge"] });
-      toast.success("Lesson completed! 🎉");
+      toast.success("Lesson completed!");
     },
     onError: () => toast.error("Could not save your progress. Please try again."),
   });
@@ -129,340 +137,469 @@ export default function LearnPage() {
     onError: () => toast.error("Failed to save note"),
   });
 
-  // Find prev/next lesson
-  const getLessonNav = () => {
-    if (!courseStructure || !activeLesson) return { prev: null, next: null };
-    let allLessons: Array<{ slug: string; moduleSlug: string; moduleIdx: number }> = [];
-    courseStructure.forEach((mod: { slug: string; lessons: Array<{ slug: string }> }, midx: number) => {
-      mod.lessons?.forEach((l: { slug: string }) => {
-        allLessons.push({ slug: l.slug, moduleSlug: mod.slug, moduleIdx: midx });
-      });
-    });
+  // Reset the guided steps when the lesson changes and scroll back to the top.
+  useEffect(() => {
+    setStep(0);
+    setReadAll(false);
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [activeLesson, currentModuleSlug]);
+
+  const openLesson = useCallback((lessonSlug: string) => {
+    setActiveLesson(lessonSlug);
+    setDrawerOpen(false);
+    // Keep the URL shareable without a full reload.
+    router.replace(`/courses/${slug}/learn?lesson=${lessonSlug}`, { scroll: false });
+  }, [router, slug]);
+
+  const scrollToSandbox = useCallback(() => {
+    sandboxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
+
+  const nav = useMemo(() => {
     const idx = allLessons.findIndex((l) => l.slug === activeLesson);
     return {
       prev: idx > 0 ? allLessons[idx - 1] : null,
-      next: idx < allLessons.length - 1 ? allLessons[idx + 1] : null,
+      next: idx >= 0 && idx < allLessons.length - 1 ? allLessons[idx + 1] : null,
     };
-  };
+  }, [allLessons, activeLesson]);
 
-  const nav = getLessonNav();
-
-  const markComplete = () => {
-    progressMutation.mutate({ is_completed: true });
-  };
-
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  // Prefill the sandbox with the lesson's first runnable code example
+  const { steps, guided: hasSteps } = useMemo(
+    () => splitLessonSteps(lesson?.content ?? ""),
+    [lesson?.content]
+  );
+  const guided = hasSteps && !readAll;
+  const safeStep = Math.min(step, Math.max(0, steps.length - 1));
+  const isLastStep = safeStep >= steps.length - 1;
   const starter = lesson ? extractStarterCode(lesson.content) : null;
+  const completed = !!progressData?.is_completed;
+  const totalLessons = allLessons.length;
 
-  if (structLoading) return <PageLoader />;
+  if (structLoading) {
+    return (
+      <div className="flex h-[100dvh] items-center justify-center bg-surface-secondary dark:bg-night-600">
+        <PageLoader label="Opening the course" />
+      </div>
+    );
+  }
   if (courseUnavailable) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-surface-secondary p-6 dark:bg-night-600">
         <EmptyState
           title={courseUnavailable.status === 410 ? "This course has been archived" : "Course not found"}
           description={courseUnavailable.message || "This course is no longer available. Browse the current CBSE Class 11 subjects instead."}
-          action={<Link href="/courses"><Button rightIcon={<ArrowRight className="h-4 w-4" />}>Browse CBSE courses</Button></Link>}
+          action={<Link href="/courses"><Button rightIcon={<ChevronRight className="h-4 w-4" />}>Browse CBSE courses</Button></Link>}
         />
       </div>
     );
   }
 
-  return (
-    <div className="flex h-[calc(100dvh-4rem)] min-h-[32rem] -m-4 lg:-m-8 overflow-hidden">
-      {/* Sidebar - Curriculum (drawer on mobile, inline on desktop) */}
-      {(drawer === "desktop" || drawer === "mobile") && (
-        <>
-          {drawer === "mobile" && (
-            <div
-              className="lg:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40"
-              onClick={() => setDrawer("closed")}
-              aria-hidden="true"
-            />
-          )}
-          <div
-            className={`${
-              drawer === "mobile"
-                ? "fixed inset-y-0 left-0 w-[min(20rem,85vw)] shadow-2xl z-50"
-                : "hidden lg:flex w-80 flex-shrink-0 h-full"
-            } flex-col border-r border-border dark:border-white/10 bg-surface`}
-            role="complementary"
-            aria-label="Course curriculum"
-          >
-            <div className="flex items-center justify-between p-4 border-b border-border dark:border-white/10">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-0.5">{"// "}Syllabus index</p>
-                <h2 className="font-display font-medium text-ink text-sm">Course Content</h2>
-              </div>
-              <button
-                onClick={() => setDrawer("closed")}
-                className="p-1 rounded-lg hover:bg-surface-secondary dark:hover:bg-white/5 text-ink-tertiary"
-                aria-label="Close course content sidebar"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto p-3 space-y-1">
-            {courseStructure?.map((mod: { id: string; slug: string; title: string; lessons: Array<{ slug: string; title: string; is_free_preview: boolean }> }, modIdx: number) => (
-              <div key={mod.id}>
-                <div className="flex items-center gap-2 px-3 py-2 text-xs font-mono uppercase tracking-eyebrow text-ink-tertiary">
-                  <span className="h-5 w-5 rounded bg-surface-tertiary dark:bg-white/10 flex items-center justify-center text-coral-600 dark:text-coral-400">
-                    {String(modIdx + 1).padStart(2, "0")}
-                  </span>
-                  {mod.title}
-                </div>
-                {mod.lessons?.map((l: { slug: string; title: string; is_free_preview: boolean }) => (
-                  <button
-                    key={l.slug}
-                    onClick={() => {
-                      setActiveLesson(l.slug);
-                      if (drawer === "mobile") setDrawer("closed");
-                    }}
-                    aria-current={activeLesson === l.slug ? "page" : undefined}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-left transition-colors ${
-                      activeLesson === l.slug
-                        ? "bg-surface-tertiary dark:bg-night-400 text-ink font-semibold"
-                        : "text-ink-secondary hover:bg-surface-secondary dark:hover:bg-white/5 hover:text-ink dark:hover:text-ink"
-                    }`}
-                  >
-                    <div className={`h-6 w-6 rounded-md flex-shrink-0 flex items-center justify-center text-xs ${
-                      activeLesson === l.slug
-                        ? "bg-coral-500/15 border border-coral-500/40 text-coral-600 dark:text-coral-400"
-                        : "bg-surface-tertiary dark:bg-white/10 text-ink-tertiary"
-                    }`}>
-                      {activeLesson === l.slug ? <span className="h-1.5 w-1.5 rounded-full bg-coral-500" /> : l.slug[0]?.toUpperCase()}
-                    </div>
-                    <span className="flex-1 truncate">{l.title}</span>
-                    {l.is_free_preview && (
-                      <span className="font-mono text-[9px] uppercase tracking-wide text-coral-600 dark:text-coral-400 flex-shrink-0">Preview</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            ))}
-            </div>
-          </div>
-        </>
-      )}
+  const courseTitle = courseProgress?.course_title ?? "";
+  const subject = subjectMeta(slug, courseTitle);
+  const SubjectIcon = subject.icon;
+  const stepTitle = guided ? steps[safeStep]?.title : null;
+  const askPrompt = lesson
+    ? `I am studying "${lesson.title}"${courseTitle ? ` in ${courseTitle}` : ""}. ${
+        stepTitle
+          ? `Please explain "${stepTitle}" in simple words with one example.`
+          : "Explain the main idea in simple words with one example."
+      }`
+    : "";
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Lesson top bar */}
-        <div className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 lg:px-6 py-2.5 sm:py-3 border-b border-border dark:border-white/10 bg-surface">
-          {drawer === "closed" && (
-            <button
-              onClick={toggleDrawer}
-              className="p-1.5 rounded-lg hover:bg-surface-secondary dark:hover:bg-white/5 text-ink-secondary"
-              aria-label="Open course content sidebar"
-            >
-              <List className="h-5 w-5" />
-            </button>
-          )}
-          <div className="flex-1" />
-          {starter && lesson && (
-            <button
-              onClick={scrollToSandbox}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wide bg-coral-500 text-white hover:bg-coral-600 transition-colors"
-              title="Jump to the code playground"
-              aria-label="Jump to the code playground"
-            >
-              <Play className="h-3 w-3 fill-current" /> <span className="hidden sm:inline">Run Code</span>
-            </button>
-          )}
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={<BookMarked className="h-4 w-4" />}
-            aria-label="Bookmark this lesson"
-            onClick={() => {
-              if (!lesson?.id) return;
-              users.createBookmark({ lesson_id: lesson.id })
-                .then(() => toast.success("Bookmark saved"))
-                .catch(() => toast.error("Failed to save bookmark"));
-            }}
-          >
-            <span className="hidden sm:inline">Bookmark</span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={<PenLine className="h-4 w-4" />}
-            aria-label="Open lesson notes"
-            onClick={() => setNotesOpen(true)}
-          >
-            <span className="hidden sm:inline">Notes</span>
-          </Button>
+  const markComplete = () => progressMutation.mutate({ is_completed: true });
+
+  return (
+    <div className="flex h-[100dvh] flex-col bg-surface-secondary text-ink dark:bg-night-600">
+      {/* ── Top bar ─────────────────────────────────────────────────── */}
+      <header className="flex h-14 flex-shrink-0 items-center gap-1.5 border-b border-border bg-surface px-3 sm:gap-2 sm:px-4">
+        <Link
+          href={`/courses/${slug}`}
+          className="rounded-full p-2 text-ink-secondary transition-colors hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
+          aria-label="Back to course"
+          title="Back to course"
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        </Link>
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-expanded={drawerOpen}
+          aria-label="Open lesson list"
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
+        >
+          <List className="h-[18px] w-[18px]" aria-hidden="true" />
+          <span className="hidden sm:inline">Lessons</span>
+        </button>
+
+        <div className="mx-1 flex min-w-0 flex-1 items-center gap-2.5">
+          <span className={`hidden h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg sm:flex ${subject.iconTint}`} aria-hidden="true">
+            <SubjectIcon className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium leading-tight text-ink">{lesson?.title ?? "Lesson"}</p>
+            <p className="truncate text-[11px] text-ink-tertiary">
+              {courseTitle || currentModule.title}
+              {totalLessons > 0 && lessonIndex >= 0 ? ` · Lesson ${lessonIndex + 1} of ${totalLessons}` : ""}
+            </p>
+          </div>
         </div>
 
-        {/* Lesson content */}
-        <div className="flex-1 overflow-y-auto">
-          {lessonLoading ? (
-            <PageLoader />
-          ) : lesson ? (
-            <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 min-w-0">
-              {/* Header */}
-              <div className="mb-8">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-3">{"// "}Lesson dossier</p>
-                <div className="flex flex-wrap items-center gap-3 mb-3">
-                  <Badge size="sm" className={difficultyColor(lesson.difficulty)}>
-                    {lesson.difficulty}
-                  </Badge>
-                  {lesson.estimated_duration_minutes && (
-                    <span className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                      <Clock className="h-3.5 w-3.5" /> {formatDuration(lesson.estimated_duration_minutes)}
-                    </span>
-                  )}
-                  {lesson.skill_tags?.map((tag: string) => (
-                    <Badge key={tag} size="sm" variant="outline">{tag}</Badge>
+        <Link
+          href={`/ai?q=${encodeURIComponent(askPrompt)}`}
+          aria-label="Ask AI about this lesson"
+          title="Ask AI about this lesson"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-coral-700 transition-colors hover:bg-coral-500/10 dark:text-coral-400"
+        >
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden md:inline">Ask AI</span>
+        </Link>
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<PenLine className="h-4 w-4" />}
+          aria-label="Notes"
+          onClick={() => setNotesOpen(true)}
+        >
+          <span className="hidden sm:inline">Notes</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          leftIcon={<BookMarked className="h-4 w-4" />}
+          aria-label="Bookmark"
+          onClick={() => {
+            if (!lesson?.id) return;
+            users
+              .createBookmark({ lesson_id: lesson.id })
+              .then(() => toast.success("Bookmark saved"))
+              .catch(() => toast.error("Failed to save bookmark"));
+          }}
+        >
+          <span className="hidden sm:inline">Bookmark</span>
+        </Button>
+      </header>
+
+      {/* ── Reading column ──────────────────────────────────────────── */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto scroll-smooth">
+        {lessonLoading ? (
+          <PageLoader label="Loading lesson" />
+        ) : lesson ? (
+          <article className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-6 sm:py-12">
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-coral-700 dark:text-coral-400">
+              {currentModule.title || "Lesson"}
+            </p>
+            <h1 className="mt-2 font-display text-[1.75rem] font-medium leading-[1.15] tracking-tight text-ink sm:text-[2.25rem]">
+              {lesson.title}
+            </h1>
+            {lesson.description && (
+              <p className="mt-3 text-[17px] leading-relaxed text-ink-secondary">{lesson.description}</p>
+            )}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-tertiary">
+              {lesson.estimated_duration_minutes && (
+                <span className="flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {formatDuration(lesson.estimated_duration_minutes)}
+                </span>
+              )}
+              {completed && (
+                <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Completed
+                </span>
+              )}
+              {starter && (guided ? isLastStep : true) && (
+                <button
+                  type="button"
+                  onClick={scrollToSandbox}
+                  className="inline-flex items-center gap-1.5 font-medium text-coral-700 hover:underline dark:text-coral-400"
+                >
+                  <Play className="h-3 w-3 fill-current" aria-hidden="true" /> Jump to the code sandbox
+                </button>
+              )}
+            </div>
+
+            {/* In this lesson */}
+            {lesson.learning_objectives && lesson.learning_objectives.length > 0 && (
+              <div className="mt-7 rounded-2xl border border-border bg-surface p-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-tertiary">In this lesson</p>
+                <ul className="mt-3 space-y-2">
+                  {lesson.learning_objectives.map((obj, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-secondary">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-coral-500" aria-hidden="true" />
+                      {obj}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Guided steps */}
+            {guided && (
+              <div className="mt-8">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-coral-700 dark:text-coral-400">
+                    Step {safeStep + 1} of {steps.length}
+                    {stepTitle ? <span className="ml-2 font-medium normal-case tracking-normal text-ink-secondary">{stepTitle}</span> : null}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setReadAll(true)}
+                    className="text-xs font-medium text-ink-tertiary underline decoration-border underline-offset-2 transition-colors hover:text-ink"
+                  >
+                    Read the whole lesson
+                  </button>
+                </div>
+                <div className="mb-7 flex gap-1.5" aria-hidden="true">
+                  {steps.map((_, i) => (
+                    <span
+                      key={i}
+                      className={`h-1.5 flex-1 rounded-full transition-colors ${
+                        i <= safeStep ? "bg-coral-500" : "bg-surface-tertiary dark:bg-white/10"
+                      }`}
+                    />
                   ))}
                 </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-medium tracking-tight leading-[1.15] text-ink break-words">{lesson.title}</h1>
-                {lesson.description && (
-                  <p className="mt-2 text-ink-secondary">{lesson.description}</p>
-                )}
-              </div>
-
-              {/* Learning Objectives */}
-              {lesson.learning_objectives && lesson.learning_objectives.length > 0 && (
-                <div className="mb-8 p-5 rounded-xl bg-surface dark:bg-night-500 border border-border dark:border-white/10">
-                  <h3 className="text-[11px] font-mono font-semibold text-coral-600 dark:text-coral-400 mb-3 flex items-center gap-2 uppercase tracking-[0.18em]">
-                    <Lightbulb className="h-4 w-4" /> Key Learning Objectives
-                  </h3>
-                  <ul className="space-y-2 list-none pl-0">
-                    {lesson.learning_objectives.map((obj: string, i: number) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-ink-secondary">
-                        <CheckCircle2 className="h-4 w-4 text-coral-500 flex-shrink-0 mt-0.5" />
-                        {obj}
-                      </li>
-                    ))}
-                  </ul>
+                <div className="animate-fade-in" key={safeStep}>
+                  {renderLessonContent(steps[safeStep]?.body ?? "")}
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Content */}
-              {renderContent(lesson.content)}
+            {/* Whole lesson */}
+            {!guided && (
+              <div className="mt-8">
+                {hasSteps && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setReadAll(false);
+                      setStep(0);
+                    }}
+                    className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-coral-700 hover:underline dark:text-coral-400"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Back to guided steps
+                  </button>
+                )}
+                {renderLessonContent(lesson.content)}
+              </div>
+            )}
 
-              {/* Try it Yourself — only when the lesson contains runnable code. */}
-              {starter && (
-                <div ref={sandboxRef} className="mt-8 pt-8 border-t border-border dark:border-white/10">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary mb-3">{"// "}Live sandbox</p>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="h-10 w-10 rounded-lg bg-coral-500/10 flex items-center justify-center">
-                      <Play className="h-5 w-5 text-coral-600 dark:text-coral-400" />
-                    </div>
-                    <div>
-                      <h2 className="font-display text-lg font-medium text-ink">Try it Yourself</h2>
-                      <p className="text-sm text-ink-secondary">
-                        Experiment with code — runs entirely in your browser. No server needed.
-                      </p>
-                    </div>
-                  </div>
+            {/* Code sandbox */}
+            {starter && (!guided || isLastStep) && (
+              <div ref={sandboxRef} className="mt-10 border-t border-border pt-8">
+                <h2 className="font-display text-xl font-medium text-ink">Try it yourself</h2>
+                <p className="mt-1 text-sm text-ink-secondary">
+                  Change the code and run it. It works right in your browser.
+                </p>
+                <div
+                  className="mt-4 overflow-hidden rounded-2xl border border-border"
+                  onClickCapture={(event) => {
+                    // The sandbox is interactive; keep clicks inside from bubbling to controls.
+                    event.stopPropagation();
+                  }}
+                >
                   <Sandbox
                     language={starter.language}
                     initialCode={starter.code}
-                    height="280px"
+                    height="300px"
                     showStdin={false}
                   />
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center">
-                <BookOpen className="h-12 w-12 text-ink-tertiary mx-auto mb-4" />
-                <h3 className="font-display text-lg font-semibold text-ink">Select a lesson</h3>
-                <p className="text-sm text-ink-secondary mt-1">Choose a lesson from the sidebar to start learning.</p>
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Bottom navigation */}
-        {lesson && (
-          <div className="flex items-center justify-between gap-2 px-3 sm:px-6 py-3 sm:py-4 border-t border-border dark:border-white/10 bg-surface">
-            <div>
-              {nav.prev ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  leftIcon={<ChevronLeft className="h-4 w-4" />}
-                  aria-label="Previous lesson"
-                  onClick={() => setActiveLesson(nav.prev!.slug)}
-                >
-                  <span className="hidden sm:inline">Previous</span>
-                </Button>
-              ) : (
-                <div />
-              )}
-            </div>
-            <Button
-              variant={progressData?.is_completed ? "success" : "primary"}
-              size="sm"
-              leftIcon={progressData?.is_completed ? <CheckCircle2 className="h-4 w-4" /> : undefined}
-              onClick={markComplete}
-              loading={progressMutation.isPending}
-              disabled={progressData?.is_completed}
-            >
-              {progressData?.is_completed ? "Completed" : "Mark Complete"}
-            </Button>
-            <div>
-              {nav.next ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  rightIcon={<ChevronRight className="h-4 w-4" />}
-                  aria-label="Next lesson"
-                  onClick={() => setActiveLesson(nav.next!.slug)}
-                >
-                  <span className="hidden sm:inline">Next</span>
-                </Button>
-              ) : (
-                <div />
-              )}
-            </div>
+            )}
+          </article>
+        ) : (
+          <div className="p-6">
+            <EmptyState
+              icon={<List className="h-5 w-5" />}
+              title="Choose a lesson"
+              description="Open the lesson list to pick a chapter."
+              action={<Button onClick={() => setDrawerOpen(true)}>Open lesson list</Button>}
+            />
           </div>
         )}
       </div>
 
-      {/* Notes modal */}
+      {/* ── Action bar ──────────────────────────────────────────────── */}
+      {lesson && (
+        <div className="flex-shrink-0 border-t border-border bg-surface px-3 py-3 sm:px-4">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 sm:gap-3">
+            {/* Left: previous step or previous lesson */}
+            {guided && safeStep > 0 ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setStep((s) => Math.max(0, s - 1))}
+                leftIcon={<ChevronLeft className="h-4 w-4" />}
+                aria-label="Previous step"
+              >
+                <span className="hidden sm:inline">Previous step</span>
+              </Button>
+            ) : nav.prev ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => openLesson(nav.prev!.slug)}
+                leftIcon={<ChevronLeft className="h-4 w-4" />}
+                aria-label="Previous lesson"
+              >
+                <span className="hidden sm:inline">Previous</span>
+              </Button>
+            ) : (
+              <span />
+            )}
+
+            <div className="flex items-center gap-2">
+              <Button
+                variant={!completed && (!guided || isLastStep) ? "primary" : "outline"}
+                size="sm"
+                onClick={markComplete}
+                loading={progressMutation.isPending}
+                disabled={completed}
+                leftIcon={completed ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+              >
+                {completed ? "Completed" : "Mark Complete"}
+              </Button>
+
+              {guided && !isLastStep ? (
+                <Button
+                  size="sm"
+                  onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}
+                  rightIcon={<ChevronRight className="h-4 w-4" />}
+                >
+                  Next step
+                </Button>
+              ) : nav.next ? (
+                <Button
+                  size="sm"
+                  variant={completed || isLastStep ? "primary" : "outline"}
+                  onClick={() => openLesson(nav.next!.slug)}
+                  rightIcon={<ChevronRight className="h-4 w-4" />}
+                >
+                  <span className="sm:hidden">Next</span>
+                  <span className="hidden sm:inline">Next lesson</span>
+                </Button>
+              ) : (
+                <Link href={`/courses/${slug}`}>
+                  <Button variant="outline" size="sm" rightIcon={<ExternalLink className="h-3.5 w-3.5" />}>
+                    Course page
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Lesson list drawer ──────────────────────────────────────── */}
+      {drawerOpen && (
+        <div className="fixed inset-0 z-50">
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setDrawerOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Lessons"
+            className="absolute inset-y-0 left-0 flex w-[min(22rem,88vw)] flex-col bg-surface shadow-2xl"
+          >
+            <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-border px-4">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-ink">{courseTitle || "Lessons"}</p>
+                <p className="text-xs text-ink-tertiary">
+                  {courseProgress ? `${courseProgress.completed_lessons} of ${courseProgress.total_lessons} lessons done` : `${totalLessons} lessons`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                className="rounded-full p-2 text-ink-tertiary hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
+                aria-label="Close lesson list"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-3 scrollbar-thin" aria-label="Course lessons">
+              {(courseStructure ?? []).map((mod, modIdx) => (
+                <div key={mod.id} className="mb-3">
+                  <p className="px-2 pb-1.5 pt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-tertiary">
+                    {String(modIdx + 1).padStart(2, "0")} · {mod.title}
+                  </p>
+                  <div className="space-y-0.5">
+                    {(mod.lessons ?? []).map((l) => {
+                      const isCurrent = l.slug === activeLesson;
+                      const isDone = completedIds.has(l.id);
+                      return (
+                        <button
+                          key={l.slug}
+                          type="button"
+                          onClick={() => openLesson(l.slug)}
+                          aria-current={isCurrent ? "page" : undefined}
+                          className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
+                            isCurrent
+                              ? "bg-coral-500/10 font-medium text-ink dark:bg-coral-500/15"
+                              : "text-ink-secondary hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
+                          }`}
+                        >
+                          {isDone ? (
+                            <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          ) : isCurrent ? (
+                            <span className="mx-[5px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-coral-500" aria-hidden="true" />
+                          ) : (
+                            <span className="mx-[5px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-ink-tertiary/30" aria-hidden="true" />
+                          )}
+                          <span className="flex-1 truncate">{l.title}</span>
+                          {isCurrent && (
+                            <span className="flex-shrink-0 rounded-full bg-coral-500 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+                              Now
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </nav>
+          </div>
+        </div>
+      )}
+
+      {/* ── Notes modal ─────────────────────────────────────────────── */}
       {notesOpen && lesson && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           onClick={() => setNotesOpen(false)}
         >
           <div
             role="dialog"
             aria-modal="true"
             aria-label="Lesson notes"
-            className="bg-surface dark:bg-night-500 rounded-xl p-6 max-w-lg w-full max-h-[80vh] flex flex-col border border-border dark:border-white/10"
+            className="flex max-h-[80vh] w-full max-w-lg flex-col rounded-2xl border border-border bg-surface p-5 sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-lg font-semibold text-ink truncate">Notes — {lesson.title}</h3>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className="truncate font-display text-lg font-medium text-ink">Notes · {lesson.title}</h3>
               <button
+                type="button"
                 onClick={() => setNotesOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-surface-tertiary dark:hover:bg-white/5 text-ink-tertiary"
+                className="rounded-full p-2 text-ink-tertiary hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
                 aria-label="Close notes"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-2 mb-4">
+            <div className="mb-4 flex-1 space-y-2 overflow-y-auto">
               {notes && notes.length > 0 ? (
                 notes.map((n) => (
-                  <div key={n.id} className="rounded-xl border border-border dark:border-white/10 bg-surface-secondary dark:bg-white/5 p-3">
-                    <p className="text-sm text-ink whitespace-pre-wrap">{n.content}</p>
-                    <p className="text-xs text-ink-tertiary mt-1.5">{new Date(n.created_at).toLocaleString()}</p>
+                  <div key={n.id} className="rounded-xl border border-border bg-surface-secondary p-3">
+                    <p className="whitespace-pre-wrap text-sm text-ink">{n.content}</p>
+                    <p className="mt-1.5 text-xs text-ink-tertiary">{new Date(n.created_at).toLocaleString()}</p>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-ink-tertiary text-center py-6">No notes yet. Add your first note below.</p>
+                <p className="py-6 text-center text-sm text-ink-tertiary">No notes yet. Add your first note below.</p>
               )}
             </div>
 
@@ -471,15 +608,17 @@ export default function LearnPage() {
                 value={noteText}
                 onChange={(e) => setNoteText(e.target.value)}
                 placeholder="Write a note about this lesson..."
+                aria-label="New note"
                 rows={3}
-                className="w-full p-3 rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-600 text-sm text-ink placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-coral-500 resize-none"
+                className="w-full resize-none rounded-xl border border-border bg-surface-secondary p-3 text-sm text-ink placeholder:text-ink-tertiary focus:outline-none focus:ring-2 focus:ring-coral-500"
               />
               <Button
                 onClick={() => noteMutation.mutate(noteText)}
                 loading={noteMutation.isPending}
                 disabled={!noteText.trim()}
+                size="sm"
               >
-                Add Note
+                Add note
               </Button>
             </div>
           </div>
@@ -487,101 +626,4 @@ export default function LearnPage() {
       )}
     </div>
   );
-}
-
-// Render lesson content: code fences become runnable CodeBlocks, the rest is
-// rendered as escaped markdown.
-function renderContent(content: string) {
-  // The dossier header already shows the lesson title, so drop a duplicated leading H1.
-  const body = content.replace(/^\s*#\s+[^\n]*\n/, "");
-  const parts = body.split(/(```[\s\S]*?```)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("```")) {
-      const lines = part.split("\n");
-      const lang = lines[0].replace("```", "").trim() || "python";
-      const code = lines.slice(1, -1).join("\n");
-      return <CodeBlock key={i} code={code} language={lang} className="my-6" />;
-    }
-    return (
-      <div key={i} className="prose-lesson" dangerouslySetInnerHTML={{ __html: renderMarkdown(part) }} />
-    );
-  });
-}
-
-// Simple markdown renderer. Content is HTML-escaped first so lesson text can
-// never inject markup; code fences are emitted as escaped <pre><code> blocks.
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function inline(text: string): string {
-  let out = escapeHtml(text);
-  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
-  out = out.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-  out = out.replace(/\*(.+?)\*/g, "<em>$1</em>");
-  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g, '<a href="$2" rel="noopener noreferrer" target="_blank">$1</a>');
-  return out;
-}
-
-function block(line: string): string {
-  const trimmed = line.trimStart();
-  if (trimmed.startsWith("#### ")) return `<h4>${inline(trimmed.slice(5))}</h4>`;
-  if (trimmed.startsWith("### ")) return `<h3>${inline(trimmed.slice(4))}</h3>`;
-  if (trimmed.startsWith("## ")) return `<h2>${inline(trimmed.slice(3))}</h2>`;
-  if (trimmed.startsWith("# ")) return `<h1>${inline(trimmed.slice(2))}</h1>`;
-  if (trimmed.startsWith("> ")) return `<blockquote>${inline(trimmed.slice(2))}</blockquote>`;
-  if (trimmed === "---") return "<hr>";
-  return `<p>${inline(trimmed)}</p>`;
-}
-
-function renderMarkdown(md: string): string {
-  const out: string[] = [];
-  const lines = md.split("\n");
-  let i = 0;
-  let listType: "ul" | "ol" | null = null;
-
-  const closeList = () => {
-    if (listType) { out.push(`</${listType}>`); listType = null; }
-  };
-
-  while (i < lines.length) {
-    const raw = lines[i];
-    const line = raw.trimEnd();
-
-    // Code fences
-    if (line.trim().startsWith("```")) {
-      closeList();
-      const lang = line.trim().replace(/```/g, "").trim();
-      const code: string[] = [];
-      i += 1;
-      while (i < lines.length && !lines[i].trim().startsWith("```")) {
-        code.push(lines[i]);
-        i += 1;
-      }
-      i += 1; // skip closing fence
-      out.push(`<pre><code${lang ? ` class="language-${escapeHtml(lang)}"` : ""}>${escapeHtml(code.join("\n"))}</code></pre>`);
-      continue;
-    }
-
-    if (line.startsWith("- ")) {
-      if (listType !== "ul") { closeList(); out.push("<ul>"); listType = "ul"; }
-      out.push(`<li>${inline(line.slice(2))}</li>`);
-    } else if (/^\d+\.\s+/.test(line)) {
-      if (listType !== "ol") { closeList(); out.push("<ol>"); listType = "ol"; }
-      out.push(`<li>${inline(line.replace(/^\d+\.\s+/, ""))}</li>`);
-    } else if (line.trim() === "") {
-      closeList();
-    } else {
-      closeList();
-      out.push(block(line));
-    }
-    i += 1;
-  }
-  closeList();
-  return out.join("\n");
 }

@@ -1,18 +1,21 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { practice as practiceApi } from "@/lib/api";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { CardSkeleton } from "@/components/ui/Skeleton";
-import { ErrorState } from "@/components/ui/States";
-import { Code2, Bug, Wrench, Zap, Clock, Star, ArrowRight, TerminalSquare, Calculator, RotateCcw, PenLine } from "lucide-react";
+import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
+import { ErrorState, EmptyState } from "@/components/ui/States";
+import { Segmented } from "@/components/ui/Tabs";
+import {
+  Code2, Bug, Wrench, Zap, Clock, Star, ArrowRight, TerminalSquare,
+  Calculator, RotateCcw, PenLine, Play, ListChecks,
+} from "lucide-react";
 import type { Mistake } from "@/lib/types";
-import toast from "react-hot-toast";
 
 const typeIcons: Record<string, React.ElementType> = {
   numeric_answer: Calculator,
@@ -37,18 +40,23 @@ const typeLabels: Record<string, string> = {
 };
 
 const difficultyColors: Record<string, string> = {
-  easy: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-  medium: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  hard: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
+  easy: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  medium: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+  hard: "bg-red-500/10 text-red-700 dark:text-red-400",
 };
 
 export default function PracticePage() {
   const [difficulty, setDifficulty] = useState("");
   const [exerciseType, setExerciseType] = useState("");
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["exercises", difficulty, exerciseType],
-    queryFn: () => practiceApi.listExercises({ ...(difficulty && { difficulty }), ...(exerciseType && { exercise_type: exerciseType }) }),
+    queryFn: () =>
+      practiceApi.listExercises({
+        ...(difficulty && { difficulty }),
+        ...(exerciseType && { exercise_type: exerciseType }),
+      }),
   });
 
   const { data: mistakes } = useQuery<Mistake[]>({
@@ -56,171 +64,201 @@ export default function PracticePage() {
     queryFn: () => practiceApi.getMistakes({ due_only: true, limit: 12 }),
   });
 
-  return (
-    <div className="max-w-7xl mx-auto space-y-8">
-      {/* Hero */}
-      <header className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-        <div className="p-6 md:p-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-4">
-            — No. 04 — Practice terminal
-          </p>
-          <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:justify-between">
-            <div>
-              <h1 className="font-display text-3xl md:text-5xl font-medium tracking-tight leading-[1.08] text-ink">
-                Practice{" "}
-                <span className="italic text-coral-600 dark:text-coral-400">Hub.</span>
-              </h1>
-              <p className="text-ink-secondary mt-3 max-w-xl">Sharpen your skills with numerical problems and written short-answer exercises, each with instant, explained feedback.</p>
-            </div>
-            <Link
-              href="/practice/workspace"
-              className="inline-flex items-center justify-center gap-2 shrink-0 h-11 px-5 rounded-full bg-coral-500 text-sm font-medium text-white hover:bg-coral-600 transition-colors"
-            >
-              <TerminalSquare className="h-4 w-4" aria-hidden="true" /> Open Workspace
-            </Link>
-          </div>
-        </div>
-      </header>
+  const exercises = data?.items ?? [];
+  const shownExercises = exercises.slice(0, visibleCount);
+  const firstExerciseId = mistakes?.[0]?.exercise_id ?? exercises[0]?.id;
+  const hasFilters = Boolean(difficulty || exerciseType);
 
-      {/* Mistake notebook — wrong answers resurfaced on the 1/3/7/16/35-day ladder */}
+  const levelOptions = useMemo(
+    () => [
+      { value: "", label: "All levels" },
+      { value: "easy", label: "Easy" },
+      { value: "medium", label: "Medium" },
+      { value: "hard", label: "Hard" },
+    ],
+    []
+  );
+
+  const typeOptions = useMemo(
+    () => [
+      { value: "", label: "All types" },
+      ...Object.entries(typeLabels).map(([value, label]) => ({ value, label })),
+    ],
+    []
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-8">
+      <PageHeader
+        title="Practice"
+        description="One question at a time. Get an answer, see why it is right or wrong, and try again. Missed questions come back to you later."
+        actions={
+          <>
+            <Link href="/practice/workspace">
+              <Button variant="outline" leftIcon={<TerminalSquare className="h-4 w-4" />}>
+                Code workspace
+              </Button>
+            </Link>
+            {firstExerciseId ? (
+              <Link href={`/practice/${firstExerciseId}`}>
+                <Button leftIcon={<Play className="h-4 w-4" />}>Start practising</Button>
+              </Link>
+            ) : (
+              <Button disabled leftIcon={<Play className="h-4 w-4" />}>Start practising</Button>
+            )}
+          </>
+        }
+      />
+
+      {/* Due for review */}
       {mistakes && mistakes.length > 0 && (
-        <section aria-labelledby="mistake-notebook-heading">
-          <div className="flex items-end justify-between gap-3 mb-3">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Spaced retrieval</p>
-              <h2 id="mistake-notebook-heading" className="font-display text-xl font-medium tracking-tight text-ink flex items-center gap-2">
-                <RotateCcw className="h-4 w-4 text-coral-500" aria-hidden="true" /> Due for Review
-              </h2>
-            </div>
-            <span className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary flex-shrink-0">
-              {mistakes.length} exercise{mistakes.length === 1 ? "" : "s"}
-            </span>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {mistakes.map((mistake) => (
-              <Link key={mistake.submission_id} href={`/practice/${mistake.exercise_id}`} className="group block">
-                <Card hover padding="md" className="h-full">
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <p className="text-sm font-medium text-ink leading-snug line-clamp-2 group-hover:text-coral-700 dark:group-hover:text-coral-400 transition-colors">
-                      {mistake.exercise_title}
-                    </p>
+        <section aria-labelledby="due-heading">
+          <SectionHeading
+            id="due-heading"
+            title="Review your mistakes"
+            description="These questions were missed earlier. Answer them again to clear them."
+          />
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <ul className="divide-y divide-border">
+              {mistakes.map((mistake) => (
+                <li key={mistake.submission_id}>
+                  <Link
+                    href={`/practice/${mistake.exercise_id}`}
+                    className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-surface-secondary/60"
+                  >
+                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400" aria-hidden="true">
+                      <RotateCcw className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink group-hover:text-coral-700 dark:group-hover:text-coral-400">
+                        {mistake.exercise_title}
+                      </p>
+                      <p className="mt-0.5 text-xs text-ink-tertiary">
+                        Attempt {mistake.attempt_number} · review {mistake.review_stage} of 5 · comes back every {mistake.interval_days} {mistake.interval_days === 1 ? "day" : "days"}
+                      </p>
+                    </div>
                     <Badge size="sm" variant={mistake.days_overdue > 0 ? "danger" : "warning"}>
                       {mistake.days_overdue > 0 ? `${mistake.days_overdue}d late` : "Due"}
                     </Badge>
-                  </div>
-                  <p className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                    Attempt {mistake.attempt_number} · stage {mistake.review_stage} of 5 · {mistake.interval_days}-day interval
-                  </p>
-                  <div className="mt-3 pt-3 border-t border-border dark:border-white/10 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-coral-600 dark:text-coral-400">
-                    Retry <ArrowRight className="h-3 w-3" />
-                  </div>
-                </Card>
-              </Link>
-            ))}
+                    <ArrowRight className="h-4 w-4 flex-shrink-0 text-ink-tertiary transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter exercises">
-        {["", "easy", "medium", "hard"].map((d) => (
-          <button
-            key={d || "all"}
-            onClick={() => setDifficulty(d)}
-            aria-pressed={difficulty === d}
-            className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-all ${
-              difficulty === d
-                ? "bg-coral-500 text-white"
-                : "bg-surface-tertiary text-ink-secondary hover:text-ink hover:bg-coral-50 dark:hover:bg-coral-500/10 dark:hover:text-coral-400 border border-border dark:border-white/10"
-            }`}
-          >
-            {d ? d.charAt(0).toUpperCase() + d.slice(1) : "All Levels"}
-          </button>
-        ))}
-        <div className="w-px h-8 bg-border dark:bg-white/10 mx-1 self-center" aria-hidden="true" />
-        {["", "numeric_answer", "short_answer", "code_completion", "debugging", "output_prediction", "refactoring", "bug_fixing"].map((t) => (
-          <button
-            key={t || "all-types"}
-            onClick={() => setExerciseType(t)}
-            aria-pressed={exerciseType === t}
-            className={`px-3 py-1.5 rounded-full text-xs font-mono font-medium transition-all ${
-              exerciseType === t
-                ? "bg-coral-500 text-white"
-                : "bg-surface-tertiary text-ink-secondary hover:text-ink hover:bg-coral-50 dark:hover:bg-coral-500/10 dark:hover:text-coral-400 border border-border dark:border-white/10"
-            }`}
-          >
-            {t ? typeLabels[t] || t : "All Types"}
-          </button>
-        ))}
-      </div>
-
-      {/* Error */}
-      {error && (
-        <ErrorState
-          title="Failed to load exercises"
-          description="Could not connect to the server. Check your connection and try again."
-          onRetry={() => refetch()}
+      {/* Exercise library */}
+      <section aria-labelledby="exercises-heading">
+        <SectionHeading
+          id="exercises-heading"
+          title="Choose a question"
+          description="Short written answers, numerical problems and code exercises."
+          action={
+            <span className="hidden items-center gap-1.5 text-xs text-ink-tertiary sm:inline-flex">
+              <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+              {data?.total ?? 0} questions
+            </span>
+          }
         />
-      )}
 
-      {/* Exercise Grid */}
-      {isLoading ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (<CardSkeleton key={i} />))}
+        <div className="mb-5 space-y-2">
+          <Segmented options={levelOptions} value={difficulty} onChange={(v) => { setDifficulty(v); setVisibleCount(12); }} ariaLabel="Filter by level" />
+          <Segmented options={typeOptions} value={exerciseType} onChange={(v) => { setExerciseType(v); setVisibleCount(12); }} ariaLabel="Filter by question type" />
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setDifficulty("");
+                setExerciseType("");
+              }}
+              className="text-xs font-medium text-coral-700 hover:underline dark:text-coral-400"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
-      ) : !error && data && data.items.length > 0 ? (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.items.map((ex) => {
-            const Icon = typeIcons[ex.exercise_type] || Code2;
-            return (
-              <Link key={ex.id} href={`/practice/${ex.id}`} className="group block">
-                <Card hover padding="md" className="h-full">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="h-10 w-10 rounded-lg border border-border dark:border-white/10 bg-surface-secondary dark:bg-white/5 flex items-center justify-center">
-                      <Icon className="h-5 w-5 text-coral-600 dark:text-coral-400" />
-                    </div>
-                    <div className="flex gap-1.5">
-                      <Badge size="sm" className={difficultyColors[ex.difficulty] || ""}>
-                        {ex.difficulty}
-                      </Badge>
-                    </div>
-                  </div>
-                  <h3 className="font-display font-medium text-lg leading-snug text-ink mb-1 group-hover:text-coral-700 dark:group-hover:text-coral-400 transition-colors">{ex.title}</h3>
-                  <p className="text-sm text-ink-secondary line-clamp-2 mb-3">{ex.description}</p>
-                  <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                    <span className="flex items-center gap-1">
-                      <Star className="h-3 w-3" /> {ex.points} XP
-                    </span>
-                    {ex.estimated_duration_minutes && (
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> {ex.estimated_duration_minutes} min
+
+        {error && (
+          <ErrorState
+            title="Couldn't load questions"
+            description="Check your connection and try again."
+            onRetry={() => refetch()}
+          />
+        )}
+
+        {isLoading ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <CardSkeleton key={i} />
+            ))}
+          </div>
+        ) : !error && exercises.length > 0 ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {shownExercises.map((ex) => {
+              const Icon = typeIcons[ex.exercise_type] || Code2;
+              return (
+                <Link key={ex.id} href={`/practice/${ex.id}`} className="group block">
+                  <Card hover padding="md" className="flex h-full flex-col">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-coral-500/10 text-coral-700 dark:text-coral-400" aria-hidden="true">
+                        <Icon className="h-[18px] w-[18px]" />
                       </span>
-                    )}
-                    <Badge size="sm" variant="outline">{typeLabels[ex.exercise_type] || ex.exercise_type}</Badge>
-                  </div>
-                  {ex.skill_tags && ex.skill_tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-3">
-                      {ex.skill_tags.map((tag: string) => (
-                        <Badge key={tag} size="sm" variant="outline">{tag}</Badge>
-                      ))}
+                      <Badge size="sm" className={difficultyColors[ex.difficulty] || ""}>{ex.difficulty}</Badge>
                     </div>
-                  )}
-                  <div className="mt-4 pt-3 border-t border-border dark:border-white/10 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-coral-600 dark:text-coral-400">
-                    Start Exercise <ArrowRight className="h-3 w-3" />
-                  </div>
-                </Card>
-              </Link>
-            );
-          })}
-        </div>
-      ) : !error ? (
-        <div className="text-center py-16">
-          <Code2 className="h-12 w-12 text-ink-tertiary mx-auto mb-4" />
-          <h3 className="font-display text-lg font-semibold text-ink">No exercises found</h3>
-          <p className="text-sm text-ink-secondary mt-1">Try adjusting your filters.</p>
-        </div>
-      ) : null}
+                    <h3 className="mt-3 font-display text-lg font-medium leading-snug text-ink transition-colors group-hover:text-coral-700 dark:group-hover:text-coral-400">
+                      {ex.title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-secondary">{ex.description}</p>
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-tertiary">
+                      <span>{typeLabels[ex.exercise_type] || ex.exercise_type}</span>
+                      <span className="flex items-center gap-1">
+                        <Star className="h-3 w-3" aria-hidden="true" /> {ex.points} XP
+                      </span>
+                      {ex.estimated_duration_minutes && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" aria-hidden="true" /> {ex.estimated_duration_minutes} min
+                        </span>
+                      )}
+                      <span className="ml-auto inline-flex items-center gap-1 font-medium text-coral-700 dark:text-coral-400">
+                        Start <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {!error && !isLoading && exercises.length > visibleCount && (
+          <div className="flex justify-center">
+            <Button variant="outline" onClick={() => setVisibleCount((count) => count + 12)}>
+              Show more ({exercises.length - visibleCount} left)
+            </Button>
+          </div>
+        )}
+
+        {!error && !isLoading && exercises.length === 0 ? (
+          <EmptyState
+            icon={<Code2 className="h-5 w-5" />}
+            title="No questions match these filters"
+            description="Try another level or question type."
+            action={
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDifficulty("");
+                  setExerciseType("");
+                }}
+              >
+                Clear filters
+              </Button>
+            }
+          />
+        ) : null}
+      </section>
     </div>
   );
 }

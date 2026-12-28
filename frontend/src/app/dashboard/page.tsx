@@ -1,44 +1,71 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { users, learning, practice } from "@/lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  users, learning, practice, revision as revisionApi, quizzes as quizzesApi, classroom,
+} from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { EmptyState, PageLoader, ErrorState } from "@/components/ui/States";
-import { formatDuration, formatNumber, difficultyColor, levelProgress, xpForLevel } from "@/lib/utils";
-import type { Dashboard, KnowledgeItem, Mistake } from "@/lib/types";
+import { ProgressRing } from "@/components/ui/ProgressRing";
+import { SectionHeading } from "@/components/ui/PageHeader";
+import { EmptyState, ErrorState, PageLoader } from "@/components/ui/States";
+import { subjectMeta } from "@/lib/subjects";
+import { formatDuration } from "@/lib/utils";
+import type {
+  AssignmentItem, CalendarEventItem, CourseListItem, Dashboard, Flashcard, KnowledgeItem, Mistake, QuizListItem,
+} from "@/lib/types";
 import {
-  BookOpen, Star, Clock, ArrowRight, ChevronRight, Flame, Target, Gauge, History, RotateCcw,
+  ArrowRight, BookOpen, Brain, CalendarDays, CheckCircle2, ClipboardCheck,
+  Clock, Flame, Layers, PenLine, RotateCcw, Sparkles, Target, Trophy,
 } from "lucide-react";
-import { useState } from "react";
 
-type BadgeVariant = "default" | "success" | "warning" | "danger" | "info" | "outline" | "coral";
+type BadgeTone = "coral" | "neutral";
+interface Tone { tone: BadgeTone }
 
-// The backend grades each topic as unseen → learning → practicing → solid →
-// mastered. Tint the chip so the level reads before the percentage does.
-function masteryLevelVariant(level: string): BadgeVariant {
-  switch (level) {
-    case "mastered":
-      return "coral";
-    case "solid":
-      return "success";
-    case "practicing":
-      return "info";
-    case "learning":
-      return "warning";
-    default:
-      return "outline";
-  }
+interface PlanTask {
+  id: string;
+  icon: React.ElementType;
+  title: string;
+  subtitle: string;
+  meta?: string;
+  href: string;
+  cta: string;
 }
 
-export default function DashboardPage() {
+function greetingFor(hour: number): string {
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function startOfDay(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function dayKey(date: Date): string {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+/** Monday-first week around today. */
+function buildWeek(today: Date): Date[] {
+  const monday = new Date(today);
+  const dow = (monday.getDay() + 6) % 7; // Mon = 0 … Sun = 6
+  monday.setDate(monday.getDate() - dow);
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return d;
+  });
+}
+
+export default function TodayPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [goalEditorOpen, setGoalEditorOpen] = useState(false);
+
   const { data, isLoading, error, refetch } = useQuery<Dashboard>({
     queryKey: ["dashboard"],
     queryFn: () => users.getDashboard(),
@@ -48,15 +75,40 @@ export default function DashboardPage() {
     queryKey: ["knowledge"],
     queryFn: () => users.getKnowledge(),
   });
-
   const { data: mistakes } = useQuery<Mistake[]>({
     queryKey: ["mistakes", "due"],
     queryFn: () => practice.getMistakes({ due_only: true, limit: 5 }),
   });
-
+  const { data: dueCards } = useQuery<Flashcard[]>({
+    queryKey: ["due-flashcards"],
+    queryFn: () => revisionApi.getDueFlashcards(),
+  });
+  const { data: quizData } = useQuery({
+    queryKey: ["quizzes"],
+    queryFn: () => quizzesApi.list({ size: "100" }),
+    retry: false,
+  });
+  const { data: upcomingData } = useQuery({
+    queryKey: ["today-assignments"],
+    queryFn: () => classroom.assignments({ status: "upcoming" }),
+    retry: false,
+  });
+  const { data: calendarEvents } = useQuery<CalendarEventItem[]>({
+    queryKey: ["today-calendar"],
+    queryFn: () => classroom.calendar(),
+    retry: false,
+  });
   const { data: recentlyViewed } = useQuery({
     queryKey: ["recently-viewed"],
     queryFn: () => learning.getRecentlyViewed(),
+    retry: false,
+  });
+
+  const topCourse = data?.continue_learning?.[0]?.course;
+  const { data: courseProgress } = useQuery({
+    queryKey: ["course-progress", topCourse?.slug],
+    queryFn: () => learning.getCourseProgress(topCourse!.slug),
+    enabled: !!topCourse,
   });
 
   const updateGoal = useMutation({
@@ -67,384 +119,505 @@ export default function DashboardPage() {
     },
   });
 
-  if (isLoading) return <PageLoader />;
+  const now = useMemo(() => new Date(), []);
+  const week = useMemo(() => buildWeek(now), [now]);
+
+  const upcomingEvents = useMemo(() => {
+    const list = (calendarEvents ?? [])
+      .filter((event) => new Date(event.starts_at).getTime() >= startOfDay(now).getTime())
+      .sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
+    return list;
+  }, [calendarEvents, now]);
+
+  const nextExam = upcomingEvents.find((event) => event.event_type === "exam") ?? null;
+  const eventDays = useMemo(() => {
+    const set = new Set<string>();
+    for (const event of upcomingEvents) set.add(dayKey(new Date(event.starts_at)));
+    return set;
+  }, [upcomingEvents]);
+
+  if (isLoading) return <PageLoader label="Preparing your day" />;
   if (error || !data) {
     return (
       <ErrorState
-        title="Failed to load dashboard"
-        description="Could not connect to the server. Check your connection and try again."
+        title="Couldn't load your day"
+        description="Check your connection and try again."
         onRetry={() => refetch()}
       />
     );
   }
 
   const { stats } = data;
-  const progress = levelProgress(stats.total_xp, stats.current_level);
-  const firstName = user?.display_name?.split(" ")[0];
-  const resumeHref = data.continue_learning.length > 0
-    ? `/courses/${data.continue_learning[0].course.slug}/learn`
-    : "/courses";
+  const firstName = (user?.display_name || data.user.display_name || "").split(" ")[0] || "there";
+  const goal = data.daily_goal;
+  const goalMinutes = goal?.target_minutes ?? 30;
+  const doneMinutes = goal?.actual_minutes ?? 0;
+  const goalPct = goalMinutes > 0 ? Math.min(100, Math.round((doneMinutes / goalMinutes) * 100)) : 0;
 
-  const cockpitStats = [
-    { label: "Persistence", value: `${stats.current_streak}`, suffix: "days" },
-    { label: "Level", value: `L${stats.current_level}`, suffix: `${formatNumber(stats.total_xp)} XP` },
-    { label: "Lessons", value: formatNumber(stats.lessons_completed), suffix: "completed" },
-    { label: "Exercises", value: formatNumber(stats.exercises_completed), suffix: "solved" },
-  ];
+  // ── Build today's plan from real learner state ─────────────────────
+  const tasks: PlanTask[] = [];
+  const nextLesson = courseProgress?.next_lesson ?? null;
+  if (topCourse && nextLesson) {
+    tasks.push({
+      id: "lesson",
+      icon: BookOpen,
+      title: nextLesson.lesson_title,
+      subtitle: `Continue ${topCourse.title}`,
+      meta: `Lesson ${courseProgress?.completed_lessons ?? 0} of ${courseProgress?.total_lessons ?? topCourse.lesson_count}${nextLesson.module_title ? ` · ${nextLesson.module_title}` : ""}`,
+      href: `/courses/${topCourse.slug}/learn?lesson=${nextLesson.lesson_slug}`,
+      cta: "Continue lesson",
+    });
+  }
+
+  const cardCount = dueCards?.length ?? 0;
+  if (cardCount > 0) {
+    tasks.push({
+      id: "cards",
+      icon: Layers,
+      title: `Review ${cardCount} flashcard${cardCount === 1 ? "" : "s"}`,
+      subtitle: "Cards due today. A short review keeps them in memory.",
+      meta: `About ${Math.max(1, Math.round(cardCount * 0.5))} min`,
+      href: "/revision",
+      cta: "Start review",
+    });
+  }
+
+  const mistakeCount = mistakes?.length ?? 0;
+  if (mistakeCount > 0 && mistakes) {
+    tasks.push({
+      id: "mistakes",
+      icon: RotateCcw,
+      title: `Fix ${mistakeCount} mistake${mistakeCount === 1 ? "" : "s"}`,
+      subtitle: mistakes[0].exercise_title,
+      meta: "Wrong answers come back so you can master them",
+      href: `/practice/${mistakes[0].exercise_id}`,
+      cta: "Try again",
+    });
+  }
+
+  const weakTopic = (knowledge ?? [])
+    .filter((item) => item.assessment_count > 0 && item.level !== "mastered")
+    .sort((a, b) => a.mastery_level - b.mastery_level)[0];
+  if (weakTopic) {
+    tasks.push({
+      id: "weak",
+      icon: Target,
+      title: `Practise ${weakTopic.topic}`,
+      subtitle: "Your weakest topic right now. One question is enough.",
+      meta: `${Math.round(weakTopic.mastery_level)}% mastery`,
+      href: "/practice",
+      cta: "Practise",
+    });
+  }
+
+  const allQuizzes: QuizListItem[] = quizData?.items ?? [];
+  const courseQuiz = topCourse
+    ? allQuizzes.find((q) => q.course_slug === topCourse.slug && q.kind !== "mock_exam")
+    : undefined;
+  const nextQuiz = courseQuiz ?? allQuizzes.find((q) => q.kind !== "mock_exam" && q.course_slug?.startsWith("cbse-"));
+  if (nextQuiz) {
+    tasks.push({
+      id: "quiz",
+      icon: CheckCircle2,
+      title: `Try a quick quiz: ${nextQuiz.title}`,
+      subtitle: `${nextQuiz.question_count} questions${nextQuiz.time_limit_minutes ? ` · ${nextQuiz.time_limit_minutes} min` : " · no timer"} · pass ${nextQuiz.passing_score}%`,
+      href: `/quizzes/${nextQuiz.id}`,
+      cta: "Start quiz",
+    });
+  }
+
+  const nextAssignment: AssignmentItem | undefined = upcomingData?.items?.[0];
+  if (nextAssignment) {
+    const due = new Date(nextAssignment.due_at);
+    tasks.push({
+      id: "assignment",
+      icon: ClipboardCheck,
+      title: `Hand in: ${nextAssignment.title}`,
+      subtitle: `Due ${due.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}${nextAssignment.course_title ? ` · ${nextAssignment.course_title}` : ""}`,
+      href: "/assignments",
+      cta: "Open",
+    });
+  }
+
+  const plan = tasks.slice(0, 5);
+  const leadTask = plan[0] ?? null;
+  const courses: CourseListItem[] = data.recommended_courses.slice(0, 5);
+
+  const examDaysAway = nextExam
+    ? Math.max(0, Math.ceil((startOfDay(new Date(nextExam.starts_at)).getTime() - startOfDay(now).getTime()) / 86400000))
+    : 0;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-10">
-      {/* Cockpit hero */}
-      <section className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-        <div className="grid lg:grid-cols-12">
-          <div className="lg:col-span-7 p-6 md:p-10">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-4">
-              — No. 01 — Learner cockpit
-            </p>
-            <h1 className="font-display text-3xl md:text-4xl font-medium tracking-tight leading-[1.1] text-ink">
-              Welcome back,{" "}
-              <span className="italic text-coral-600 dark:text-coral-400">{firstName}.</span>
-            </h1>
-            <p className="mt-3 text-ink-secondary leading-relaxed max-w-md">
-              Pick up where you left off — your next lesson is one keystroke away.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 mt-6">
-              <Link href={resumeHref}>
-                <Button size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Resume Learning
-                </Button>
-              </Link>
-              <Link href="/courses">
-                <Button size="lg" variant="outline">
-                  Browse Catalog
-                </Button>
-              </Link>
+    <div className="mx-auto max-w-5xl space-y-8">
+      {/* ── Greeting ─────────────────────────────────────────────────── */}
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-ink-tertiary">
+            {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+          <h1 className="mt-1 font-display text-[2rem] font-medium leading-[1.1] tracking-tight text-ink sm:text-4xl">
+            {greetingFor(now.getHours())}, <span className="text-coral-700 dark:text-coral-400">{firstName}</span>.
+          </h1>
+          <p className="mt-2 text-[15px] text-ink-secondary">
+            {plan.length > 0 ? "Here is your plan for today. Start with the first item." : "Let's pick a subject and start with one small step."}
+          </p>
+        </div>
+        <div className="flex items-center gap-2 rounded-full bg-surface px-3.5 py-2 ring-1 ring-inset ring-border">
+          <Flame className="h-4 w-4 text-coral-500" aria-hidden="true" />
+          <span className="text-sm font-medium text-ink">
+            {stats.current_streak > 0 ? `${stats.current_streak}-day streak` : "Start a streak today"}
+          </span>
+        </div>
+      </header>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {/* ── Plan ───────────────────────────────────────────────────── */}
+        <div className="min-w-0 space-y-6">
+          <Card padding="none" className="overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
+              <div>
+                <h2 className="font-display text-xl font-medium tracking-tight text-ink">Today&apos;s plan</h2>
+                <p className="mt-0.5 text-sm text-ink-secondary">
+                  {plan.length > 0
+                    ? `${plan.length} small task${plan.length === 1 ? "" : "s"} picked from your progress.`
+                    : "Nothing is due yet. Choose what to study first."}
+                </p>
+              </div>
+              {leadTask && (
+                <Link href={leadTask.href} className="w-full sm:w-auto">
+                  <Button size="lg" className="w-full sm:w-auto" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                    Start studying
+                  </Button>
+                </Link>
+              )}
             </div>
-          </div>
 
-          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-border dark:border-white/10 grid grid-cols-2 gap-px bg-border dark:bg-white/10">
-            {cockpitStats.map((s) => (
-              <div key={s.label} className="bg-surface dark:bg-night-500 p-5 md:p-6">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-tertiary">{s.label}</p>
-                <p className="mt-2 font-display text-3xl font-medium text-ink leading-none">
-                  {s.value}
-                </p>
-                <p className="mt-1.5 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary flex items-center gap-1">
-                  {s.label === "Persistence" && <Flame className="h-3 w-3 text-coral-500" aria-hidden="true" />}
-                  {s.suffix}
-                </p>
+            {plan.length === 0 ? (
+              <div className="px-5 py-6 sm:px-6">
+                <EmptyState
+                  className="border-0 bg-transparent py-8"
+                  icon={<BookOpen className="h-5 w-5" />}
+                  title="Your first session is one click away"
+                  description="Pick a Class 11 subject. DSir opens the first lesson, gives you practice questions, and schedules revision for you."
+                  action={
+                    <Link href="/courses">
+                      <Button rightIcon={<ArrowRight className="h-4 w-4" />}>Choose a subject</Button>
+                    </Link>
+                  }
+                />
               </div>
-            ))}
-          </div>
-        </div>
+            ) : (
+              <ol className="divide-y divide-border">
+                {plan.map((task, index) => {
+                  const Icon = task.icon;
+                  const isLead = index === 0;
+                  return (
+                    <li
+                      key={task.id}
+                      className={isLead ? "bg-coral-500/[0.045] dark:bg-coral-500/[0.07]" : ""}
+                    >
+                      <div className="flex flex-wrap items-center gap-4 px-5 py-4 sm:px-6">
+                        <span
+                          className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${
+                            isLead
+                              ? "bg-coral-500 text-white"
+                              : "bg-surface-tertiary text-ink-secondary dark:bg-white/[0.06]"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          <Icon className="h-[18px] w-[18px]" />
+                        </span>
+                        <div className="min-w-[13rem] flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {isLead && (
+                              <span className="rounded-full bg-coral-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-coral-700 dark:text-coral-400">
+                                Start here
+                              </span>
+                            )}
+                            <h3 className="text-[15px] font-medium leading-snug text-ink">{task.title}</h3>
+                          </div>
+                          <p className="mt-0.5 text-sm text-ink-secondary">{task.subtitle}</p>
+                          {task.meta && (
+                            <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-tertiary">
+                              <Clock className="h-3 w-3" aria-hidden="true" />
+                              {task.meta}
+                            </p>
+                          )}
+                        </div>
+                        <Link href={task.href} className="ml-auto shrink-0">
+                          <Button
+                            variant={isLead ? "primary" : "outline"}
+                            size="sm"
+                            rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                          >
+                            {task.cta}
+                          </Button>
+                        </Link>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </Card>
 
-        {/* Level progress strip */}
-        <div className="border-t border-border dark:border-white/10 px-6 md:px-10 py-4 flex items-center gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-tertiary flex-shrink-0">
-            Level {stats.current_level}
-          </span>
-          <div className="flex-1 h-1.5 rounded-full bg-surface-tertiary dark:bg-white/10 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-coral-500 transition-all duration-700"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <span className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary flex-shrink-0">
-            {formatNumber(stats.total_xp)} / {xpForLevel(stats.current_level + 1)} XP
-          </span>
-        </div>
-      </section>
-
-      {/* Daily Goal */}
-      <section>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Daily protocol</p>
-        <div className="flex items-end justify-between gap-3 mb-4">
-          <h2 className="font-display text-2xl font-medium tracking-tight text-ink flex items-center gap-2">
-            <Target className="h-5 w-5 text-coral-500" aria-hidden="true" /> Daily Goal
-          </h2>
-          <div className="flex items-center gap-3">
-            {data.daily_goal?.is_completed && <Badge variant="success">Completed</Badge>}
-            <Button type="button" variant="outline" size="sm" onClick={() => setGoalEditorOpen((open) => !open)}>
-              {goalEditorOpen ? "Cancel" : "Edit goal"}
-            </Button>
-          </div>
-        </div>
-        <Card padding="md">
-          <div className="grid grid-cols-3 gap-px bg-border dark:bg-white/10 rounded-lg overflow-hidden">
-            {[
-              { label: "Minutes", actual: data.daily_goal?.actual_minutes ?? 0, target: data.daily_goal?.target_minutes ?? 30 },
-              { label: "Lessons", actual: data.daily_goal?.actual_lessons ?? 0, target: data.daily_goal?.target_lessons ?? 1 },
-              { label: "Exercises", actual: data.daily_goal?.actual_exercises ?? 0, target: data.daily_goal?.target_exercises ?? 2 },
-            ].map((m) => (
-              <div key={m.label} className="bg-surface dark:bg-night-500 p-4 text-center">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-tertiary">{m.label}</p>
-                <p className="mt-2 font-display text-xl font-medium text-ink">
-                  {m.actual}<span className="text-ink-tertiary text-sm"> / {m.target}</span>
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {goalEditorOpen && (
-            <form
-              className="mt-5 border-t border-border dark:border-white/10 pt-4"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const values = new FormData(event.currentTarget);
-                updateGoal.mutate({
-                  target_minutes: Number(values.get("target_minutes")),
-                  target_lessons: Number(values.get("target_lessons")),
-                  target_exercises: Number(values.get("target_exercises")),
-                });
-              }}
-            >
-              <div className="grid sm:grid-cols-3 gap-4">
-                <label className="text-sm font-medium text-ink">
-                  Minutes
-                  <input name="target_minutes" type="number" min={5} max={480} required defaultValue={data.daily_goal?.target_minutes ?? 30}
-                    className="mt-1 block w-full rounded-lg border border-border dark:border-white/10 bg-surface-secondary dark:bg-night-600 px-3 py-2 text-ink" />
-                </label>
-                <label className="text-sm font-medium text-ink">
-                  Lessons
-                  <input name="target_lessons" type="number" min={1} max={50} required defaultValue={data.daily_goal?.target_lessons ?? 1}
-                    className="mt-1 block w-full rounded-lg border border-border dark:border-white/10 bg-surface-secondary dark:bg-night-600 px-3 py-2 text-ink" />
-                </label>
-                <label className="text-sm font-medium text-ink">
-                  Exercises
-                  <input name="target_exercises" type="number" min={1} max={100} required defaultValue={data.daily_goal?.target_exercises ?? 2}
-                    className="mt-1 block w-full rounded-lg border border-border dark:border-white/10 bg-surface-secondary dark:bg-night-600 px-3 py-2 text-ink" />
-                </label>
-              </div>
-              {updateGoal.isError && <p role="alert" className="mt-3 text-sm text-red-600">Could not update your goal. Please try again.</p>}
-              <div className="mt-4 flex justify-end">
-                <Button type="submit" size="sm" loading={updateGoal.isPending}>Save goal</Button>
-              </div>
-            </form>
-          )}
-        </Card>
-      </section>
-
-      {/* Mistake notebook */}
-      <section>
-        <div className="flex items-end justify-between gap-3 mb-4">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Spaced retrieval</p>
-            <h2 className="font-display text-2xl font-medium tracking-tight text-ink flex items-center gap-2">
-              <RotateCcw className="h-5 w-5 text-coral-500" aria-hidden="true" /> Mistake Notebook
-            </h2>
-          </div>
-          <Link href="/practice" className="font-mono text-[11px] uppercase tracking-wide text-coral-600 dark:text-coral-400 hover:underline flex items-center gap-1 flex-shrink-0">
-            Practice hub <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-        <Card padding="md">
-          {mistakes && mistakes.length > 0 ? (
-            <ul className="divide-y divide-border dark:divide-white/10">
-              {mistakes.map((mistake) => (
-                <li key={mistake.submission_id}>
+          {/* ── Subjects ─────────────────────────────────────────────── */}
+          {data.continue_learning.length > 0 ? (
+            <section aria-labelledby="your-subjects">
+              <SectionHeading
+                id="your-subjects"
+                title="Your subjects"
+                action={
                   <Link
-                    href={`/practice/${mistake.exercise_id}`}
-                    className="group flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                    href="/courses"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-coral-700 hover:underline dark:text-coral-400"
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink truncate group-hover:text-coral-700 dark:group-hover:text-coral-400 transition-colors">
-                        {mistake.exercise_title}
-                      </p>
-                      <p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                        Stage {mistake.review_stage} of 5 · every {mistake.interval_days}{" "}
-                        {mistake.interval_days === 1 ? "day" : "days"}
-                        {mistake.days_overdue > 0 ? ` · ${mistake.days_overdue}d overdue` : ""}
-                      </p>
-                    </div>
-                    <Badge size="sm" variant={mistake.days_overdue > 0 ? "danger" : "warning"}>
-                      {mistake.days_overdue > 0 ? `${mistake.days_overdue}d late` : "Due"}
-                    </Badge>
+                    All courses <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-ink-secondary">
-              Nothing due right now. Wrong answers return after 1, 3, 7, 16 and 35 days, and clear themselves the moment you answer correctly.
-            </p>
-          )}
-        </Card>
-      </section>
-
-      {/* Continue Learning */}
-      <section>
-        <div className="flex items-end justify-between gap-3 mb-4">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Curriculum in motion</p>
-            <h2 className="font-display text-2xl font-medium tracking-tight text-ink">Continue Learning</h2>
-          </div>
-          <Link href="/courses" className="font-mono text-[11px] uppercase tracking-wide text-coral-600 dark:text-coral-400 hover:underline flex items-center gap-1 flex-shrink-0">
-            Browse all <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {data.continue_learning.length === 0 ? (
-          <EmptyState
-            title="Start your first course"
-            description="Browse our course catalog and begin your learning journey."
-            icon={<BookOpen className="h-8 w-8" />}
-            action={
-              <Link href="/courses">
-                <Button>Browse Courses</Button>
-              </Link>
-            }
-          />
-        ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {data.continue_learning.map((enrollment) => (
-              <Link key={enrollment.id} href={`/courses/${enrollment.course.slug}/learn`}>
-                <Card hover padding="md" className="h-full">
-                  <div className="flex items-start justify-between mb-3">
-                    <Badge size="sm" className={difficultyColor(enrollment.course.difficulty)}>
-                      {enrollment.course.difficulty}
-                    </Badge>
-                    <span className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                      {Math.round(enrollment.progress_percentage)}% complete
-                    </span>
-                  </div>
-                  <h3 className="font-display text-lg font-medium text-ink mb-1 line-clamp-2 leading-snug">{enrollment.course.title}</h3>
-                  <p className="text-sm text-ink-secondary line-clamp-2 mb-4">{enrollment.course.description}</p>
-                  <div className="h-1 rounded-full bg-surface-tertiary dark:bg-white/10 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-coral-500 transition-all"
-                      style={{ width: `${enrollment.progress_percentage}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center gap-3 mt-3 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                    <span className="flex items-center gap-1">
-                      <BookOpen className="h-3 w-3" aria-hidden="true" />
-                      {enrollment.course.lesson_count} lessons
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" aria-hidden="true" />
-                      {formatDuration(enrollment.course.estimated_duration_minutes)}
-                    </span>
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Recommended Courses */}
-      <section>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Recommended tracks</p>
-        <h2 className="font-display text-2xl font-medium tracking-tight text-ink mb-4">Recommended For You</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.recommended_courses.slice(0, 6).map((course) => (
-            <Link key={course.id} href={`/courses/${course.slug}`}>
-              <Card hover padding="md" className="h-full">
-                <div className="flex items-start justify-between mb-3">
-                  <Badge size="sm" className={difficultyColor(course.difficulty)}>
-                    {course.difficulty}
-                  </Badge>
-                  <div className="flex items-center gap-1 text-amber-500">
-                    <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    <span className="font-mono text-[10px] text-ink-secondary">{course.rating_average}</span>
-                  </div>
-                </div>
-                <h3 className="font-display text-lg font-medium text-ink mb-1 line-clamp-2 leading-snug">{course.title}</h3>
-                <p className="text-sm text-ink-secondary line-clamp-2 mb-3">{course.description}</p>
-                {course.skill_tags && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {course.skill_tags.slice(0, 3).map((tag) => (
-                      <Badge key={tag} size="sm" variant="outline">
-                        {tag}
-                      </Badge>
+                }
+              />
+              <div className="space-y-3">
+                {data.continue_learning.map((enrollment) => {
+                  const meta = subjectMeta(enrollment.course.slug, enrollment.course.title);
+                  const Icon = meta.icon;
+                  const pct = Math.round(enrollment.progress_percentage);
+                  return (
+                    <Link
+                      key={enrollment.id}
+                      href={`/courses/${enrollment.course.slug}/learn`}
+                      className="group flex items-center gap-4 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-coral-300 dark:hover:border-coral-500/40"
+                    >
+                      <span className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl ${meta.iconTint}`} aria-hidden="true">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[15px] font-medium text-ink">{enrollment.course.title}</p>
+                        <div className="mt-2 flex items-center gap-3">
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-tertiary">
+                            <div className="h-full rounded-full bg-coral-500 transition-all duration-500" style={{ width: `${Math.min(100, pct)}%` }} />
+                          </div>
+                          <span className="w-10 flex-shrink-0 text-right text-xs tabular-nums text-ink-tertiary">{pct}%</span>
+                        </div>
+                      </div>
+                      <ArrowRight className="h-4 w-4 flex-shrink-0 text-ink-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-coral-600 dark:group-hover:text-coral-400" aria-hidden="true" />
+                    </Link>
+                  );
+                })}
+              </div>
+              {recentlyViewed && recentlyViewed.length > 0 && (
+                <div className="mt-4">
+                  <p className="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-ink-tertiary">Jump back in</p>
+                  <div className="flex flex-wrap gap-2">
+                    {recentlyViewed.slice(0, 5).map((item: any) => (
+                      <Link
+                        key={item.lesson_id}
+                        href={`/courses/${item.course_slug}/learn?lesson=${item.lesson_slug}`}
+                        className="max-w-full truncate rounded-full bg-surface px-3.5 py-1.5 text-[13px] text-ink-secondary ring-1 ring-inset ring-border transition-colors hover:text-ink hover:ring-coral-300 dark:hover:ring-coral-500/40"
+                      >
+                        {item.lesson_title}
+                      </Link>
                     ))}
                   </div>
-                )}
-              </Card>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Recently Viewed */}
-      {recentlyViewed && recentlyViewed.length > 0 && (
-        <section>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Recent sessions</p>
-          <h2 className="font-display text-2xl font-medium tracking-tight text-ink flex items-center gap-2 mb-4">
-            <History className="h-5 w-5 text-coral-500" aria-hidden="true" /> Recently Viewed
-          </h2>
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {recentlyViewed.slice(0, 6).map((item: any) => (
-              <Link
-                key={item.lesson_id}
-                href={`/courses/${item.course_slug}/learn/${item.module_slug}/${item.lesson_slug}`}
-                className="flex-shrink-0 w-64 rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4 hover:border-coral-500/40 transition-colors"
-              >
-                <p className="font-mono text-[10px] uppercase tracking-wide text-ink-tertiary mb-1.5 truncate">{item.course_title}</p>
-                <p className="text-sm font-medium text-ink line-clamp-2">{item.lesson_title}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* My Skills / Mastery */}
-      {knowledge && knowledge.length > 0 && (
-        <section>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Telemetry overview</p>
-          <h2 className="font-display text-2xl font-medium tracking-tight text-ink flex items-center gap-2 mb-4">
-            <Gauge className="h-5 w-5 text-coral-500" aria-hidden="true" /> Skill Diagnostic Matrix
-          </h2>
-          <Card padding="md">
-            <div className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
-              {knowledge.slice(0, 8).map((k) => (
-                <div key={k.slug}>
-                  <div className="flex items-center justify-between mb-1.5 gap-3">
-                    <span className="text-sm font-medium text-ink capitalize truncate">{k.topic}</span>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      {k.is_stale && <Badge size="sm" variant="warning">Decayed</Badge>}
-                      <Badge size="sm" variant={masteryLevelVariant(k.level)}>{k.level}</Badge>
-                    </div>
-                  </div>
-                  <ProgressBar value={k.mastery_level} showLabel={false} size="sm" />
-                  <div className="mt-1 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-wide text-ink-tertiary">
-                    <span>{Math.round(k.mastery_level)}% mastery</span>
-                    <span>{Math.round(k.confidence)}% confidence</span>
-                  </div>
                 </div>
-              ))}
+              )}
+            </section>
+          ) : (
+            <section aria-labelledby="pick-subject">
+              <SectionHeading
+                id="pick-subject"
+                title="Pick a subject"
+                description="Five CBSE Class 11 subjects. Every lesson is free to start."
+              />
+              {courses.length > 0 ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {courses.map((course) => {
+                    const meta = subjectMeta(course.slug, course.title);
+                    const Icon = meta.icon;
+                    return (
+                      <Link
+                        key={course.id}
+                        href={`/courses/${course.slug}`}
+                        className="group flex items-start gap-3.5 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-coral-300 dark:hover:border-coral-500/40"
+                      >
+                        <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${meta.iconTint}`} aria-hidden="true">
+                          <Icon className="h-[18px] w-[18px]" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[15px] font-medium leading-snug text-ink">{course.title}</p>
+                          <p className="mt-1 line-clamp-2 text-sm text-ink-secondary">{course.description}</p>
+                          <p className="mt-2 text-xs text-ink-tertiary">
+                            {course.lesson_count} lessons · {course.module_count} modules
+                          </p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-ink-tertiary">Courses are loading soon. Open the Courses page to see the catalog.</p>
+              )}
+            </section>
+          )}
+        </div>
+
+        {/* ── Side column ────────────────────────────────────────────── */}
+        <aside className="min-w-0 space-y-4">
+          {/* Daily goal + week strip */}
+          <Card padding="md">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-lg font-medium text-ink">Today at a glance</h2>
+              <button
+                type="button"
+                onClick={() => setGoalEditorOpen((open) => !open)}
+                className="rounded-full px-2.5 py-1 text-xs font-medium text-coral-700 transition-colors hover:bg-coral-500/10 dark:text-coral-400"
+                aria-expanded={goalEditorOpen}
+              >
+                {goalEditorOpen ? "Cancel" : "Edit goal"}
+              </button>
+            </div>
+
+            <div className="mt-4 flex items-center gap-5">
+              <ProgressRing
+                value={goalPct}
+                size={84}
+                stroke={7}
+                label={`${doneMinutes}m`}
+                sublabel={`of ${goalMinutes}`}
+                ariaLabel={`${doneMinutes} of ${goalMinutes} study minutes done today`}
+              />
+              <div className="min-w-0 space-y-2 text-sm">
+                <p className="flex items-center gap-2 text-ink">
+                  <Target className="h-4 w-4 text-coral-500" aria-hidden="true" />
+                  {goal?.is_completed ? "Daily goal complete" : goalPct > 0 ? "Daily goal in progress" : "Daily goal ready"}
+                </p>
+                <p className="text-ink-secondary">
+                  {doneMinutes >= goalMinutes
+                    ? "Nice work. Anything more is a bonus."
+                    : `${goalMinutes - doneMinutes} min to go today.`}
+                </p>
+                <p className="flex items-center gap-1.5 text-xs text-ink-tertiary">
+                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                  {stats.lessons_completed} lesson{stats.lessons_completed === 1 ? "" : "s"} done · Level {stats.current_level}
+                </p>
+              </div>
+            </div>
+
+            {goalEditorOpen && (
+              <form
+                className="mt-4 border-t border-border pt-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const values = new FormData(event.currentTarget);
+                  updateGoal.mutate({
+                    target_minutes: Number(values.get("target_minutes")),
+                    target_lessons: Number(values.get("target_lessons")),
+                    target_exercises: Number(values.get("target_exercises")),
+                  });
+                }}
+              >
+                <div className="grid grid-cols-3 gap-3">
+                  <label className="text-xs font-medium text-ink-secondary">
+                    Minutes
+                    <input name="target_minutes" type="number" min={5} max={480} required defaultValue={goal?.target_minutes ?? 30}
+                      className="mt-1 block w-full rounded-lg border border-border bg-surface-secondary px-2.5 py-2 text-sm text-ink" />
+                  </label>
+                  <label className="text-xs font-medium text-ink-secondary">
+                    Lessons
+                    <input name="target_lessons" type="number" min={1} max={50} required defaultValue={goal?.target_lessons ?? 1}
+                      className="mt-1 block w-full rounded-lg border border-border bg-surface-secondary px-2.5 py-2 text-sm text-ink" />
+                  </label>
+                  <label className="text-xs font-medium text-ink-secondary">
+                    Exercises
+                    <input name="target_exercises" type="number" min={1} max={100} required defaultValue={goal?.target_exercises ?? 2}
+                      className="mt-1 block w-full rounded-lg border border-border bg-surface-secondary px-2.5 py-2 text-sm text-ink" />
+                  </label>
+                </div>
+                {updateGoal.isError && (
+                  <p role="alert" className="mt-2 text-xs text-red-600">Could not update your goal. Please try again.</p>
+                )}
+                <div className="mt-3 flex justify-end">
+                  <Button type="submit" size="sm" loading={updateGoal.isPending}>Save goal</Button>
+                </div>
+              </form>
+            )}
+
+            <div className="mt-5 border-t border-border pt-4">
+              <p className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.12em] text-ink-tertiary">
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> This week
+              </p>
+              <div className="grid grid-cols-7 gap-1 text-center">
+                {week.map((day) => {
+                  const isToday = dayKey(day) === dayKey(now);
+                  const hasEvent = eventDays.has(dayKey(day));
+                  const isPast = startOfDay(day).getTime() < startOfDay(now).getTime();
+                  return (
+                    <div key={day.toISOString()} className="flex flex-col items-center gap-1">
+                      <span className="text-[10px] font-medium uppercase tracking-wide text-ink-tertiary">
+                        {day.toLocaleDateString("en-GB", { weekday: "narrow" })}
+                      </span>
+                      <span
+                        className={`flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums ${
+                          isToday
+                            ? "bg-coral-500 font-semibold text-white"
+                            : isPast
+                              ? "text-ink-tertiary"
+                              : "text-ink-secondary"
+                        }`}
+                      >
+                        {day.getDate()}
+                      </span>
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${hasEvent ? "bg-coral-500" : "bg-transparent"}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </Card>
-        </section>
-      )}
 
-      {/* Achievements */}
-      {data.achievements.length > 0 && (
-        <section>
-          <div className="flex items-end justify-between gap-3 mb-4">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-2">{"// "}Honors</p>
-              <h2 className="font-display text-2xl font-medium tracking-tight text-ink">Recent Achievements</h2>
-            </div>
-            <Link href="/achievements" className="font-mono text-[11px] uppercase tracking-wide text-coral-600 dark:text-coral-400 hover:underline flex-shrink-0">
-              View all
-            </Link>
-          </div>
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {data.achievements.map((ach) => (
-              <div
-                key={ach.id}
-                className="flex-shrink-0 w-40 rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4 text-center hover:border-coral-500/40 transition-colors"
-              >
-                <div className="text-3xl mb-2">{ach.icon}</div>
-                <p className="text-sm font-medium text-ink line-clamp-1">{ach.name}</p>
-                <p className="text-xs text-ink-tertiary mt-1 line-clamp-2">{ach.description}</p>
+          {/* Next exam countdown */}
+          {nextExam && (
+            <Card padding="md" className="bg-coral-500/[0.06] dark:bg-coral-500/[0.08]">
+              <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.12em] text-coral-700 dark:text-coral-400">
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> Next exam
+              </p>
+              <p className="mt-2 font-display text-3xl font-medium leading-none text-ink tabular-nums">
+                {examDaysAway === 0 ? "Today" : `${examDaysAway} day${examDaysAway === 1 ? "" : "s"}`}
+              </p>
+              <p className="mt-1.5 text-sm text-ink-secondary">
+                {nextExam.title}
+                <span className="mt-0.5 block text-xs text-ink-tertiary">
+                  {new Date(nextExam.starts_at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+                  {nextExam.course_title ? ` · ${nextExam.course_title}` : ""}
+                </span>
+              </p>
+              <Link href="/calendar" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-coral-700 hover:underline dark:text-coral-400">
+                Open calendar <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </Card>
+          )}
+
+          {/* AI tutor prompt */}
+          <Card padding="md">
+            <div className="flex items-start gap-3">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-coral-500/10 text-coral-700 dark:text-coral-400" aria-hidden="true">
+                <Sparkles className="h-[18px] w-[18px]" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[15px] font-medium text-ink">Stuck on something?</p>
+                <p className="mt-0.5 text-sm text-ink-secondary">
+                  Ask the AI tutor to explain it in simple words, with one example.
+                </p>
+                <Link href="/ai" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-coral-700 hover:underline dark:text-coral-400">
+                  Open AI Tutor <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            </div>
+          </Card>
+        </aside>
+      </div>
     </div>
   );
 }

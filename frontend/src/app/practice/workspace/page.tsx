@@ -8,8 +8,9 @@ import type { SavedSnippet } from "@/lib/types";
 import Sandbox from "@/components/Sandbox";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
 import {
-  ArrowLeft, Code2, Plus, Save, Trash2, TerminalSquare, FileCode2,
+  Code2, Plus, Save, Trash2, FileCode2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -105,28 +106,18 @@ export default function WorkspacePage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          href="/practice"
-          className="p-2 rounded-lg text-ink-tertiary hover:text-ink hover:bg-surface-tertiary dark:hover:bg-white/5"
-          aria-label="Back to practice"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-1">{"// "}Independent workspace</p>
-          <h1 className="font-display text-xl sm:text-3xl font-medium tracking-tight text-ink flex items-center gap-2">
-            <TerminalSquare className="h-6 w-6 sm:h-7 sm:w-7 text-coral-500 shrink-0" />
-            <span className="break-words">Python Playground</span>
-          </h1>
-        </div>
-        <Badge variant="outline" size="sm" className="hidden sm:inline-flex shrink-0">Runs in your browser</Badge>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-5">
+      <PageHeader
+        backHref="/practice"
+        backLabel="Practice"
+        title="Python Playground"
+        description="Write and run Python in your browser. Save snippets to come back to later."
+        actions={<Badge variant="outline" size="sm" className="hidden sm:inline-flex">Runs in your browser</Badge>}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="order-2 lg:order-1 space-y-4 min-w-0">
-          <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4 space-y-3">
+          <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-tertiary flex items-center gap-2">
                 <FileCode2 className="h-3.5 w-3.5 text-coral-500" /> Saved snippets
@@ -181,7 +172,7 @@ export default function WorkspacePage() {
             )}
           </div>
 
-          <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4 space-y-2">
+          <div className="space-y-2 rounded-2xl border border-border bg-surface p-4">
             <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-tertiary flex items-center gap-2">
               <Code2 className="h-3.5 w-3.5 text-coral-500" /> Templates
             </h2>
