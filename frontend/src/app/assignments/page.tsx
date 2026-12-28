@@ -7,6 +7,8 @@ import { useAuth } from "@/lib/auth";
 import { PageLoader, ErrorState, EmptyState } from "@/components/ui/States";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Segmented } from "@/components/ui/Tabs";
 import type { AssignmentItem, AssignmentSubmissionItem } from "@/lib/types";
 import {
   ClipboardList, Clock, CheckCircle2, AlertTriangle, Plus, ChevronDown, ChevronUp,
@@ -270,23 +272,18 @@ export default function AssignmentsPage() {
   const items = assignments.data.items;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-            {"// "}Hand-ins, feedback & attendance
-          </p>
-          <h1 className="font-display text-3xl md:text-4xl font-medium tracking-tight text-ink mt-2">
-            Assignments
-          </h1>
-          <p className="text-sm text-ink-secondary mt-1">Submit before the deadline; your teacher&apos;s feedback appears here.</p>
-        </div>
-        {staff && (
-          <Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setComposerOpen((v) => !v)}>
-            New assignment
-          </Button>
-        )}
-      </header>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHeader
+        title="Assignments"
+        description="Submit before the deadline. Your teacher's feedback appears here."
+        actions={
+          staff ? (
+            <Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setComposerOpen((v) => !v)} aria-expanded={composerOpen}>
+              New assignment
+            </Button>
+          ) : undefined
+        }
+      />
 
       {staff && composerOpen && (
         <form
@@ -333,24 +330,15 @@ export default function AssignmentsPage() {
       )}
 
       <div className="grid lg:grid-cols-[1fr_300px] gap-6 items-start">
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {FILTERS.map((entry) => (
-              <button
-                key={entry.value}
-                onClick={() => setFilter(entry.value)}
-                className={`rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] border transition-colors ${
-                  filter === entry.value
-                    ? "border-coral-500/50 bg-coral-500/10 text-coral-600 dark:text-coral-400"
-                    : "border-border dark:border-white/10 text-ink-tertiary hover:text-ink"
-                }`}
-              >
-                {entry.label}
-              </button>
-            ))}
-            <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">
-              {items.length} shown
-            </span>
+        <section className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented
+              ariaLabel="Assignment status"
+              value={filter}
+              onChange={setFilter}
+              options={FILTERS.map((entry) => ({ value: entry.value, label: entry.label }))}
+            />
+            <span className="ml-auto text-xs text-ink-tertiary">{items.length} shown</span>
           </div>
 
           {items.length === 0 ? (
@@ -359,7 +347,7 @@ export default function AssignmentsPage() {
             items.map((assignment) => {
               const isOpen = expanded === assignment.id;
               return (
-                <article key={assignment.id} className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 overflow-hidden">
+                <article key={assignment.id} className="overflow-hidden rounded-2xl border border-border bg-surface">
                   <button
                     className="w-full text-left p-5"
                     onClick={() => {
@@ -463,7 +451,7 @@ export default function AssignmentsPage() {
           )}
         </section>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
           <AttendancePanel staff={staff} />
           <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4">
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400">Submission rules</p>

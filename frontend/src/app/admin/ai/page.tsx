@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { PageHeader } from "@/components/ui/PageHeader";
 import {
   Upload, Sparkles, FileText, BookOpen, CheckCircle2,
   AlertCircle, Eye, Play, ChevronDown, ChevronRight,
@@ -151,18 +152,13 @@ export default function AdminAIPage() {
   if (step === "upload" || step === "previewing") {
     return (
       <div className="max-w-3xl mx-auto space-y-6">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400 mb-2">
-            {"// "}Admin tools · Content pipeline
-          </p>
-          <h1 className="font-display text-2xl font-medium tracking-tight text-ink flex items-center gap-3">
-            <Sparkles className="h-6 w-6 text-coral-600 dark:text-coral-400" />
-            AI Course Generator
-          </h1>
-          <p className="text-ink-secondary mt-1">
-            Upload any handbook, textbook, or notes — AI extracts and structures it into a course.
-          </p>
-        </div>
+        <PageHeader
+          backHref="/admin"
+          backLabel="Admin"
+          eyebrow="Admin tools"
+          title="AI Course Generator"
+          description="Upload a handbook, textbook or your notes. AI reads it and drafts a course you can check before it goes live."
+        />
 
         <Card padding="lg">
           <div
@@ -236,29 +232,26 @@ export default function AdminAIPage() {
 
     return (
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400 mb-2">
-              {"// "}Review · Course structure
-            </p>
-            <h1 className="font-display text-2xl font-medium tracking-tight text-ink flex items-center gap-3">
-              <Sparkles className="h-6 w-6 text-coral-600 dark:text-coral-400" />
-              Course Preview
-            </h1>
-            <p className="text-ink-secondary mt-1">Review the structure before importing</p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={reset}>Cancel</Button>
-            <Button onClick={importCourse} leftIcon={<CheckCircle2 className="h-4 w-4" />}>
-              Approve & Import
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          backHref="/admin"
+          backLabel="Admin"
+          eyebrow="Course preview"
+          title="Review the course before import"
+          description="Check the outline and lessons. Nothing is added until you approve it."
+          actions={
+            <div className="flex gap-2">
+              <Button variant="ghost" onClick={reset}>Cancel</Button>
+              <Button onClick={importCourse} leftIcon={<CheckCircle2 className="h-4 w-4" />}>
+                Approve & Import
+              </Button>
+            </div>
+          }
+        />
 
         {/* Course header */}
         <Card padding="lg">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-tertiary mb-2">
-            {"// "}Extracted course
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-tertiary">
+            Extracted course
           </p>
           <h2 className="font-display text-xl font-medium text-ink">{course.title}</h2>
           <div className="flex flex-wrap gap-2 mt-3">
@@ -330,7 +323,7 @@ export default function AdminAIPage() {
           </div>
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-tertiary mb-2">
-              {"// "}Pipeline running
+              Pipeline running
             </p>
             <p className="font-display font-medium text-ink text-lg">Generating course content...</p>
             <p className="text-ink-secondary text-sm mt-1">
@@ -367,7 +360,7 @@ export default function AdminAIPage() {
           </div>
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-tertiary mb-2">
-              {"// "}Pipeline complete
+              Pipeline complete
             </p>
             <h2 className="font-display text-xl font-medium text-ink">Course Imported!</h2>
             <p className="text-ink-secondary text-sm mt-1">All lesson content and exercises generated.</p>

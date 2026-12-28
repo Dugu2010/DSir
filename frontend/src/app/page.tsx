@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/Button";
 import { useTheme } from "@/lib/theme";
 import { courses as coursesApi } from "@/lib/api";
 import { formatNumber } from "@/lib/utils";
@@ -18,6 +17,13 @@ import {
    Catalog numbers and course cards come from the public courses API;
    nothing on this page is fabricated.
    ───────────────────────────────────────────────────────────────────────── */
+
+const linkPrimary =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-coral-500 px-6 text-base font-medium text-white transition-colors hover:bg-coral-600 active:scale-[0.98]";
+const linkSecondary =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 text-base font-medium text-ink transition-colors hover:border-coral-300 dark:hover:border-coral-500/40";
+const linkGhost =
+  "inline-flex h-9 items-center justify-center gap-2 rounded-full px-3.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5";
 
 const beliefs = [
   {
@@ -122,14 +128,14 @@ export default function LandingPage() {
             >
               {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <Link href="/courses" className="hidden md:block">
-              <Button variant="ghost" size="sm">Courses</Button>
+            <Link href="/courses" className={`hidden md:inline-flex ${linkGhost}`}>
+              Courses
             </Link>
-            <Link href="/login">
-              <Button variant="ghost" size="sm">Sign In</Button>
+            <Link href="/login" className={linkGhost}>
+              Sign In
             </Link>
-            <Link href="/signup">
-              <Button size="sm">Sign Up</Button>
+            <Link href="/signup" className="inline-flex h-9 items-center justify-center rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600">
+              Sign Up
             </Link>
           </div>
 
@@ -157,15 +163,19 @@ export default function LandingPage() {
 
         {/* Mobile menu */}
         {mobileMenu && (
-          <div id="mobile-menu" className="sm:hidden border-t border-border dark:border-white/5 bg-surface dark:bg-night-500 p-4 space-y-3 animate-slide-down">
-            <Link href="/courses" className="block w-full" onClick={() => setMobileMenu(false)}>
-              <Button variant="ghost" size="sm" className="w-full justify-center">Browse Courses</Button>
+          <div id="mobile-menu" className="animate-slide-down space-y-2 border-t border-border bg-surface p-4 sm:hidden">
+            <Link href="/courses" className={`${linkGhost} w-full`} onClick={() => setMobileMenu(false)}>
+              Browse Courses
             </Link>
-            <Link href="/login" className="block w-full" onClick={() => setMobileMenu(false)}>
-              <Button variant="ghost" size="sm" className="w-full justify-center">Sign In</Button>
+            <Link href="/login" className={`${linkGhost} w-full`} onClick={() => setMobileMenu(false)}>
+              Sign In
             </Link>
-            <Link href="/signup" className="block w-full" onClick={() => setMobileMenu(false)}>
-              <Button size="sm" className="w-full justify-center">Sign Up</Button>
+            <Link
+              href="/signup"
+              className="inline-flex h-10 w-full items-center justify-center rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+              onClick={() => setMobileMenu(false)}
+            >
+              Sign Up
             </Link>
           </div>
         )}
@@ -174,29 +184,24 @@ export default function LandingPage() {
       {/* ── Hero ────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-16 sm:pb-24">
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center">
-          <div>
-            <p className="eyebrow mb-6 animate-fade-in">No. 01 — CBSE Class 11, taught properly</p>
-            <h1 className="font-display text-4xl sm:text-6xl font-medium text-ink leading-[1.05] tracking-tight">
+          <div className="min-w-0">
+            <p className="eyebrow mb-6 animate-fade-in">A calm study app for Class 11 CBSE</p>
+            <h1 className="font-display text-4xl font-medium leading-[1.05] tracking-tight text-ink sm:text-6xl">
               Learn it properly, <br className="hidden sm:block" />
               <em className="font-medium italic">score</em>{" "}
               <span className="highlight-coral">higher</span>.
             </h1>
-            <p className="mt-6 sm:mt-8 text-base sm:text-lg text-ink-secondary leading-relaxed max-w-xl">
-              DSir Academy covers the full CBSE Class 11 syllabus — Accountancy, Business Studies,
-              Economics, English Core and Computer Science — with exam-ready notes,
-              a practice engine, smart revision, and a 24/7 AI tutor. No infinite library: a finite,
-              focused path from first principles to real confidence.
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-secondary sm:mt-8 sm:text-lg">
+              Accountancy, Business Studies, Economics, English Core and Computer Science — with
+              clear notes, guided practice, flashcards and an AI tutor. Open Today, do the next
+              useful thing, and stop for the day. No infinite library.
             </p>
-            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-              <Link href="/signup" className="w-full sm:w-auto">
-                <Button size="xl" rightIcon={<ArrowRight className="h-5 w-5" />} className="w-full sm:w-auto">
-                  Start Learning
-                </Button>
+            <div className="mt-8 flex flex-col items-stretch gap-3 sm:mt-10 sm:flex-row sm:items-center sm:gap-4">
+              <Link href="/signup" className={linkPrimary}>
+                Start Learning <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
-              <Link href="/courses" className="w-full sm:w-auto">
-                <Button variant="secondary" size="xl" className="w-full sm:w-auto">
-                  Browse Courses
-                </Button>
+              <Link href="/courses" className={linkSecondary}>
+                Browse Courses
               </Link>
             </div>
             {freeLine && (
@@ -208,7 +213,7 @@ export default function LandingPage() {
           </div>
 
           {/* Kernel preview panel */}
-          <div className="relative">
+          <div className="relative min-w-0">
             <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 overflow-hidden">
               <div className="flex items-center justify-between px-4 py-2.5 border-b border-border dark:border-white/10 bg-surface-secondary dark:bg-night-600/60">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -276,7 +281,7 @@ export default function LandingPage() {
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
           <div className="grid lg:grid-cols-[1fr_2fr] gap-10 lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <p className="eyebrow mb-4">No. 02 — The course catalog</p>
+              <p className="eyebrow mb-4">The course catalog</p>
               <h2 className="font-display text-3xl sm:text-4xl font-medium text-ink tracking-tight">
                 A focused path, <em className="italic text-coral-600 dark:text-coral-400">not</em> an infinite library.
               </h2>
@@ -284,28 +289,26 @@ export default function LandingPage() {
                 Every course is a finite sequence of modules, lessons and exercises —
                 with a clear start, middle, and end.
               </p>
-              <Link href="/courses" className="inline-block mt-6">
-                <Button variant="outline" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                  Explore the full catalog
-                </Button>
+              <Link
+                href="/courses"
+                className="mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-coral-500/60 px-4 text-sm font-medium text-coral-700 transition-colors hover:bg-coral-500/10 dark:text-coral-400"
+              >
+                Explore the full catalog <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
-              {programCards.map((course, index) => {
+              {programCards.map((course) => {
                 const Icon = courseIcon(course);
                 return (
                   <Link
                     key={course.id}
                     href={`/courses/${course.slug}`}
-                    className="group rounded-xl border border-border bg-surface dark:bg-night-500 p-6 hover:border-coral-500/40 transition-colors"
+                    className="group rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-coral-300 dark:hover:border-coral-500/40"
                   >
-                    <div className="flex items-center justify-between mb-5">
-                      <span className="h-9 w-9 rounded-lg bg-coral-500/10 border border-coral-500/20 flex items-center justify-center">
-                        <Icon className="h-4 w-4 text-coral-600 dark:text-coral-400" aria-hidden="true" />
-                      </span>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-tertiary">
-                        No. {String(index + 1).padStart(2, "0")}
+                    <div className="mb-4">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-coral-500/10">
+                        <Icon className="h-5 w-5 text-coral-700 dark:text-coral-400" aria-hidden="true" />
                       </span>
                     </div>
                     <h3 className="font-display text-xl font-medium text-ink">{course.title}</h3>
@@ -328,7 +331,7 @@ export default function LandingPage() {
       <section className="border-y border-border dark:border-white/5 bg-surface dark:bg-night-500/40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
           <div className="max-w-2xl mb-12 sm:mb-16">
-            <p className="eyebrow mb-4">No. 03 — What we believe</p>
+            <p className="eyebrow mb-4">How DSir works</p>
             <h2 className="font-display text-3xl sm:text-4xl font-medium text-ink tracking-tight">
               Four principles behind <span className="highlight-coral">every lesson</span>.
             </h2>
@@ -352,7 +355,7 @@ export default function LandingPage() {
       {/* ── FAQ ─────────────────────────────────────────────────── */}
       <section className="border-t border-border dark:border-white/5 bg-surface dark:bg-night-500/40">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-          <p className="eyebrow mb-4 text-center">No. 04 — Frequently asked</p>
+          <p className="eyebrow mb-4 text-center">Common questions</p>
           <h2 className="font-display text-3xl sm:text-4xl font-medium text-ink tracking-tight text-center mb-12 sm:mb-16">
             Questions, answered.
           </h2>
@@ -360,7 +363,7 @@ export default function LandingPage() {
             {faqs.map((faq, i) => {
               const isOpen = openFaq === i;
               return (
-                <div key={faq.q} className="rounded-xl border border-border bg-surface dark:bg-night-500">
+                <div key={faq.q} className="rounded-2xl border border-border bg-surface">
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : i)}
                     aria-expanded={isOpen}
@@ -384,25 +387,22 @@ export default function LandingPage() {
 
       {/* ── CTA ─────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
-        <div className="rounded-xl border border-border bg-ink dark:bg-night-500 dark:border-white/10 px-6 py-14 sm:py-20 text-center relative overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-          <p className="eyebrow mb-5 justify-center text-coral-400">No. 05 — Begin</p>
-          <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-paper-50 dark:text-ink">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-ink px-6 py-14 text-center dark:border-white/10 dark:bg-night-500 sm:py-20">
+          <h2 className="font-display text-3xl font-medium tracking-tight text-paper-50 dark:text-ink sm:text-5xl">
             Start learning <em className="italic text-coral-400">today</em>.
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-paper-50/70 dark:text-ink-secondary max-w-xl mx-auto">
-            Create a free account and open your first lesson in minutes. No setup, no credit card.
+          <p className="mx-auto mt-4 max-w-xl text-base text-paper-50/70 dark:text-ink-secondary sm:text-lg">
+            Create a free account and finish your first lesson in minutes. No setup, no credit card.
           </p>
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link href="/signup" className="w-full sm:w-auto">
-              <Button size="xl" className="w-full sm:w-auto" rightIcon={<ArrowRight className="h-5 w-5" />}>
-                Start Learning
-              </Button>
+          <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <Link href="/signup" className={linkPrimary}>
+              Start Learning <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
-            <Link href="/courses" className="w-full sm:w-auto">
-              <Button variant="secondary" size="xl" className="w-full sm:w-auto bg-white/5 text-paper-50 dark:text-ink hover:bg-white/10 border-white/10 dark:border-border">
-                Browse Courses
-              </Button>
+            <Link
+              href="/courses"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 text-base font-medium text-paper-50 transition-colors hover:bg-white/10 dark:border-border dark:text-ink"
+            >
+              Browse Courses
             </Link>
           </div>
         </div>

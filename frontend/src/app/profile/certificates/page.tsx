@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Card, Badge } from "@/components/ui";
+import { Card, Badge, PageHeader } from "@/components/ui";
 import { users } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { PageLoader, ErrorState } from "@/components/ui/States";
-import { Award, Download, ExternalLink, BookOpen, ShieldCheck } from "lucide-react";
+import { PageLoader, ErrorState, EmptyState } from "@/components/ui/States";
+import { Award, Download, ExternalLink, BookOpen } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import type { Certificate } from "@/lib/types";
 import toast from "react-hot-toast";
@@ -46,19 +46,17 @@ export default function CertificatesPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-          {"// "}No. 14 · Verified credentials
-        </p>
-        <h1 className="font-display text-3xl md:text-4xl font-medium tracking-tight text-ink mt-2">
-          Your <span className="italic text-coral-600 dark:text-coral-400">Certificates.</span>
-        </h1>
-        <p className="text-ink-secondary mt-1">
-          Earned certificates and achievements
-          {certificates && certificates.length > 0 ? ` · ${certificates.length} issued` : ""}.
-        </p>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader
+        backHref="/profile"
+        backLabel="Profile"
+        title="Certificates"
+        description={
+          certificates && certificates.length > 0
+            ? `${certificates.length} ${certificates.length === 1 ? "certificate" : "certificates"} issued. Download a copy or open the course again.`
+            : "Finish a course to earn your first certificate. You can download it and share it."
+        }
+      />
 
       {certificates && certificates.length > 0 ? (
         <div className="space-y-4">
@@ -95,18 +93,19 @@ export default function CertificatesPage() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-16">
-          <div className="h-20 w-20 rounded-lg bg-coral-500/10 flex items-center justify-center mx-auto mb-6 border border-coral-500/25">
-            <Award className="h-10 w-10 text-coral-600 dark:text-coral-400" />
-          </div>
-          <h2 className="font-display text-lg font-medium text-ink mb-2">No certificates yet</h2>
-          <p className="text-ink-secondary mb-6 max-w-sm mx-auto">
-            Complete a course to earn your first certificate. Each certificate validates your skills and can be shared on your professional profiles.
-          </p>
-          <Link href="/courses" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-coral-500 text-white text-sm font-semibold hover:bg-coral-600 transition-colors">
-            <BookOpen className="h-4 w-4" /> Browse Courses
-          </Link>
-        </div>
+        <EmptyState
+          icon={<Award className="h-5 w-5" />}
+          title="No certificates yet"
+          description="Complete a course to earn your first certificate. You can download it as a file and print it."
+          action={
+            <Link
+              href="/courses"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" /> Browse Courses
+            </Link>
+          }
+        />
       )}
     </div>
   );

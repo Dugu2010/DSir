@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { PageLoader, ErrorState } from "@/components/ui/States";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { MessageSquare, Send, Plus, Search, ArrowLeft, Users } from "lucide-react";
 
 export default function MessagesPage() {
@@ -83,18 +84,16 @@ export default function MessagesPage() {
   const active = list.find((t) => t.id === activeId) ?? null;
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-            {"// "}Direct & group messages
-          </p>
-          <h1 className="font-display text-3xl font-medium tracking-tight text-ink mt-1">Conversations</h1>
-        </div>
-        <Button size="sm" variant="outline" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setComposerOpen((v) => !v)}>
-          New message
-        </Button>
-      </header>
+    <div className="mx-auto max-w-5xl">
+      <PageHeader
+        title="Messages"
+        description="Talk to your teachers and classmates. Pick up where you left off."
+        actions={
+          <Button size="sm" variant="outline" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setComposerOpen((v) => !v)} aria-expanded={composerOpen}>
+            New message
+          </Button>
+        }
+      />
 
       {composerOpen && (
         <div className="mb-5 rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4 space-y-3">
@@ -143,7 +142,7 @@ export default function MessagesPage() {
         </div>
       )}
 
-      <div className="grid md:grid-cols-[300px_1fr] rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 overflow-hidden min-h-[560px]">
+      <div className="grid min-h-[560px] overflow-hidden rounded-2xl border border-border bg-surface md:grid-cols-[300px_1fr]">
         <aside className={`border-r border-border dark:border-white/10 ${active ? "hidden md:block" : "block"}`}>
           {list.length === 0 ? (
             <div className="p-6 text-center">

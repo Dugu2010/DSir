@@ -44,11 +44,8 @@ export default function SignupPage() {
               </span>
             </Link>
 
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400 mb-4">
-              {"// "}No. 01 · Begin
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-medium text-ink tracking-tight">Create your account.</h1>
-            <p className="mt-3 text-ink-secondary">Start your journey to becoming a software engineer.</p>
+            <h1 className="font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">Create your account</h1>
+            <p className="mt-2 text-ink-secondary">Set up DSir in a minute. It is free to start.</p>
 
             {error && (
               <div className="mt-6 p-4 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 flex items-start gap-3">
@@ -109,17 +106,16 @@ export default function SignupPage() {
 
         <div className="hidden lg:flex relative border-l border-border dark:border-white/10 bg-ink dark:bg-night-500 items-center justify-center p-12">
           <div className="max-w-md">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-400 mb-4">{"// "}Why DSir</p>
-            <h2 className="font-display text-3xl font-medium text-paper-50 dark:text-ink tracking-tight mb-8">
-              A complete learning <em className="italic text-coral-400">ecosystem</em>.
+            <h2 className="mb-8 font-display text-3xl font-medium tracking-tight text-paper-50 dark:text-ink">
+              Everything you need for <em className="italic text-coral-400">Class 11</em>.
             </h2>
             <div className="space-y-4">
               {[
-                "Interactive lessons with real code execution",
-                "AI tutor available 24/7 to help you learn",
-                "Practice engine with hands-on coding exercises",
-                "Smart revision to retain what you learn",
-                "A focused curriculum with clear progress tracking",
+                "Step-by-step lessons with worked examples",
+                "An AI tutor that explains at your pace",
+                "Practice with hints and clear feedback",
+                "Flashcards that bring ideas back at the right time",
+                "A simple Today plan that tells you what to do next",
               ].map((item) => (
                 <div key={item} className="flex items-start gap-3">
                   <CheckCircle2 className="h-5 w-5 text-coral-500 mt-0.5 flex-shrink-0" aria-hidden="true" />

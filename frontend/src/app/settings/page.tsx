@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useAuth } from "@/lib/auth";
 import { auth as authApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
-import { Bell, Palette, Shield, Check } from "lucide-react";
+import { Bell, Palette, Shield, Check, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
@@ -47,110 +48,93 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-          {"// "}No. 15 · System preferences
-        </p>
-        <h1 className="font-display text-3xl md:text-4xl font-medium tracking-tight text-ink mt-2">Settings</h1>
-        <p className="text-ink-secondary mt-1">Manage your account and preferences.</p>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader title="Settings" description="Change how DSir looks, how you sign in, and your session on this device." />
 
-      <div className="grid gap-6">
-        {/* Appearance */}
-        <Card padding="md">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-1">
-            {"// "}Appearance
-          </p>
-          <h2 className="font-display text-lg font-medium text-ink mb-4 flex items-center gap-2">
-            <Palette className="h-4 w-4 text-ink-tertiary" /> Theme
-          </h2>
-          <div className="flex flex-wrap gap-3" role="group" aria-label="Color theme">
-            {(["light", "dark", "system"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTheme(t)}
-                aria-pressed={theme === t}
-                className={cn(
-                  "flex items-center gap-1.5 px-4 py-2 rounded-lg border text-sm font-medium transition-colors capitalize",
-                  theme === t
-                    ? "border-coral-500 bg-coral-50 text-coral-700 dark:bg-coral-500/10 dark:text-coral-400"
-                    : "border-border dark:border-white/10 text-ink-secondary hover:text-ink hover:border-coral-400/50 dark:hover:border-coral-500/40"
-                )}
-              >
-                {theme === t && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                {t}
-              </button>
-            ))}
-          </div>
-        </Card>
-
-        {/* Notifications */}
-        <Card padding="md">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-1">
-            {"// "}Notifications
-          </p>
-          <h2 className="font-display text-lg font-medium text-ink mb-4 flex items-center gap-2">
-            <Bell className="h-4 w-4 text-ink-tertiary" /> Delivery channels
-          </h2>
-          <div className="space-y-3">
-            {[
-              { label: "Email notifications", desc: "Receive course updates and reminders" },
-              { label: "Push notifications", desc: "Get notified in your browser" },
-              { label: "Weekly digest", desc: "Summary of your weekly progress" },
-            ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between py-2 gap-4">
-                <div>
-                  <p className="text-sm font-medium text-ink">{item.label}</p>
-                  <p className="text-xs text-ink-tertiary">{item.desc}</p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" className="sr-only peer" defaultChecked />
-                  <div className="w-9 h-5 bg-border dark:bg-white/15 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-coral-500 peer-focus:ring-offset-2 dark:peer-focus:ring-offset-night-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-coral-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all" />
-                </label>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Security */}
-        <Card padding="md">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-1">
-            {"// "}Security
-          </p>
-          <h2 className="font-display text-lg font-medium text-ink mb-4 flex items-center gap-2">
-            <Shield className="h-4 w-4 text-ink-tertiary" /> Password
-          </h2>
-          <div className="space-y-4">
-            <Input label="Current Password" type="password" placeholder="Enter current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-            <Input label="New Password" type="password" placeholder="Enter new password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-            <Input label="Confirm New Password" type="password" placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-            <Button onClick={handleChangePassword} loading={changingPassword}>Update Password</Button>
-          </div>
-        </Card>
-
-        {/* Session */}
-        <Card padding="md">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-1">
-                {"// "}Session
-              </p>
-              <h2 className="font-display font-medium text-ink">Sign out</h2>
-              <p className="text-sm text-ink-tertiary mt-1">Sign out of DSir on this device.</p>
-            </div>
-            <Button
-              variant="danger"
-              onClick={() => {
-                logout();
-                toast.success("Signed out");
-              }}
+      <Card padding="md">
+        <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+          <Palette className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" /> Appearance
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary">Choose a light or dark look, or follow your device.</p>
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Color theme">
+          {(["light", "dark", "system"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTheme(t)}
+              aria-pressed={theme === t}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-medium capitalize transition-colors",
+                theme === t
+                  ? "border-coral-500 bg-coral-500/10 text-coral-700 dark:text-coral-400"
+                  : "border-border text-ink-secondary hover:border-coral-300 hover:text-ink dark:hover:border-coral-500/40"
+              )}
             >
-              Sign Out
-            </Button>
+              {theme === t && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+              {t}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      <Card padding="md">
+        <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+          <Bell className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" /> Notifications
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary">Choose how you hear about course updates.</p>
+        <div className="mt-3 space-y-1">
+          {[
+            { label: "Email notifications", desc: "Course updates and reminders" },
+            { label: "Push notifications", desc: "Alerts in your browser" },
+            { label: "Weekly digest", desc: "A short summary of your week" },
+          ].map((item) => (
+            <div key={item.label} className="flex items-center justify-between gap-4 border-b border-border py-3 last:border-b-0">
+              <div>
+                <p className="text-sm font-medium text-ink">{item.label}</p>
+                <p className="text-xs text-ink-tertiary">{item.desc}</p>
+              </div>
+              <label className="relative inline-flex flex-shrink-0 cursor-pointer items-center">
+                <input type="checkbox" className="peer sr-only" defaultChecked aria-label={item.label} />
+                <span className="h-5 w-9 rounded-full bg-border transition-colors peer-checked:bg-coral-500 peer-focus-visible:ring-2 peer-focus-visible:ring-coral-500 peer-focus-visible:ring-offset-2 dark:bg-white/15 dark:peer-focus-visible:ring-offset-night-500" />
+                <span className="pointer-events-none absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" />
+              </label>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card padding="md">
+        <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+          <Shield className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" /> Password
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary">Use at least 8 characters.</p>
+        <div className="mt-4 space-y-4">
+          <Input label="Current Password" type="password" placeholder="Enter current password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+          <Input label="New Password" type="password" placeholder="Enter new password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <Input label="Confirm New Password" type="password" placeholder="Confirm new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+          <Button onClick={handleChangePassword} loading={changingPassword}>Update Password</Button>
+        </div>
+      </Card>
+
+      <Card padding="md">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+              <LogOut className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" /> Sign out
+            </h2>
+            <p className="mt-1 text-sm text-ink-secondary">Sign out of DSir on this device.</p>
           </div>
-        </Card>
-      </div>
+          <Button
+            variant="danger"
+            onClick={() => {
+              logout();
+              toast.success("Signed out");
+            }}
+          >
+            Sign Out
+          </Button>
+        </div>
+      </Card>
     </div>
   );
 }

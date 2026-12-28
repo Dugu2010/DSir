@@ -45,11 +45,8 @@ export default function LoginPage() {
               </span>
             </Link>
 
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400 mb-4">
-              {"// "}Account access
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-medium text-ink tracking-tight">Welcome back.</h1>
-            <p className="mt-3 text-ink-secondary">Sign in to continue your learning journey.</p>
+            <h1 className="font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">Welcome back</h1>
+            <p className="mt-2 text-ink-secondary">Sign in to pick up where you left off.</p>
 
             {error && (
               <div className="mt-6 p-4 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 flex items-start gap-3 animate-slide-down">
@@ -96,8 +93,8 @@ export default function LoginPage() {
             </p>
 
             {/* Demo credentials */}
-            <div className="mt-8 p-4 rounded-lg bg-surface dark:bg-night-500 border border-border dark:border-white/10">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary mb-3">{"// "}Demo credentials</p>
+            <div className="mt-8 rounded-xl border border-border bg-surface p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-tertiary">Demo account</p>
               <div className="space-y-1.5">
                 <p className="text-xs text-ink-secondary">
                   Email: <code className="text-coral-600 dark:text-coral-400 font-mono">demo@dsir.dev</code>
@@ -120,20 +117,19 @@ export default function LoginPage() {
             {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <div className="max-w-md">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-400 mb-4">{"// "}Welcome to the academy</p>
-            <h2 className="font-display text-3xl font-medium text-paper-50 dark:text-ink leading-snug tracking-tight">
-              Master Class 11 <em className="italic text-coral-400">with AI</em>.
+            <h2 className="font-display text-3xl font-medium leading-snug tracking-tight text-paper-50 dark:text-ink">
+              Class 11 CBSE, <em className="italic text-coral-400">one calm step</em> at a time.
             </h2>
-            <p className="mt-4 text-paper-50/70 dark:text-ink-secondary leading-relaxed">
-              Interactive lessons, smart practice, and 24/7 AI tutoring to accelerate your learning.
+            <p className="mt-4 leading-relaxed text-paper-50/70 dark:text-ink-secondary">
+              Clear lessons, honest practice and a tutor that is always there. Open it, do the next useful thing, and stop for the day.
             </p>
             <ul className="mt-8 space-y-4">
               {[
-                "Complete CBSE notes, worked examples and revision sheets",
-                "AI tutor available 24/7 to help you learn",
-                "Practice engine with instant answers and explanations",
-                "Smart revision to retain what you learn",
-                "A focused curriculum with clear progress tracking",
+                "Complete CBSE notes with worked examples",
+                "AI tutor available any time to explain a step",
+                "Practice with instant answers and clear feedback",
+                "Flashcards that bring ideas back at the right time",
+                "A simple Today plan that tells you what to do next",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3 text-paper-50/85 dark:text-ink-secondary">
                   <CheckCircle2 className="h-5 w-5 text-coral-500 mt-0.5 flex-shrink-0" aria-hidden="true" />

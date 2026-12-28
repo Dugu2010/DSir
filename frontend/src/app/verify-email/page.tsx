@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { auth } from "@/lib/api";
-import { Button } from "@/components/ui/Button";
 import { GraduationCap, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 
-export default function VerifyEmailPage() {
+function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const token = searchParams.get("token") || "";
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
@@ -16,7 +15,7 @@ export default function VerifyEmailPage() {
   useEffect(() => {
     if (!token) {
       setStatus("error");
-      setMessage("Missing verification token.");
+      setMessage("The verification link is missing its token.");
       return;
     }
     auth
@@ -29,53 +28,68 @@ export default function VerifyEmailPage() {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-surface-secondary dark:bg-night-600 flex items-center justify-center px-4 py-12 transition-colors">
+    <div className="flex min-h-screen items-center justify-center bg-surface-secondary px-4 py-12 transition-colors dark:bg-night-600">
       <div className="w-full max-w-md text-center">
-        <Link href="/" className="inline-flex items-center gap-2.5 mb-8">
-          <div className="h-8 w-8 rounded-lg bg-ink dark:bg-paper-50 border border-border dark:border-white/10 flex items-center justify-center">
-            <GraduationCap className="h-4 w-4 text-coral-500" />
+        <Link href="/" className="mb-8 inline-flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-ink dark:border-white/10 dark:bg-paper-50">
+            <GraduationCap className="h-4 w-4 text-coral-500" aria-hidden="true" />
           </div>
-          <span className="font-display font-bold text-xl text-ink">
-            DSir <span className="font-mono text-[10px] uppercase tracking-eyebrow text-coral-500 align-middle ml-0.5">Academy</span>
-          </span>
+          <span className="font-display text-xl font-semibold text-ink">DSir</span>
         </Link>
 
-        <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400 mb-5">
-            {"// "}Account verification
-          </p>
+        <div className="rounded-2xl border border-border bg-surface p-8">
           {status === "loading" && (
             <>
-              <Loader2 className="h-8 w-8 animate-spin text-coral-500 mx-auto" />
-              <p className="text-sm text-ink-secondary mt-4">Verifying your email...</p>
+              <Loader2 className="mx-auto h-8 w-8 animate-spin text-coral-500" aria-hidden="true" />
+              <p className="mt-4 text-sm text-ink-secondary">Checking your email...</p>
             </>
           )}
           {status === "success" && (
             <>
-              <div className="h-14 w-14 rounded-lg bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
-                <CheckCircle2 className="h-7 w-7 text-emerald-500" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10">
+                <CheckCircle2 className="h-7 w-7 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               </div>
-              <h1 className="font-display text-2xl font-medium text-ink">Email verified!</h1>
-              <p className="text-sm text-ink-secondary mt-2">Your account is now fully activated.</p>
-              <Link href="/dashboard" className="block mt-6">
-                <Button className="w-full">Go to dashboard</Button>
+              <h1 className="font-display text-2xl font-medium text-ink">Email verified</h1>
+              <p className="mt-2 text-sm text-ink-secondary">Your account is now fully active.</p>
+              <Link
+                href="/dashboard"
+                className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-coral-500 px-5 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+              >
+                Go to Today
               </Link>
             </>
           )}
           {status === "error" && (
             <>
-              <div className="h-14 w-14 rounded-lg bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-                <XCircle className="h-7 w-7 text-red-500" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/10">
+                <XCircle className="h-7 w-7 text-red-600 dark:text-red-400" aria-hidden="true" />
               </div>
               <h1 className="font-display text-2xl font-medium text-ink">Verification failed</h1>
-              <p className="text-sm text-ink-secondary mt-2">{message}</p>
-              <Link href="/login" className="block mt-6">
-                <Button variant="outline" className="w-full">Back to sign in</Button>
+              <p className="mt-2 text-sm text-ink-secondary">{message}</p>
+              <Link
+                href="/login"
+                className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full border border-border px-5 text-sm font-medium text-ink-secondary transition-colors hover:border-coral-300 hover:text-ink"
+              >
+                Back to sign in
               </Link>
             </>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-surface-secondary dark:bg-night-600">
+          <Loader2 className="h-8 w-8 animate-spin text-coral-500" aria-label="Loading" />
+        </div>
+      }
+    >
+      <VerifyEmailContent />
+    </Suspense>
   );
 }

@@ -8,6 +8,8 @@ import { classroom, courses } from "@/lib/api";
 import { PageLoader, EmptyState, ErrorState } from "@/components/ui/States";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Segmented } from "@/components/ui/Tabs";
 import type { FeedPost } from "@/lib/types";
 import {
   Megaphone, Pin, Heart, MessageCircle, Plus, ChevronDown, ChevronUp,
@@ -109,29 +111,18 @@ export default function ClassroomPage() {
   const nextEvents = (eventQuery.data ?? []).slice(0, 4);
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <header className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-        <div className="p-6 md:p-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-              {"// "}Class feed
-            </p>
-            <h1 className="font-display text-3xl md:text-4xl font-medium tracking-tight text-ink mt-2">
-              Everything the class{" "}
-              <span className="italic text-coral-600 dark:text-coral-400">needs today.</span>
-            </h1>
-            <p className="text-sm text-ink-secondary mt-2 max-w-xl">
-              Announcements, questions and hand-ins in one stream — filtered to your enrolled classes.
-            </p>
-          </div>
-          {staff && (
-            <Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setComposerOpen((v) => !v)}>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHeader
+        title="Classroom"
+        description="Announcements, questions and replies from your classes, in one stream."
+        actions={
+          staff ? (
+            <Button size="sm" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setComposerOpen((v) => !v)} aria-expanded={composerOpen}>
               New announcement
             </Button>
-          )}
-        </div>
-      </header>
+          ) : undefined
+        }
+      />
 
       {staff && composerOpen && (
         <form
@@ -199,38 +190,33 @@ export default function ClassroomPage() {
       )}
 
       <div className="grid lg:grid-cols-[1fr_300px] gap-6 items-start">
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            {(["all", "course", "school"] as const).map((value) => (
-              <button
-                key={value}
-                onClick={() => setFilter(value)}
-                className={`rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] border transition-colors ${
-                  filter === value
-                    ? "border-coral-500/50 bg-coral-500/10 text-coral-600 dark:text-coral-400"
-                    : "border-border dark:border-white/10 text-ink-tertiary hover:text-ink"
-                }`}
-              >
-                {value === "all" ? "Everything" : value === "course" ? "My classes" : "School"}
-              </button>
-            ))}
-            <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">
-              {posts.length} posts
-            </span>
+        <section className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented
+              ariaLabel="Feed scope"
+              value={filter}
+              onChange={(value) => setFilter(value as "all" | "school" | "course")}
+              options={[
+                { value: "all", label: "Everything" },
+                { value: "course", label: "My classes" },
+                { value: "school", label: "School" },
+              ]}
+            />
+            <span className="ml-auto text-xs text-ink-tertiary">{posts.length} posts</span>
           </div>
 
           {posts.length === 0 ? (
             <EmptyState
               title="Nothing posted yet"
               description="Announcements from your teachers will appear here."
-              icon={<Megaphone className="h-8 w-8" />}
+              icon={<Megaphone className="h-5 w-5" />}
             />
           ) : (
             posts.map((post) => (
               <article
                 key={post.id}
-                className={`rounded-xl border bg-surface dark:bg-night-500 overflow-hidden ${
-                  post.is_pinned ? "border-coral-500/30" : "border-border dark:border-white/10"
+                className={`overflow-hidden rounded-2xl border bg-surface ${
+                  post.is_pinned ? "border-coral-400/60 dark:border-coral-500/40" : "border-border"
                 }`}
               >
                 <div className="p-5">
@@ -328,7 +314,7 @@ export default function ClassroomPage() {
           )}
         </section>
 
-        <aside className="space-y-4 lg:sticky lg:top-24">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
           <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-4">
             <div className="flex items-center justify-between mb-3">
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-coral-600 dark:text-coral-400 flex items-center gap-1.5">

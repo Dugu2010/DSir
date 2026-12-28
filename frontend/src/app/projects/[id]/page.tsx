@@ -1,21 +1,21 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { projects } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { PageLoader, ErrorState } from "@/components/ui/States";
-import { ChevronLeft, FolderKanban, Send, CheckCircle, Clock, Star } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { FolderKanban, Send, CheckCircle, Clock, Star } from "lucide-react";
 import { cn, difficultyColor } from "@/lib/utils";
 import toast from "react-hot-toast";
 import type { ProjectDetail } from "@/lib/types";
 
 export default function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const [files, setFiles] = useState<Record<string, string>>({});
   const [activeFile, setActiveFile] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -52,60 +52,36 @@ export default function ProjectDetailPage() {
   const p = project as ProjectDetail;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={() => router.back()}
-          className="p-2 rounded-lg text-ink-tertiary hover:text-ink hover:bg-surface-tertiary dark:hover:bg-white/5"
-          aria-label="Go back"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-          — Project dossier —
-        </p>
-      </div>
-
-      <header className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500">
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-        <div className="p-6 md:p-8">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary flex items-center gap-1.5">
-                <FolderKanban className="h-3.5 w-3.5 text-coral-500" /> Applied build
-              </p>
-              <h1 className="font-display text-2xl md:text-3xl font-medium tracking-tight leading-snug text-ink mt-2">
-                {p.title}
-              </h1>
-            </div>
-            <Badge size="sm" className={difficultyColor(p.difficulty)}>{p.difficulty}</Badge>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">
-            {p.is_capstone && (
-              <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-                <Star className="h-3.5 w-3.5 fill-current" /> Capstone project
-              </span>
-            )}
-            {p.estimated_duration_hours && (
-              <span className="flex items-center gap-1 tabular-nums">
-                <Clock className="h-3.5 w-3.5" /> ~{p.estimated_duration_hours}h
-              </span>
-            )}
-            <span className="flex items-center gap-1 tabular-nums">
-              <FolderKanban className="h-3.5 w-3.5" /> {fileNames.length} starter files
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader
+        backHref="/projects"
+        backLabel="Projects"
+        eyebrow="Project"
+        title={p.title}
+        actions={<Badge size="sm" className={difficultyColor(p.difficulty)}>{p.difficulty}</Badge>}
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-tertiary">
+          {p.is_capstone && (
+            <span className="flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400">
+              <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> Capstone project
             </span>
-          </div>
+          )}
+          {p.estimated_duration_hours && (
+            <span className="flex items-center gap-1 tabular-nums">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" /> About {p.estimated_duration_hours}h
+            </span>
+          )}
+          <span className="flex items-center gap-1 tabular-nums">
+            <FolderKanban className="h-3.5 w-3.5" aria-hidden="true" /> {fileNames.length} starter {fileNames.length === 1 ? "file" : "files"}
+          </span>
         </div>
-      </header>
+      </PageHeader>
 
       <Card padding="md">
-        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-coral-600 dark:text-coral-400 mb-1">
-          {"// "}Project brief
-        </p>
-        <h2 className="font-display text-lg font-medium text-ink mb-2">Description</h2>
-        <p className="text-sm text-ink-secondary leading-relaxed">{p.description}</p>
-        <h2 className="font-display text-lg font-medium text-ink mt-6 mb-2">Requirements</h2>
-        <pre className="text-sm text-ink-secondary whitespace-pre-wrap font-sans leading-relaxed">{p.requirements}</pre>
+        <h2 className="font-display text-lg font-medium text-ink">Description</h2>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{p.description}</p>
+        <h2 className="mb-2 mt-6 font-display text-lg font-medium text-ink">Requirements</h2>
+        <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-ink-secondary">{p.requirements}</pre>
       </Card>
 
       {/* Code editor */}
@@ -143,8 +119,8 @@ export default function ProjectDetailPage() {
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-tertiary">
-          Submission is reviewed and scored
+        <p className="text-xs text-ink-tertiary">
+          Your submission is reviewed and scored by a teacher.
         </p>
         {submitted ? (
           <div className="flex items-center gap-2 text-emerald-500 text-sm font-medium">

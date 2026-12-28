@@ -49,10 +49,10 @@ export default function ResetPasswordPage() {
           </span>
         </Link>
 
-        <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-8">
+        <div className="rounded-2xl border border-border bg-surface p-8">
           {done ? (
             <div className="text-center">
-              <div className="h-14 w-14 rounded-lg bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10">
                 <CheckCircle2 className="h-7 w-7 text-emerald-500" />
               </div>
               <h1 className="font-display text-2xl font-medium text-ink">Password reset!</h1>
@@ -61,11 +61,8 @@ export default function ResetPasswordPage() {
             </div>
           ) : (
             <>
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400 mb-4">
-                {"// "}New password
-              </p>
               <h1 className="font-display text-2xl font-medium text-ink">Reset your password</h1>
-              <p className="text-sm text-ink-secondary mt-2">Choose a strong new password (min 8 characters).</p>
+              <p className="mt-2 text-sm text-ink-secondary">Choose a new password with at least 8 characters.</p>
               {error && <p className="mt-4 text-sm text-red-600 dark:text-red-400">{error}</p>}
               {!token && <p className="mt-4 text-sm text-red-600 dark:text-red-400">Missing or invalid reset token.</p>}
               <form onSubmit={handleSubmit} className="mt-6 space-y-4">

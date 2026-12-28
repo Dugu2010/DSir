@@ -7,9 +7,11 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { admin as adminApi } from "@/lib/api";
 import { formatNumber } from "@/lib/utils";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatStrip, Stat } from "@/components/ui/Stat";
 import {
   Sparkles, Users, ArrowRight, Shield, Layers, GraduationCap,
-  CheckCircle2, CalendarDays, Activity,
+  CheckCircle2, CalendarDays, Activity, Loader2,
 } from "lucide-react";
 
 interface AdminStats {
@@ -27,7 +29,6 @@ const tools = [
     desc: "Generate courses and lessons with AI.",
     href: "/admin/ai",
     icon: Sparkles,
-    color: "bg-coral-500/10 text-coral-600 dark:text-coral-400 border-coral-500/25",
   },
 ];
 
@@ -50,8 +51,8 @@ export default function AdminPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface-secondary dark:bg-night-600 flex items-center justify-center">
-        <div className="h-8 w-8 border-2 border-coral-500 border-t-transparent rounded-full animate-spin" />
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-coral-500" aria-label="Loading" />
       </div>
     );
   }
@@ -68,64 +69,63 @@ export default function AdminPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-surface-secondary dark:bg-night-600">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-        <header className="relative overflow-hidden rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-6 sm:p-8">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-coral-500/60 to-transparent" aria-hidden="true" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400 flex items-center gap-2">
-            <Shield className="h-3.5 w-3.5" /> {"// "}No. 19 · Administration
-          </p>
-          <h1 className="font-display text-3xl md:text-4xl font-medium tracking-tight text-ink mt-3">Admin Panel</h1>
-          <p className="mt-2 text-ink-secondary leading-relaxed max-w-xl">
-            Live platform stats and AI-powered content generation.
-          </p>
-        </header>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <PageHeader
+        title="Admin"
+        description="Live platform numbers and content tools. Only administrators can open this page."
+        eyebrow="Administration"
+      />
 
-        <section className="rounded-xl border border-border dark:border-white/10 overflow-hidden">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-border dark:bg-white/10">
-            {overview.map((item) => (
-              <div key={item.label} className="bg-surface dark:bg-night-500 p-5 sm:p-6">
-                <div className="flex items-center gap-2 text-ink-tertiary">
-                  <item.icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em]">{item.label}</p>
-                </div>
-                {statsLoading ? (
-                  <span className="mt-3 block h-8 w-14 rounded bg-surface-tertiary dark:bg-white/10 animate-pulse" aria-hidden="true" />
+      <StatStrip className="grid-cols-2 sm:grid-cols-3">
+        {overview.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Stat
+              key={item.label}
+              label={item.label}
+              icon={<Icon className="h-3.5 w-3.5" />}
+              value={
+                statsLoading ? (
+                  <span className="inline-block h-7 w-14 animate-pulse rounded bg-surface-tertiary dark:bg-white/10" aria-hidden="true" />
+                ) : statsError || item.value === undefined ? (
+                  "—"
                 ) : (
-                  <p className="mt-3 font-display text-3xl font-medium text-ink leading-none">
-                    {statsError || item.value === undefined ? "—" : formatNumber(item.value)}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
+                  formatNumber(item.value)
+                )
+              }
+            />
+          );
+        })}
+      </StatStrip>
 
-        {tools.map((tool) => (
-          <Link key={tool.href} href={tool.href}>
-            <div className="rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500 p-6 hover:border-coral-400/60 dark:hover:border-coral-500/40 transition-colors group cursor-pointer">
-              <div className="flex items-center justify-between mb-4">
-                <div className={`h-10 w-10 rounded-lg border flex items-center justify-center ${tool.color}`}>
+      <section aria-labelledby="tools-heading">
+        <h2 id="tools-heading" className="mb-3 font-display text-lg font-medium text-ink">Tools</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {tools.map((tool) => (
+            <Link
+              key={tool.href}
+              href={tool.href}
+              className="group rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-coral-300 dark:hover:border-coral-500/40"
+            >
+              <div className="flex items-center justify-between">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-coral-500/10 text-coral-700 dark:text-coral-400" aria-hidden="true">
                   <tool.icon className="h-5 w-5" />
-                </div>
-                <ArrowRight className="h-4 w-4 text-ink-tertiary group-hover:text-coral-500 group-hover:translate-x-0.5 transition-all" />
+                </span>
+                <ArrowRight className="h-4 w-4 text-ink-tertiary transition-transform group-hover:translate-x-0.5 group-hover:text-coral-600 dark:group-hover:text-coral-400" aria-hidden="true" />
               </div>
-              <h3 className="font-display text-lg font-medium text-ink">{tool.title}</h3>
-              <p className="mt-1.5 text-sm text-ink-secondary">{tool.desc}</p>
-            </div>
-          </Link>
-        ))}
-
-        <div className="p-6 rounded-xl border border-border dark:border-white/10 bg-surface dark:bg-night-500">
-          <div className="flex items-center gap-2 mb-2">
-            <Users className="h-4 w-4 text-ink-tertiary" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-tertiary">{"// "}Session</p>
-          </div>
-          <p className="text-sm text-ink-secondary">
-            Signed in as <span className="text-ink font-medium">{user.display_name || user.username}</span>{" "}
-            with administrator access. Use the AI Import tool to generate new courses from a topic description.
-          </p>
+              <h3 className="mt-3.5 font-display text-lg font-medium text-ink">{tool.title}</h3>
+              <p className="mt-1 text-sm text-ink-secondary">{tool.desc}</p>
+            </Link>
+          ))}
         </div>
+      </section>
+
+      <div className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-5">
+        <Shield className="mt-0.5 h-4 w-4 flex-shrink-0 text-ink-tertiary" aria-hidden="true" />
+        <p className="text-sm leading-relaxed text-ink-secondary">
+          Signed in as <span className="font-medium text-ink">{user.display_name || user.username}</span> with administrator access.
+          Use AI Import to generate new courses from a topic description.
+        </p>
       </div>
     </div>
   );

@@ -2,10 +2,11 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { users } from "@/lib/api";
-import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { PageLoader } from "@/components/ui/States";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PageLoader, EmptyState, ErrorState } from "@/components/ui/States";
 import { Bell, CheckCheck, Trophy, BookOpen, Flame, Info } from "lucide-react";
+import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
 const iconMap: Record<string, React.ElementType> = {
@@ -19,7 +20,7 @@ const iconMap: Record<string, React.ElementType> = {
 export default function NotificationsPage() {
   const queryClient = useQueryClient();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["notifications"],
     queryFn: () => users.getNotifications(1),
   });
@@ -37,80 +38,92 @@ export default function NotificationsPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
   });
 
-  if (isLoading) return <PageLoader />;
-
   const notifications = data?.items || [];
   const unreadCount = notifications.filter((n: { is_read: boolean }) => !n.is_read).length;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-coral-600 dark:text-coral-400">
-            {"// "}No. 13 · Activity feed
-          </p>
-          <h1 className="font-display text-3xl font-medium tracking-tight text-ink mt-2">
-            Notifications
-            {unreadCount > 0 && (
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-coral-600 dark:text-coral-400 border border-coral-500/30 bg-coral-500/5 rounded-full px-2.5 py-1 ml-3 align-middle">
-                {unreadCount} new
-              </span>
-            )}
-          </h1>
-          <p className="text-ink-secondary mt-1">Stay updated on your progress and activity.</p>
-        </div>
-        {notifications.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => readAllMutation.mutate()}>
-            <CheckCheck className="h-4 w-4 mr-1" /> Mark all read
-          </Button>
-        )}
-      </div>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader
+        title="Notifications"
+        description={
+          unreadCount > 0
+            ? `${unreadCount} new ${unreadCount === 1 ? "update" : "updates"} about your progress and activity.`
+            : "Updates about your progress and activity."
+        }
+        actions={
+          notifications.length > 0 ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => readAllMutation.mutate()}
+              loading={readAllMutation.isPending}
+              disabled={unreadCount === 0}
+              leftIcon={<CheckCheck className="h-4 w-4" />}
+            >
+              Mark all read
+            </Button>
+          ) : undefined
+        }
+      />
 
-      {notifications.length > 0 ? (
-        <div className="space-y-2">
+      {isLoading ? (
+        <PageLoader />
+      ) : error ? (
+        <ErrorState title="Couldn't load notifications" description="Check your connection and try again." onRetry={() => refetch()} />
+      ) : notifications.length > 0 ? (
+        <ul className="space-y-2">
           {notifications.map((n: { id: string; type: string; title: string; body: string | null; is_read: boolean; created_at: string }) => {
             const Icon = iconMap[n.type] || Info;
             return (
-              <Card
-                key={n.id}
-                padding="md"
-                onClick={!n.is_read ? () => markReadMutation.mutate(n.id) : undefined}
-                className={`transition-colors ${!n.is_read ? "border-coral-500/25 bg-coral-500/[0.04] cursor-pointer" : ""}`}
-              >
-                <div className="flex items-start gap-3">
-                  <div className={`h-10 w-10 rounded-lg flex items-center justify-center flex-shrink-0 border ${
+              <li key={n.id}>
+                <button
+                  type="button"
+                  onClick={!n.is_read ? () => markReadMutation.mutate(n.id) : undefined}
+                  disabled={n.is_read}
+                  className={cn(
+                    "flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition-colors sm:p-5",
                     !n.is_read
-                      ? "border-coral-500/30 bg-coral-500/10"
-                      : "border-border dark:border-white/10 bg-surface-secondary dark:bg-white/5"
-                  }`}>
-                    <Icon className="h-5 w-5 text-coral-600 dark:text-coral-400" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className={`text-sm ${!n.is_read ? "font-semibold text-ink" : "text-ink"}`}>{n.title}</p>
-                      {!n.is_read && <div className="h-1.5 w-1.5 rounded-full bg-coral-500 flex-shrink-0" />}
-                    </div>
-                    {n.body && <p className="text-sm text-ink-secondary mt-0.5">{n.body}</p>}
-                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-tertiary mt-1.5">
+                      ? "cursor-pointer border-coral-300/60 bg-coral-500/[0.05] hover:bg-coral-500/[0.09] dark:border-coral-500/30"
+                      : "cursor-default border-border bg-surface"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl",
+                      !n.is_read
+                        ? "bg-coral-500/12 text-coral-700 dark:text-coral-400"
+                        : "bg-surface-tertiary text-ink-tertiary"
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className={cn("text-sm text-ink", !n.is_read && "font-semibold")}>{n.title}</span>
+                      {!n.is_read && <span className="h-2 w-2 flex-shrink-0 rounded-full bg-coral-500" aria-label="Unread" />}
+                    </span>
+                    {n.body && <span className="mt-0.5 block text-sm leading-relaxed text-ink-secondary">{n.body}</span>}
+                    <span className="mt-1.5 block text-xs text-ink-tertiary">
                       {new Date(n.created_at).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
-                    </p>
-                  </div>
-                </div>
-              </Card>
+                    </span>
+                  </span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       ) : (
-        <div className="text-center py-16">
-          <Bell className="h-12 w-12 text-ink-tertiary mx-auto mb-4" />
-          <h3 className="font-display text-lg font-medium text-ink">No notifications yet</h3>
-          <p className="text-sm text-ink-secondary mt-1">You&apos;ll receive notifications about your learning progress and achievements.</p>
-        </div>
+        <EmptyState
+          icon={<Bell className="h-5 w-5" />}
+          title="No notifications yet"
+          description="You will get updates here about your learning progress and achievements."
+        />
       )}
     </div>
   );
