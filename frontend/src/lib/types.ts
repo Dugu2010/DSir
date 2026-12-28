@@ -615,3 +615,25 @@ export interface PersonItem {
   role: string;
   avatar_url: string | null;
 }
+
+// ── Study activity (progress heatmap) ──
+
+export interface ActivityDay {
+  date: string;
+  lessons_completed: number;
+  practice_answered: number;
+  quiz_attempts: number;
+  minutes_studied: number;
+  level: number;
+  is_today: boolean;
+  is_future: boolean;
+}
+
+export interface ActivityResponse {
+  weeks: number;
+  start: string;
+  end: string;
+  today: string;
+  tz_offset_minutes: number;
+  days: ActivityDay[];
+}

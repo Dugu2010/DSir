@@ -1179,3 +1179,25 @@ class UserSearchItem(BaseModel):
     username: str
     role: str
     avatar_url: Optional[str] = None
+
+
+# ── Progress activity (heatmap) ─────────────────────────────────
+
+class ActivityDay(BaseModel):
+    date: date
+    lessons_completed: int = 0
+    practice_answered: int = 0
+    quiz_attempts: int = 0
+    minutes_studied: int = 0
+    level: int = Field(ge=0, le=4, default=0)
+    is_today: bool = False
+    is_future: bool = False
+
+
+class ActivityResponse(BaseModel):
+    weeks: int
+    start: date
+    end: date
+    today: date
+    tz_offset_minutes: int
+    days: list[ActivityDay]

@@ -8,6 +8,7 @@ import { StatStrip, Stat } from "@/components/ui/Stat";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { PageLoader, ErrorState, EmptyState } from "@/components/ui/States";
 import { Card } from "@/components/ui/Card";
+import { ActivityHeatmap } from "@/components/progress/ActivityHeatmap";
 import { cn, formatDate, formatNumber, levelProgress } from "@/lib/utils";
 import {
   BookOpen, Code2, FolderKanban, Flame, Clock, ArrowRight, Target,
@@ -224,6 +225,9 @@ export default function ProgressPage() {
           )}
         </div>
       </div>
+
+      {/* 12-week study activity */}
+      <ActivityHeatmap />
 
       {/* Mastery by topic */}
       <section aria-labelledby="mastery-heading" className="rounded-2xl border border-border bg-surface p-5 sm:p-6">

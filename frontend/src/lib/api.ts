@@ -510,3 +510,14 @@ export const classroom = {
       body: data,
     }),
 };
+
+// Progress
+
+export const progress = {
+  // Daily study activity for the heatmap. tzOffsetMinutes is the browser's
+  // offset from UTC (east positive), so days split at the learner's midnight.
+  getActivity: (weeks = 12, tzOffsetMinutes = 0) =>
+    request<import("./types").ActivityResponse>(
+      `/api/v1/progress/activity?weeks=${weeks}&tz_offset_minutes=${tzOffsetMinutes}`,
+    ),
+};
