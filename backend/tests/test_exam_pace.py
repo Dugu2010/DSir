@@ -6,7 +6,7 @@ learner and clean up the progress row and user afterwards.
 
 import math
 import uuid
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -73,7 +73,8 @@ async def test_exam_pace_counts_the_full_class_11_syllabus(client: AsyncClient):
 
         assert pace["exam_date"] == "2027-02-14"
         assert EXAM_START_DATE == date(2027, 2, 14)
-        expected_days = max(0, (EXAM_START_DATE - date.today()).days)
+        ist = timezone(timedelta(hours=5, minutes=30))
+        expected_days = max(0, (EXAM_START_DATE - datetime.now(ist).date()).days)
         assert pace["days_left"] == expected_days
         assert pace["weeks_left"] == max(1, math.ceil(expected_days / 7)) if expected_days else 1
 

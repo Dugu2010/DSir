@@ -27,7 +27,7 @@ from app.services import gamification, mastery
 from app.content.curricula import CURRICULA
 import json
 import math
-from datetime import datetime, date, timezone
+from datetime import datetime, date, timezone, timedelta
 from uuid import UUID, uuid4
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -345,6 +345,9 @@ async def get_dashboard(current_user: User = Depends(get_current_active_user), d
 
 # CBSE Class 11 board exams for the 2026-27 session start on this date.
 EXAM_START_DATE = date(2027, 2, 14)
+# CBSE exam dates are India Standard Time; count the day in IST so the number
+# changes at midnight in India, not at midnight UTC.
+IST = timezone(timedelta(hours=5, minutes=30))
 # The five subjects DSir covers, in the same order as the content registry.
 CORE_COURSE_SLUGS = [
     curriculum.course_slug
@@ -359,7 +362,7 @@ async def get_exam_pace(
     db: AsyncSession = Depends(get_db),
 ):
     """Days to the first paper and a weekly pace that covers every chapter."""
-    today = date.today()
+    today = datetime.now(IST).date()
     days_left = max(0, (EXAM_START_DATE - today).days)
     weeks_left = max(1, math.ceil(days_left / 7)) if days_left > 0 else 1
 

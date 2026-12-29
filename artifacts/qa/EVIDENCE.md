@@ -392,8 +392,9 @@ Screenshots viewed (`artifacts/qa/shots/ai/`): `ai_dark_desktop_notice.png`, `ai
 - `artifacts/qa/shots/sandbox/`: `sandbox_light_desktop_emoji.png`, `sandbox_dark_mobile_emoji.png`, `sandbox_light_desktop_page.png`.
 
 ## Notes and limits
-- The countdown uses the server date. The sandbox clock was 29 December 2026 (UTC), so the QA run read 47 days; on 30 December 2026 it reads 46 days.
+- The countdown uses today's date in India Standard Time (CBSE exam dates are IST), so it changes at midnight in India. On 30 December 2026 it reads 46 days; the QA run at about 01:30 IST on 30 December read 46 days.
 - Signed-out `/companion` goes to `/login?redirect=%2Fcompanion` (it is a protected route); the signed-in overlay was tested in Chromium, not inside the Electron/Tauri shell.
 - Companion tutor reply is the no-key study tip; the AI provider path with a real key was not run.
 - Live admin login/upload on `https://dsir.dpdns.org` was not run; local admin was used for `ai_import.py`.
+- Live `https://dsir.dpdns.org` was checked in Chromium at 1440 as the demo learner: exam card with 46 days and this week's chapters, sidebar with the 5 primary items, and the `/ai` chat card filling the viewport with the reply box visible. Live mobile and light checks were local only.
 - Chromium only; no screen reader pass.

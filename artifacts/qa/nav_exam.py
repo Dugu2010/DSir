@@ -11,7 +11,7 @@ import os
 import subprocess
 import time
 import urllib.request
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 os.environ["LD_LIBRARY_PATH"] = "/tmp/clibs/usr/lib/x86_64-linux-gnu:/tmp/clibs/lib/x86_64-linux-gnu"
 from playwright.sync_api import sync_playwright  # noqa: E402
@@ -118,7 +118,8 @@ def overflow(page) -> tuple[int, int]:
 
 def main() -> None:
     fx = make_fixture()
-    expected_days = max(0, (date(2027, 2, 14) - date.today()).days)
+    ist = timezone(timedelta(hours=5, minutes=30))
+    expected_days = max(0, (date(2027, 2, 14) - datetime.now(ist).date()).days)
     try:
         with sync_playwright() as p:
             browser = launch(p)
