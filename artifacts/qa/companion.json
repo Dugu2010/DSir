@@ -1,0 +1,420 @@
+{
+ "passed": 80,
+ "total": 80,
+ "results": [
+  {
+   "step": "companion/dark/desktop: signed-out overlay goes to sign in",
+   "ok": true,
+   "detail": "/login?redirect=%2Fcompanion"
+  },
+  {
+   "step": "companion/dark/desktop: sign-in form fits the viewport",
+   "ok": true,
+   "detail": "submit={'x': 136, 'y': 510, 'width': 448, 'height': 44} sw=1440"
+  },
+  {
+   "step": "companion/dark/tablet: signed-out overlay goes to sign in",
+   "ok": true,
+   "detail": "/login?redirect=%2Fcompanion"
+  },
+  {
+   "step": "companion/dark/tablet: sign-in form fits the viewport",
+   "ok": true,
+   "detail": "submit={'x': 193, 'y': 616, 'width': 448, 'height': 44} sw=834"
+  },
+  {
+   "step": "companion/dark/mobile: signed-out overlay goes to sign in",
+   "ok": true,
+   "detail": "/login?redirect=%2Fcompanion"
+  },
+  {
+   "step": "companion/dark/mobile: sign-in form fits the viewport",
+   "ok": true,
+   "detail": "submit={'x': 16, 'y': 472, 'width': 358, 'height': 44} sw=390"
+  },
+  {
+   "step": "companion/dark: signed-out page has no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/desktop: panel is visible and fully inside the viewport",
+   "ok": true,
+   "detail": "panel={'x': 1060, 'y': 280, 'right': 1400, 'bottom': 664, 'width': 340, 'height': 384} vp=1440x900"
+  },
+  {
+   "step": "companion/dark/desktop: page has no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "companion/dark/desktop: Streak stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/desktop: Due stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/desktop: Messages stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/desktop: four links point at the right pages",
+   "ok": true,
+   "detail": "{'/messages', '/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting'}"
+  },
+  {
+   "step": "companion/dark/desktop: tutor form shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/desktop: no app chrome around the overlay",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark: close leaves the floating button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark: Alt+K reopens the panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark: dragging the header moves the panel",
+   "ok": true,
+   "detail": "1060,280 -> 860,208"
+  },
+  {
+   "step": "companion/dark/desktop: tutor form gives a reply or a clear message",
+   "ok": true,
+   "detail": " the question in the class feed or send a message. Once the AI service is connected, ask your question again for a full explanation. |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+  },
+  {
+   "step": "companion/dark/tablet: panel is visible and fully inside the viewport",
+   "ok": true,
+   "detail": "panel={'x': 454, 'y': 492, 'right': 794, 'bottom': 876, 'width': 340, 'height': 384} vp=834x1112"
+  },
+  {
+   "step": "companion/dark/tablet: page has no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "companion/dark/tablet: Streak stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/tablet: Due stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/tablet: Messages stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/tablet: four links point at the right pages",
+   "ok": true,
+   "detail": "{'/messages', '/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting'}"
+  },
+  {
+   "step": "companion/dark/tablet: tutor form shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/tablet: no app chrome around the overlay",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/tablet: tutor form gives a reply or a clear message",
+   "ok": true,
+   "detail": " the question in the class feed or send a message. Once the AI service is connected, ask your question again for a full explanation. |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+  },
+  {
+   "step": "companion/dark/mobile: panel is visible and fully inside the viewport",
+   "ok": true,
+   "detail": "panel={'x': 16, 'y': 224, 'right': 356, 'bottom': 608, 'width': 340, 'height': 384} vp=390x844"
+  },
+  {
+   "step": "companion/dark/mobile: page has no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "companion/dark/mobile: Streak stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/mobile: Due stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/mobile: Messages stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/mobile: four links point at the right pages",
+   "ok": true,
+   "detail": "{'/messages', '/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting'}"
+  },
+  {
+   "step": "companion/dark/mobile: tutor form shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/mobile: no app chrome around the overlay",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/dark/mobile: tutor form gives a reply or a clear message",
+   "ok": true,
+   "detail": " the question in the class feed or send a message. Once the AI service is connected, ask your question again for a full explanation. |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+  },
+  {
+   "step": "companion/dark: Continue learning opens the lesson player",
+   "ok": true,
+   "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+  },
+  {
+   "step": "companion/dark: Mock examination opens /exams",
+   "ok": true,
+   "detail": "/exams"
+  },
+  {
+   "step": "companion/dark: signed-in overlay has no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/desktop: signed-out overlay goes to sign in",
+   "ok": true,
+   "detail": "/login?redirect=%2Fcompanion"
+  },
+  {
+   "step": "companion/light/desktop: sign-in form fits the viewport",
+   "ok": true,
+   "detail": "submit={'x': 136, 'y': 510, 'width': 448, 'height': 44} sw=1440"
+  },
+  {
+   "step": "companion/light/tablet: signed-out overlay goes to sign in",
+   "ok": true,
+   "detail": "/login?redirect=%2Fcompanion"
+  },
+  {
+   "step": "companion/light/tablet: sign-in form fits the viewport",
+   "ok": true,
+   "detail": "submit={'x': 193, 'y': 616, 'width': 448, 'height': 44} sw=834"
+  },
+  {
+   "step": "companion/light/mobile: signed-out overlay goes to sign in",
+   "ok": true,
+   "detail": "/login?redirect=%2Fcompanion"
+  },
+  {
+   "step": "companion/light/mobile: sign-in form fits the viewport",
+   "ok": true,
+   "detail": "submit={'x': 16, 'y': 472, 'width': 358, 'height': 44} sw=390"
+  },
+  {
+   "step": "companion/light: signed-out page has no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/desktop: panel is visible and fully inside the viewport",
+   "ok": true,
+   "detail": "panel={'x': 1060, 'y': 280, 'right': 1400, 'bottom': 664, 'width': 340, 'height': 384} vp=1440x900"
+  },
+  {
+   "step": "companion/light/desktop: page has no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "companion/light/desktop: Streak stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/desktop: Due stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/desktop: Messages stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/desktop: four links point at the right pages",
+   "ok": true,
+   "detail": "{'/messages', '/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting'}"
+  },
+  {
+   "step": "companion/light/desktop: tutor form shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/desktop: no app chrome around the overlay",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light: close leaves the floating button",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light: Alt+K reopens the panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light: dragging the header moves the panel",
+   "ok": true,
+   "detail": "1060,280 -> 860,208"
+  },
+  {
+   "step": "companion/light/desktop: tutor form gives a reply or a clear message",
+   "ok": true,
+   "detail": " the question in the class feed or send a message. Once the AI service is connected, ask your question again for a full explanation. |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+  },
+  {
+   "step": "companion/light/tablet: panel is visible and fully inside the viewport",
+   "ok": true,
+   "detail": "panel={'x': 454, 'y': 492, 'right': 794, 'bottom': 876, 'width': 340, 'height': 384} vp=834x1112"
+  },
+  {
+   "step": "companion/light/tablet: page has no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "companion/light/tablet: Streak stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/tablet: Due stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/tablet: Messages stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/tablet: four links point at the right pages",
+   "ok": true,
+   "detail": "{'/messages', '/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting'}"
+  },
+  {
+   "step": "companion/light/tablet: tutor form shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/tablet: no app chrome around the overlay",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/tablet: tutor form gives a reply or a clear message",
+   "ok": true,
+   "detail": " the question in the class feed or send a message. Once the AI service is connected, ask your question again for a full explanation. |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+  },
+  {
+   "step": "companion/light/mobile: panel is visible and fully inside the viewport",
+   "ok": true,
+   "detail": "panel={'x': 16, 'y': 224, 'right': 356, 'bottom': 608, 'width': 340, 'height': 384} vp=390x844"
+  },
+  {
+   "step": "companion/light/mobile: page has no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "companion/light/mobile: Streak stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/mobile: Due stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/mobile: Messages stat shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/mobile: four links point at the right pages",
+   "ok": true,
+   "detail": "{'/messages', '/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting'}"
+  },
+  {
+   "step": "companion/light/mobile: tutor form shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/mobile: no app chrome around the overlay",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "companion/light/mobile: tutor form gives a reply or a clear message",
+   "ok": true,
+   "detail": " the question in the class feed or send a message. Once the AI service is connected, ask your question again for a full explanation. |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+  },
+  {
+   "step": "companion/light: Continue learning opens the lesson player",
+   "ok": true,
+   "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+  },
+  {
+   "step": "companion/light: Mock examination opens /exams",
+   "ok": true,
+   "detail": "/exams"
+  },
+  {
+   "step": "companion/light: signed-in overlay has no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "shots": [
+  "companion_dark_mobile_signed_out.png",
+  "companion_dark_desktop_panel.png",
+  "companion_dark_desktop_closed.png",
+  "companion_dark_tablet_panel.png",
+  "companion_dark_mobile_panel.png",
+  "companion_dark_mobile_panel_after_ask.png",
+  "companion_light_mobile_signed_out.png",
+  "companion_light_desktop_panel.png",
+  "companion_light_desktop_closed.png",
+  "companion_light_tablet_panel.png",
+  "companion_light_mobile_panel.png",
+  "companion_light_mobile_panel_after_ask.png"
+ ]
+}

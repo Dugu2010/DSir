@@ -354,3 +354,46 @@ Screenshots viewed (`artifacts/qa/shots/ai/`): `ai_dark_desktop_notice.png`, `ai
 - The generated DOCX is a minimal valid Word file made by the QA script and the tests, not one saved by Microsoft Word.
 - Local mode generates no exercises or quizzes; the shared course page template still shows its standard "practice questions for every chapter" line.
 - Chromium only. QA fixtures: `artifacts/qa/fixtures/qa_ai_sample.docx`, `artifacts/qa/fixtures/qa_ai_60_pages.pdf`.
+---
+
+# Seventh pass — exam countdown, simpler nav, AI chat layout, companion QA (2026-12-30)
+
+## What changed
+- **AI Tutor layout (`/ai`)**: fills the viewport; title at top, message list scrolls alone, reply box at the bottom. `AppShell` gives `/ai` a full-height column; the page drops the fixed `calc(100dvh - 21rem)` height. Checked at 1440 / 834 / 390, dark and light, short / long / empty thread, sidebar open and collapsed, mobile chats drawer. The in-lesson AI panel is only a link to `/ai?q=...`.
+- **Navigation**: five main items (Today, Courses, Practice, Revision, AI Tutor); all other pages (School, Progress, You, Admin for admins) in one More menu. Mobile drawer More starts closed; desktop collapsed sidebar More expands the sidebar and opens the menu. No route removed.
+- **Exam countdown and pace**: `GET /api/v1/users/me/exam-pace` returns days to 14 February 2027, weeks left, chapters and lessons done, lessons per week/day and this week's chapters from the five live CBSE courses (46 chapters, 67 lessons). Today shows a calm countdown card with the pace hint and chapter links. `tests/test_exam_pace.py` (4 tests) covers the arithmetic, ordering and progress change.
+- **Course page line**: course detail returns `exercise_count`; courses with no exercises show "Clear notes and worked examples for every chapter." instead of promising practice questions.
+- **Sandbox emoji and controls**: fixed an `onClickCapture` wrapper that blocked the sandbox's own buttons in lessons. Sans/mono/sandbox font stacks now fall back to emoji fonts; verified a colour emoji in real Python sandbox output.
+- **Companion QA**: new script for `/companion` (signed-out redirect, signed-in panel at three sizes and two themes, links, close/Alt+K/drag, tutor reply, navigation).
+
+## Tests and QA numbers
+| Check | Result |
+|---|---|
+| `pytest -q` | 345 passed (4 new in `backend/tests/test_exam_pace.py`) |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl | 69 records, 0 bad status, 0 console errors, 0 failed API calls, 0 overflow |
+| `journeys.py` | 11/11 |
+| `light_mode.py` | 183/183 |
+| `light_states.py` | 59/59 |
+| `revision_sheets.py` | 97/97 |
+| `ai_import.py` | 154/154 |
+| `ai_chat.py` (new) | 204/204 — `artifacts/qa/ai_chat.json` |
+| `nav_exam.py` (new) | 86/86 — `artifacts/qa/nav_exam.json` |
+| `companion.py` (new) | 80/80 — `artifacts/qa/companion.json` |
+| `sandbox_emoji.py` (new) | 18/18 — `artifacts/qa/sandbox_emoji.json` |
+
+`journeys.py`, `light_mode.py` and `light_states.py` now resolve the seeded exercise and quiz ids by title with `psql`, so they are not tied to one database's UUIDs.
+
+## Screenshots viewed
+- `artifacts/qa/shots/ai_chat/`: `ai_chat_dark_desktop_long.png`, `ai_chat_light_desktop_long.png`, `ai_chat_dark_mobile_long.png`, `ai_chat_light_mobile_long.png`, `ai_chat_dark_tablet_long.png`, `ai_chat_light_tablet_short.png`, `ai_chat_dark_mobile_chats_drawer.png`.
+- `artifacts/qa/shots/nav_exam/`: `nav_exam_dark_desktop_dashboard.png`, `nav_exam_light_desktop_dashboard.png`, `nav_exam_dark_mobile_dashboard.png`, `nav_exam_dark_mobile_drawer_more.png`.
+- `artifacts/qa/shots/companion/`: `companion_dark_desktop_panel.png`, `companion_light_desktop_panel.png`, `companion_dark_mobile_panel.png`, `companion_light_mobile_panel_after_ask.png`.
+- `artifacts/qa/shots/sandbox/`: `sandbox_light_desktop_emoji.png`, `sandbox_dark_mobile_emoji.png`, `sandbox_light_desktop_page.png`.
+
+## Notes and limits
+- The countdown uses the server date. The sandbox clock was 29 December 2026 (UTC), so the QA run read 47 days; on 30 December 2026 it reads 46 days.
+- Signed-out `/companion` goes to `/login?redirect=%2Fcompanion` (it is a protected route); the signed-in overlay was tested in Chromium, not inside the Electron/Tauri shell.
+- Companion tutor reply is the no-key study tip; the AI provider path with a real key was not run.
+- Live admin login/upload on `https://dsir.dpdns.org` was not run; local admin was used for `ai_import.py`.
+- Chromium only; no screen reader pass.

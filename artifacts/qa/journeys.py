@@ -12,8 +12,22 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = "http://127.0.0.1:3000"
 SHOTS = "artifacts/qa/shots"
-EXERCISE_ID = "847d9e3d-b2de-4f02-b963-5093948c5936"  # Insurance claim under the average clause (₹80,000)
-QUIZ_ID = "6ce8c5ea-08b9-4fa0-8c44-7127843ed212"  # Module 1 Assessment — Nature and Purpose of Business
+def _db_id(sql: str) -> str:
+    """Resolve a seeded row id, so the script works on a freshly seeded database."""
+    import subprocess
+
+    out = subprocess.run(
+        ["/tmp/pgenv/lib/python3.12/site-packages/pgserver/pginstall/bin/psql", "-h", "127.0.0.1", "-p", "55432", "-U", "postgres", "-d", "dsir", "-At", "-c", sql],
+        capture_output=True, text=True,
+    )
+    rows = [r.strip() for r in out.stdout.strip().splitlines() if r.strip()]
+    if not rows:
+        raise RuntimeError(f"No seeded row for: {sql}")
+    return rows[0]
+
+
+EXERCISE_ID = _db_id("select id from exercises where title = 'Insurance claim under the average clause' limit 1")
+QUIZ_ID = _db_id("select id from quizzes where title = 'Module 1 Assessment — Nature and Purpose of Business' limit 1")
 
 steps: list[dict] = []
 

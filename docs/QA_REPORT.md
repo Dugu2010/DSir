@@ -476,3 +476,57 @@ One short, exam-focused sheet per course module for all five live CBSE Class 11 
 **Looked at:** the notice in dark and light desktop and light mobile, the preview in dark desktop and dark mobile and light tablet, the done step in light desktop and dark mobile, the key-points lesson page in light desktop and light mobile, and the course page in dark tablet. The notice is calm and uses the existing card style, the preview lists every module with its lessons and word counts, and the lesson text and Key points are readable prose from the document.
 
 **Not verified:** the AI path with a real key was not run against a live provider (code path kept as it was); image OCR and scanned image-only PDFs need a key and were not run; the generated DOCX is a minimal Word file, not one saved by Microsoft Word; Chromium only. Local-mode courses have no quizzes or exercises by design, while the shared course page template still carries its standard line about "practice questions for every chapter".
+
+---
+
+## 15. Exam countdown, simpler navigation, AI chat layout and companion QA (2026-12-30)
+
+**AI Tutor chat layout (`/ai`)**
+- The AI route now fills the viewport: `AppShell` gives `/ai` a full-height column (`h-[100dvh]`, inner scroll only) and the page root is a flex column instead of the old fixed `calc(100dvh - 21rem)` height. The title stays at the top, the message list fills the middle and scrolls on its own (`min-h-0 flex-1 overflow-y-auto`, scrolled by setting `scrollTop` on the list, so the page never moves), and the reply box stays at the bottom on 1440, 834 and 390, dark and light.
+- Sidebar open and collapsed, chats drawer on mobile, short thread, long thread (6 long assistant replies) and empty conversation all checked. The in-lesson AI entry is still a link to `/ai?q=...` and uses the same page.
+- New `artifacts/qa/ai_chat.py`: **204/204** (`artifacts/qa/ai_chat.json`, screenshots in `artifacts/qa/shots/ai_chat/`). Checks: page does not scroll, title at the top, reply box visible above the mobile bottom bar, chat card fills the space, message list sits between title and reply box, long replies overflow neither the list nor the page sideways, long thread scrolls inside the list, newest message end is inside the list, scrolling the list up keeps the page still, typing keeps the box in place, empty conversation, chats drawer, sidebar collapsed/expanded, 0 console errors.
+
+**Simpler navigation**
+- Main items are only Today, Courses, Practice, Revision and AI Tutor (desktop sidebar and mobile/tablet bottom bar). Everything else (School, Progress, You, plus Admin for admins) lives inside one More menu.
+- On the mobile drawer, More now starts closed and opens on tap; it opens by itself only when the learner is already on one of those pages. The desktop sidebar keeps More under the five items; when the sidebar is collapsed, More expands the sidebar and opens the menu. No route was removed.
+- New `artifacts/qa/nav_exam.py`: **86/86** (`artifacts/qa/nav_exam.json`). Checks at 1440 / 834 / 390 dark and light: sidebar shows exactly 5 links with More closed; all 16 extra pages are inside More; More from the collapsed bar expands the sidebar and its menu; drawer shows 5 primary + closed More, opens to all 16 pages, a More link navigates and closes the drawer; every extra route returns 200 with a heading for a student; no horizontal overflow.
+
+**Exam countdown and weekly pace**
+- `GET /api/v1/users/me/exam-pace` (login required) computes from real data: the five live CBSE Class 11 courses, 46 chapters (modules) and 67 lessons; chapters finished when every lesson in them is complete; days left to 14 February 2027; weeks left; lessons per week and per day to cover every remaining lesson by that date; and this week's chapters in course order with the next lesson link and how many lessons to do in each. When all lessons are done it reports 0 per week.
+- Today shows a calm card under the greeting: "CBSE Class 11 exams — Exams start in N days", the date and weeks left, chapters done out of 46, "To cover every chapter, aim for about N lessons a week (about N a day).", and up to six "This week's chapters" rows (subject, chapter, lessons this week) that open the lesson. The card is rendered from the endpoint only, so it changes every day and as lessons are ticked.
+- The countdown is computed from the server's date. The sandbox clock was 29 December 2026 (UTC), so the QA run on that clock read 47 days and 10 lessons a week; on 30 December 2026 it reads 46 days (7 weeks, 10 lessons a week, 2 a day).
+- `tests/test_exam_pace.py` (4 new tests): login required; five subjects in order, chapters/lessons totals, weekly and daily pace match the arithmetic, this week's chapters are real chapters with lesson links; completing one lesson lowers the remaining count and moves the first chapter; course detail reports its exercise count.
+
+**Course page line**
+- `GET /api/v1/courses/{slug}` now returns `exercise_count` (non-deleted exercises). The course page shows "N lessons and M modules. Clear notes and worked examples for every chapter." when the count is 0, and keeps "Practice questions for every chapter." otherwise. Verified with a seeded course (Accountancy) and a QA course with no exercises.
+
+**Sandbox buttons and emoji**
+- Found and fixed a real bug while checking emoji in the lesson sandbox: a wrapper around `<Sandbox>` used `onClickCapture` with `stopPropagation()`, which stopped React from ever delivering clicks to the sandbox's own buttons (Run, Reset, Copy, Fullscreen). It is now a bubble-phase `onClick`, so the buttons work and clicks still do not reach surrounding lesson controls.
+- Font stacks for sans, mono and the sandbox HTML/output now fall back to `Segoe UI Emoji`, `Apple Color Emoji` and `Noto Color Emoji`. New `artifacts/qa/sandbox_emoji.py`: **18/18** (`artifacts/qa/sandbox_emoji.json`) — the inline Python sandbox in a Computer Science lesson loads, `print("Hello 🙂 from Python")` runs and shows the emoji in the output, the output font stack includes the emoji fallbacks, Reset restores the starting code, 0 console errors, at 1440 dark, 1440 light and 390 dark. The emoji renders as a colour emoji in the screenshots (Chromium with the Noto Color Emoji font installed in the QA environment).
+
+**Companion overlay `/companion`**
+- New `artifacts/qa/companion.py`: **80/80** (`artifacts/qa/companion.json`). Signed out, `/companion` redirects to `/login?redirect=%2Fcompanion` and the sign-in form fits. Signed in, at 1440 / 834 / 390 dark and light: the panel is fully inside the viewport, no horizontal overflow, Streak/Due/Messages shown, all four links point at `/revision`, `/exams`, `/messages` and the learner's next lesson, tutor form shown, no app chrome around the overlay; close leaves the floating button, Alt+K reopens, dragging the header moves the panel; the tutor form gives the no-key study-tip reply or a clear message; Continue learning opens the lesson player and Mock examination opens `/exams`; 0 console errors.
+
+**Tests and QA numbers**
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 345 passed (4 new in `backend/tests/test_exam_pace.py`) |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl | 69 records, 0 bad status, 0 console errors, 0 failed API calls, 0 overflow |
+| `journeys.py` | 11/11 |
+| `light_mode.py` | 183/183 |
+| `light_states.py` | 59/59 |
+| `revision_sheets.py` | 97/97 |
+| `ai_import.py` | 154/154 |
+| `ai_chat.py` (new) | 204/204 |
+| `nav_exam.py` (new) | 86/86 |
+| `companion.py` (new) | 80/80 |
+| `sandbox_emoji.py` (new) | 18/18 |
+
+`journeys.py`, `light_mode.py` and `light_states.py` now look up the seeded exercise and quiz ids by title with `psql` instead of hard-coding ids from an older database, so they run on any freshly seeded database.
+
+**Looked at:** AI chat long thread in dark desktop, light desktop, dark mobile, light mobile and dark tablet; AI chat short thread in light tablet; the AI chats drawer in dark mobile; the Today page with the exam card in dark and light desktop and dark mobile; the open More drawer in dark mobile; the companion panel in dark/light desktop and dark mobile and the reply in light mobile; the sandbox output with a colour emoji in light desktop and dark mobile and the full lesson page in light desktop.
+
+**Not verified:** the live site's admin login/upload was not run (no live admin session was used; local admin was used for `ai_import.py`); the AI provider path with a real key was not run; the desktop Electron/Tauri shell was not run — only the `/companion` web route in Chromium; the assistant reply in `companion.py` is the no-key study tip; the countdown was checked against the sandbox date, not 30 December on the QA clock; Chromium only; no screen reader pass.

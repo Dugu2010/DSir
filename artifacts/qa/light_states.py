@@ -28,8 +28,22 @@ BASE = "http://127.0.0.1:3000"
 SHOTS = "artifacts/qa/shots/light"
 os.makedirs(SHOTS, exist_ok=True)
 
-QUIZ_ID = "6ce8c5ea-08b9-4fa0-8c44-7127843ed212"
-EXERCISE_ID = "84fb6f85-fd55-4eb1-87e7-512f4880e43b"
+def _db_id(sql: str) -> str:
+    """Resolve a seeded row id, so the script works on a freshly seeded database."""
+    import subprocess
+
+    out = subprocess.run(
+        ["/tmp/pgenv/lib/python3.12/site-packages/pgserver/pginstall/bin/psql", "-h", "127.0.0.1", "-p", "55432", "-U", "postgres", "-d", "dsir", "-At", "-c", sql],
+        capture_output=True, text=True,
+    )
+    rows = [r.strip() for r in out.stdout.strip().splitlines() if r.strip()]
+    if not rows:
+        raise RuntimeError(f"No seeded row for: {sql}")
+    return rows[0]
+
+
+QUIZ_ID = _db_id("select id from quizzes where title = 'Module 1 Assessment — Nature and Purpose of Business' limit 1")
+EXERCISE_ID = _db_id("select id from exercises where title = 'Although and but' limit 1")
 COURSE = "cbse-class-11-business-studies"
 TAG = "[data-qa-target='1']"
 

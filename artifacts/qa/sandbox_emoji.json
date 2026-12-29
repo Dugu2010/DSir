@@ -1,0 +1,104 @@
+{
+ "passed": 18,
+ "total": 18,
+ "results": [
+  {
+   "step": "sandbox/dark/desktop: inline sandbox is ready",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/dark/desktop: Run shows the code output with the emoji",
+   "ok": true,
+   "detail": "Hello \ud83d\ude42 from Python"
+  },
+  {
+   "step": "sandbox/dark/desktop: output font stack falls back to emoji fonts",
+   "ok": true,
+   "detail": "\"JetBrains Mono\", \"JetBrains Mono Fallback\", \"JetBrains Mono\", \"Fira Code\", \"Segoe UI Emoji\", \"Apple Color Emoji\", \"Noto Color Emoji\", monospace"
+  },
+  {
+   "step": "sandbox/dark/desktop: no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/dark/desktop: Reset restores the starting code",
+   "ok": true,
+   "detail": "name = input(\"Enter your name: \")\nprint(\"Hello,\", name)"
+  },
+  {
+   "step": "sandbox/dark/desktop: no console or page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/light/desktop: inline sandbox is ready",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/light/desktop: Run shows the code output with the emoji",
+   "ok": true,
+   "detail": "Hello \ud83d\ude42 from Python"
+  },
+  {
+   "step": "sandbox/light/desktop: output font stack falls back to emoji fonts",
+   "ok": true,
+   "detail": "\"JetBrains Mono\", \"JetBrains Mono Fallback\", \"JetBrains Mono\", \"Fira Code\", \"Segoe UI Emoji\", \"Apple Color Emoji\", \"Noto Color Emoji\", monospace"
+  },
+  {
+   "step": "sandbox/light/desktop: no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/light/desktop: Reset restores the starting code",
+   "ok": true,
+   "detail": "name = input(\"Enter your name: \")\nprint(\"Hello,\", name)"
+  },
+  {
+   "step": "sandbox/light/desktop: no console or page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/dark/mobile: inline sandbox is ready",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/dark/mobile: Run shows the code output with the emoji",
+   "ok": true,
+   "detail": "Hello \ud83d\ude42 from Python"
+  },
+  {
+   "step": "sandbox/dark/mobile: output font stack falls back to emoji fonts",
+   "ok": true,
+   "detail": "\"JetBrains Mono\", \"JetBrains Mono Fallback\", \"JetBrains Mono\", \"Fira Code\", \"Segoe UI Emoji\", \"Apple Color Emoji\", \"Noto Color Emoji\", monospace"
+  },
+  {
+   "step": "sandbox/dark/mobile: no horizontal overflow",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "sandbox/dark/mobile: Reset restores the starting code",
+   "ok": true,
+   "detail": "name = input(\"Enter your name: \")\nprint(\"Hello,\", name)"
+  },
+  {
+   "step": "sandbox/dark/mobile: no console or page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "shots": [
+  "sandbox_dark_desktop_emoji.png",
+  "sandbox_dark_desktop_page.png",
+  "sandbox_light_desktop_emoji.png",
+  "sandbox_light_desktop_page.png",
+  "sandbox_dark_mobile_emoji.png",
+  "sandbox_dark_mobile_page.png"
+ ]
+}

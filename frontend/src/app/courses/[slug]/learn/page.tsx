@@ -391,8 +391,9 @@ export default function LearnPage() {
                 </p>
                 <div
                   className="mt-4 overflow-hidden rounded-2xl border border-border"
-                  onClickCapture={(event) => {
-                    // The sandbox is interactive; keep clicks inside from bubbling to controls.
+                  onClick={(event) => {
+                    // Let the sandbox controls handle the click first; stop it after
+                    // that so it cannot reach surrounding lesson controls.
                     event.stopPropagation();
                   }}
                 >
