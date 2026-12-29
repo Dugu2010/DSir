@@ -333,7 +333,10 @@ export default function CoursePage() {
               <>
                 <p className="text-xs font-medium uppercase tracking-[0.12em] text-ink-tertiary">Ready to start?</p>
                 <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  {course.lesson_count} lessons, {course.module_count} modules and practice questions for every chapter.
+                  {course.lesson_count} lessons and {course.module_count} modules.{" "}
+                  {course.exercise_count === 0
+                    ? "Clear notes and worked examples for every chapter."
+                    : "Practice questions for every chapter."}
                 </p>
                 <div className="mt-4 space-y-2">
                   <Button className="w-full" onClick={handleEnroll} rightIcon={<ArrowRight className="h-4 w-4" />}>

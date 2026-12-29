@@ -189,6 +189,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, logout, isAuthenticated, isLoading } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerMoreOpen, setDrawerMoreOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -204,6 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const requiresAuth = isProtected(pathname);
   const focus = isFocusRoute(pathname);
   const inMore = moreHrefs.some((href) => pathname === href || pathname.startsWith(href + "/"));
+  const isAiRoute = pathname === "/ai";
 
   // Restore the sidebar preference after mount (localStorage is browser-only).
   useEffect(() => {
@@ -216,7 +218,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // Open the More group when the learner lands inside one of its pages.
   useEffect(() => {
-    if (inMore) setMoreOpen(true);
+    if (inMore) {
+      setMoreOpen(true);
+      setDrawerMoreOpen(true);
+    }
   }, [inMore]);
 
   // Close the mobile drawer on navigation.
@@ -489,7 +494,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <nav className="flex-1 overflow-y-auto px-3 py-3 scrollbar-thin" aria-label="More sections">
               <div className="space-y-1">{primaryLinks({ onNavigate: () => setDrawerOpen(false) })}</div>
               <div className="my-3 h-px bg-border" />
-              <div className="space-y-1">{moreLinks(() => setDrawerOpen(false))}</div>
+              <button
+                type="button"
+                onClick={() => setDrawerMoreOpen((value) => !value)}
+                aria-expanded={drawerMoreOpen}
+                aria-controls="drawer-more-nav"
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
+              >
+                <Ellipsis className="h-[18px] w-[18px] text-ink-tertiary" aria-hidden="true" />
+                <span>More</span>
+                <ChevronDown
+                  className={cn("ml-auto h-4 w-4 text-ink-tertiary transition-transform", drawerMoreOpen && "rotate-180")}
+                  aria-hidden="true"
+                />
+              </button>
+              {drawerMoreOpen && (
+                <div id="drawer-more-nav" className="mt-1 space-y-1 animate-fade-in">
+                  {moreLinks(() => setDrawerOpen(false))}
+                </div>
+              )}
             </nav>
             <div className="border-t border-border p-3">{userBlock(false)}</div>
           </div>
@@ -497,7 +520,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       {/* ── Main column ───────────────────────────────────────────────── */}
-      <div className={cn("flex min-h-screen flex-col transition-[padding] duration-200 print:pl-0", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
+      <div className={cn(
+        "flex flex-col transition-[padding] duration-200 print:pl-0",
+        isAiRoute ? "h-[100dvh] overflow-hidden" : "min-h-screen",
+        collapsed ? "lg:pl-[76px]" : "lg:pl-64"
+      )}>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-surface-secondary/85 px-3 backdrop-blur-xl sm:px-4 print:hidden lg:px-6">
           <button
             type="button"
@@ -546,7 +573,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main
           id="main-content"
-          className="mx-auto w-full min-w-0 flex-1 animate-fade-in px-4 pb-28 pt-5 sm:px-6 print:p-0 lg:px-8 lg:pb-12 lg:pt-8"
+          className={cn(
+            "mx-auto w-full min-w-0 flex-1 animate-fade-in px-4 pt-5 sm:px-6 print:p-0 lg:px-8 lg:pt-8",
+            isAiRoute
+              ? "flex min-h-0 flex-col overflow-hidden pb-20 lg:pb-8"
+              : "pb-28 lg:pb-12"
+          )}
         >
           {children}
         </main>

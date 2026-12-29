@@ -175,6 +175,8 @@ class CourseResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     published_at: Optional[datetime]
+    # Number of practice exercises in this course. None when not computed.
+    exercise_count: Optional[int] = None
 
     class Config:
         from_attributes = True
@@ -703,6 +705,41 @@ class DashboardResponse(BaseModel):
     daily_goal: Optional[dict]
     achievements: list[AchievementResponse]
     recommended_courses: list[CourseListItem]
+
+
+# ── Exam pace ───────────────────────────────────────────────────
+
+class PaceChapter(BaseModel):
+    course_title: str
+    course_slug: str
+    module_title: str
+    lesson_slug: Optional[str] = None
+    lessons_this_week: int
+    remaining_lessons: int
+
+
+class SubjectPace(BaseModel):
+    course_title: str
+    course_slug: str
+    chapter_count: int
+    chapters_done: int
+    lesson_count: int
+    lessons_done: int
+
+
+class ExamPaceResponse(BaseModel):
+    exam_date: date
+    days_left: int
+    weeks_left: int
+    total_chapters: int
+    chapters_done: int
+    total_lessons: int
+    lessons_done: int
+    lessons_per_week: int
+    lessons_per_day: int
+    this_week_lessons: int
+    this_week_chapters: list[PaceChapter]
+    subjects: list[SubjectPace]
 
 
 # ── AI ──────────────────────────────────────────────────────────

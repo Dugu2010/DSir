@@ -50,6 +50,40 @@ export interface Course {
   created_at: string;
   updated_at: string;
   published_at: string | null;
+  exercise_count?: number | null;
+}
+
+export interface PaceChapter {
+  course_title: string;
+  course_slug: string;
+  module_title: string;
+  lesson_slug: string | null;
+  lessons_this_week: number;
+  remaining_lessons: number;
+}
+
+export interface SubjectPace {
+  course_title: string;
+  course_slug: string;
+  chapter_count: number;
+  chapters_done: number;
+  lesson_count: number;
+  lessons_done: number;
+}
+
+export interface ExamPace {
+  exam_date: string;
+  days_left: number;
+  weeks_left: number;
+  total_chapters: number;
+  chapters_done: number;
+  total_lessons: number;
+  lessons_done: number;
+  lessons_per_week: number;
+  lessons_per_day: number;
+  this_week_lessons: number;
+  this_week_chapters: PaceChapter[];
+  subjects: SubjectPace[];
 }
 
 export interface CourseListItem {

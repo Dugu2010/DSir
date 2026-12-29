@@ -63,7 +63,7 @@ function wrapHTML(code: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, sans-serif; padding: 16px; line-height: 1.5; }
+  body { font-family: system-ui, -apple-system, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; padding: 16px; line-height: 1.5; }
 </style>
 </head>
 <body>${code}</body>
@@ -355,7 +355,7 @@ export default function Sandbox({
           onKeyDown={handleKeyDown}
           readOnly={readOnly}
           className="flex-1 min-h-[140px] w-full bg-transparent text-paper-50/90 dark:text-ink font-mono text-[13px] sm:text-sm p-3 sm:p-4 resize-none outline-none scrollbar-thin"
-          style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace", lineHeight: 1.7 }}
+          style={{ fontFamily: "'JetBrains Mono', 'Fira Code', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', monospace", lineHeight: 1.7 }}
           spellCheck={false}
           placeholder={placeholder[language]}
           aria-label="Code editor"

@@ -156,8 +156,18 @@ async def get_course_detail(course_slug: str, db: AsyncSession = Depends(get_db)
     if not course:
         await _raise_unavailable_course(db, course_slug)
 
-    await set_cache(cache_key, course, expire=300)
-    return course
+    exercise_count = (
+        await db.execute(
+            select(func.count(Exercise.id)).where(
+                Exercise.course_id == course.id,
+                Exercise.deleted_at.is_(None),
+            )
+        )
+    ).scalar() or 0
+    response = CourseResponse.model_validate(course)
+    response.exercise_count = exercise_count
+    await set_cache(cache_key, response.model_dump(mode="json"), expire=300)
+    return response
 
 
 @router.post("", response_model=CourseResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)

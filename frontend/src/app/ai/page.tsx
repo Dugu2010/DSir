@@ -44,7 +44,7 @@ function AIChat() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesListRef = useRef<HTMLDivElement>(null);
   const autoSentRef = useRef(false);
 
   const [activeConv, setActiveConv] = useState<string | null>(null);
@@ -103,11 +103,11 @@ function AIChat() {
     [courseTitle]
   );
 
-  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-
+  // Scroll only the message list, never the page around it.
   useEffect(() => {
-    scrollToBottom();
-  }, [messages, sending]);
+    const list = messagesListRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages, sending, starting, activeConv, messagesLoading]);
 
   const sendInConversation = async (convId: string, content: string) => {
     setSending(true);
@@ -225,7 +225,7 @@ function AIChat() {
   );
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-21rem)] min-h-[28rem] w-full max-w-5xl flex-col lg:h-[calc(100dvh-17rem)]">
+    <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col">
       <PageHeader
         className="mb-4 flex-shrink-0 lg:mb-5"
         title="AI Tutor"
@@ -277,7 +277,11 @@ function AIChat() {
                 </div>
               </div>
 
-              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 scrollbar-thin sm:px-6">
+              <div
+                ref={messagesListRef}
+                data-testid="ai-message-list"
+                className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 scrollbar-thin sm:px-6"
+              >
                 {messagesLoading && !messages ? (
                   <p className="text-sm text-ink-tertiary">Loading messages...</p>
                 ) : messages && messages.length > 0 ? (
@@ -318,7 +322,6 @@ function AIChat() {
                     </div>
                   </div>
                 )}
-                <div ref={messagesEndRef} />
               </div>
 
               <div className="flex-shrink-0 border-t border-border p-3 sm:p-4">
@@ -353,7 +356,7 @@ function AIChat() {
               </div>
             </>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-8 text-center">
+            <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-8 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-coral-500/10 text-coral-700 dark:text-coral-400" aria-hidden="true">
                 <Sparkles className="h-6 w-6" />
               </span>

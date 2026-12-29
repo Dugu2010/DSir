@@ -1,0 +1,458 @@
+{
+ "passed": 86,
+ "total": 86,
+ "results": [
+  {
+   "step": "pace/dark: countdown shows days to 14 Feb 2027",
+   "ok": true,
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 47 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover "
+  },
+  {
+   "step": "pace/dark: date and weeks left shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "pace/dark: weekly pace hint shown",
+   "ok": true,
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 47 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover every chapter, aim for about 10 lessons a week (about 2 a day). |  | THIS WEEK'S CHA"
+  },
+  {
+   "step": "pace/dark: this week's chapters listed",
+   "ok": true,
+   "detail": "4 chapters"
+  },
+  {
+   "step": "pace/dark: chapter rows show subject and chapter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "pace/dark: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "pace/dark: chapter link opens the lesson",
+   "ok": true,
+   "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+  },
+  {
+   "step": "nav/dark: desktop sidebar shows only the 5 primary items",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/dark: More menu starts closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/dark: every other page sits inside More",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "nav/dark: all extra routes are reachable from More",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "step": "nav/dark: collapsed sidebar hides labels",
+   "ok": true,
+   "detail": "width=76 labels=0"
+  },
+  {
+   "step": "nav/dark: More from the collapsed bar expands the sidebar and its menu",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "course/dark: course with practice keeps its practice line",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "course/dark: course without exercises drops the practice line",
+   "ok": true,
+   "detail": "1 lessons Enroll Now Course map  1 modules \u00b7 1 lessons  01 QA Chapter  1 lesson  READY TO START?  1 lessons and 1 module"
+  },
+  {
+   "step": "nav/dark/desktop: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "nav/dark/desktop: desktop uses the sidebar, not the bottom bar",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "step": "nav/dark/desktop: pace card fits the viewport",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/dark/tablet: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "nav/dark/tablet: sidebar hidden, 5-item bottom bar shown",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/dark/tablet: countdown and pace fit the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/dark/tablet: drawer starts with the 5 primary items and a closed More",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/dark/tablet: no extra links are shown until More is opened",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/dark/tablet: More reveals every other page",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "nav/dark/tablet: drawer has no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "nav/dark/tablet: a More link navigates and closes the drawer",
+   "ok": true,
+   "detail": "/settings"
+  },
+  {
+   "step": "nav/dark/mobile: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "nav/dark/mobile: sidebar hidden, 5-item bottom bar shown",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/dark/mobile: countdown and pace fit the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/dark/mobile: drawer starts with the 5 primary items and a closed More",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/dark/mobile: no extra links are shown until More is opened",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/dark/mobile: More reveals every other page",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "nav/dark/mobile: drawer has no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "nav/dark/mobile: a More link navigates and closes the drawer",
+   "ok": true,
+   "detail": "/settings"
+  },
+  {
+   "step": "dark: no console or page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "pace/light: countdown shows days to 14 Feb 2027",
+   "ok": true,
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 47 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover "
+  },
+  {
+   "step": "pace/light: date and weeks left shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "pace/light: weekly pace hint shown",
+   "ok": true,
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 47 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover every chapter, aim for about 10 lessons a week (about 2 a day). |  | THIS WEEK'S CHA"
+  },
+  {
+   "step": "pace/light: this week's chapters listed",
+   "ok": true,
+   "detail": "4 chapters"
+  },
+  {
+   "step": "pace/light: chapter rows show subject and chapter",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "pace/light: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "pace/light: chapter link opens the lesson",
+   "ok": true,
+   "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+  },
+  {
+   "step": "nav/light: desktop sidebar shows only the 5 primary items",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/light: More menu starts closed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/light: every other page sits inside More",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "nav/light: all extra routes are reachable from More",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "step": "nav/light: collapsed sidebar hides labels",
+   "ok": true,
+   "detail": "width=76 labels=0"
+  },
+  {
+   "step": "nav/light: More from the collapsed bar expands the sidebar and its menu",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "course/light: course with practice keeps its practice line",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "course/light: course without exercises drops the practice line",
+   "ok": true,
+   "detail": "1 lessons Enroll Now Course map  1 modules \u00b7 1 lessons  01 QA Chapter  1 lesson  READY TO START?  1 lessons and 1 module"
+  },
+  {
+   "step": "nav/light/desktop: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "nav/light/desktop: desktop uses the sidebar, not the bottom bar",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "step": "nav/light/desktop: pace card fits the viewport",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/light/tablet: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "nav/light/tablet: sidebar hidden, 5-item bottom bar shown",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/light/tablet: countdown and pace fit the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/light/tablet: drawer starts with the 5 primary items and a closed More",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/light/tablet: no extra links are shown until More is opened",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/light/tablet: More reveals every other page",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "nav/light/tablet: drawer has no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "nav/light/tablet: a More link navigates and closes the drawer",
+   "ok": true,
+   "detail": "/settings"
+  },
+  {
+   "step": "nav/light/mobile: dashboard has no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "nav/light/mobile: sidebar hidden, 5-item bottom bar shown",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/light/mobile: countdown and pace fit the screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/light/mobile: drawer starts with the 5 primary items and a closed More",
+   "ok": true,
+   "detail": "['Today', 'Courses', 'Practice', 'Revision', 'AI Tutor']"
+  },
+  {
+   "step": "nav/light/mobile: no extra links are shown until More is opened",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "nav/light/mobile: More reveals every other page",
+   "ok": true,
+   "detail": "21 links"
+  },
+  {
+   "step": "nav/light/mobile: drawer has no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "nav/light/mobile: a More link navigates and closes the drawer",
+   "ok": true,
+   "detail": "/settings"
+  },
+  {
+   "step": "light: no console or page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "route /classroom: reachable for a student",
+   "ok": true,
+   "detail": "200 Classroom"
+  },
+  {
+   "step": "route /assignments: reachable for a student",
+   "ok": true,
+   "detail": "200 Assignments"
+  },
+  {
+   "step": "route /calendar: reachable for a student",
+   "ok": true,
+   "detail": "200 Calendar"
+  },
+  {
+   "step": "route /library: reachable for a student",
+   "ok": true,
+   "detail": "200 Library"
+  },
+  {
+   "step": "route /messages: reachable for a student",
+   "ok": true,
+   "detail": "200 Messages"
+  },
+  {
+   "step": "route /progress: reachable for a student",
+   "ok": true,
+   "detail": "200 Progress"
+  },
+  {
+   "step": "route /quizzes: reachable for a student",
+   "ok": true,
+   "detail": "200 Quizzes"
+  },
+  {
+   "step": "route /exams: reachable for a student",
+   "ok": true,
+   "detail": "200 Mock exams"
+  },
+  {
+   "step": "route /achievements: reachable for a student",
+   "ok": true,
+   "detail": "200 Achievements"
+  },
+  {
+   "step": "route /leaderboard: reachable for a student",
+   "ok": true,
+   "detail": "200 Leaderboard"
+  },
+  {
+   "step": "route /projects: reachable for a student",
+   "ok": true,
+   "detail": "200 Projects"
+  },
+  {
+   "step": "route /discussions: reachable for a student",
+   "ok": true,
+   "detail": "200 Discussions"
+  },
+  {
+   "step": "route /bookmarks: reachable for a student",
+   "ok": true,
+   "detail": "200 Bookmarks"
+  },
+  {
+   "step": "route /notifications: reachable for a student",
+   "ok": true,
+   "detail": "200 Notifications"
+  },
+  {
+   "step": "route /profile: reachable for a student",
+   "ok": true,
+   "detail": "200 Profile"
+  },
+  {
+   "step": "route /settings: reachable for a student",
+   "ok": true,
+   "detail": "200 Settings"
+  }
+ ],
+ "shots": [
+  "nav_exam_dark_desktop_dashboard.png",
+  "nav_exam_dark_desktop_more_open.png",
+  "nav_exam_dark_desktop_collapsed_more.png",
+  "nav_exam_dark_desktop_course.png",
+  "nav_exam_dark_tablet_dashboard.png",
+  "nav_exam_dark_tablet_drawer_closed.png",
+  "nav_exam_dark_tablet_drawer_more.png",
+  "nav_exam_dark_mobile_dashboard.png",
+  "nav_exam_dark_mobile_drawer_closed.png",
+  "nav_exam_dark_mobile_drawer_more.png",
+  "nav_exam_light_desktop_dashboard.png",
+  "nav_exam_light_desktop_more_open.png",
+  "nav_exam_light_desktop_collapsed_more.png",
+  "nav_exam_light_desktop_course.png",
+  "nav_exam_light_tablet_dashboard.png",
+  "nav_exam_light_tablet_drawer_closed.png",
+  "nav_exam_light_tablet_drawer_more.png",
+  "nav_exam_light_mobile_dashboard.png",
+  "nav_exam_light_mobile_drawer_closed.png",
+  "nav_exam_light_mobile_drawer_more.png"
+ ]
+}

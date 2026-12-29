@@ -1,0 +1,1052 @@
+{
+ "passed": 204,
+ "total": 204,
+ "results": [
+  {
+   "step": "empty/dark: starter list shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "empty/dark: reply area visible at bottom",
+   "ok": true,
+   "detail": "{'top': 803, 'bottom': 851, 'left': 609, 'right': 1287, 'width': 678, 'height': 48}"
+  },
+  {
+   "step": "empty/dark: page does not scroll",
+   "ok": true,
+   "detail": "900 vs 900"
+  },
+  {
+   "step": "short/desktop/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "short/desktop/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "short/desktop/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "short/desktop/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "short/desktop/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "short/desktop/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "short/desktop/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "short/desktop/dark: short thread needs no scrolling",
+   "ok": true,
+   "detail": "scrollH=493 clientH=493"
+  },
+  {
+   "step": "long/desktop/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/desktop/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/desktop/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/desktop/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/desktop/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/desktop/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/desktop/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/desktop/dark: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/desktop/dark: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/desktop/dark: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/desktop/dark: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "desktop/dark: empty conversation keeps reply box visible",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} docH=900"
+  },
+  {
+   "step": "desktop/dark: typing keeps the reply box in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "long/sidebar-open/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/sidebar-open/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/sidebar-open/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/sidebar-open/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/sidebar-open/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/sidebar-open/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-open/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/sidebar-open/dark: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/sidebar-open/dark: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/sidebar-open/dark: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-open/dark: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 246, 'right': 918, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 519, 'right': 1197, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 246, 'right': 1270, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 527, 'right': 1245, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-collapsed/dark: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-expanded/dark: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "short/tablet/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=1112 vh=1112"
+  },
+  {
+   "step": "short/tablet/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "short/tablet/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 111.828125, 'left': 24, 'right': 696, 'width': 672, 'height': 35.828125}"
+  },
+  {
+   "step": "short/tablet/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737, 'width': 440, 'height': 48} safe=1047"
+  },
+  {
+   "step": "short/tablet/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 238.578125, 'bottom': 1032, 'left': 24, 'right': 810, 'width': 786, 'height': 793.421875}"
+  },
+  {
+   "step": "short/tablet/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+  },
+  {
+   "step": "short/tablet/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "short/tablet/dark: short thread needs no scrolling",
+   "ok": true,
+   "detail": "scrollH=625 clientH=625"
+  },
+  {
+   "step": "long/tablet/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=1112 vh=1112"
+  },
+  {
+   "step": "long/tablet/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "long/tablet/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 111.828125, 'left': 24, 'right': 696, 'width': 672, 'height': 35.828125}"
+  },
+  {
+   "step": "long/tablet/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737, 'width': 440, 'height': 48} safe=1047"
+  },
+  {
+   "step": "long/tablet/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 238.578125, 'bottom': 1032, 'left': 24, 'right': 810, 'width': 786, 'height': 793.421875}"
+  },
+  {
+   "step": "long/tablet/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+  },
+  {
+   "step": "long/tablet/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/tablet/dark: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=8840 clientH=625"
+  },
+  {
+   "step": "long/tablet/dark: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=8215"
+  },
+  {
+   "step": "long/tablet/dark: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -458.796875, 'bottom': 905.828125, 'left': 305, 'right': 785, 'width': 480, 'height': 1364.625} list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+  },
+  {
+   "step": "long/tablet/dark: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "tablet/dark: empty conversation keeps reply box visible",
+   "ok": true,
+   "detail": "input={'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737, 'width': 440, 'height': 48} docH=1112"
+  },
+  {
+   "step": "tablet/dark: typing keeps the reply box in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "mobile/dark: menu drawer opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "mobile/dark: chats drawer opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "short/mobile/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=844 vh=844"
+  },
+  {
+   "step": "short/mobile/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "short/mobile/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 107.359375, 'left': 16, 'right': 374, 'width': 358, 'height': 31.359375}"
+  },
+  {
+   "step": "short/mobile/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 662, 'bottom': 710, 'left': 29, 'right': 305, 'width': 276, 'height': 48} safe=779"
+  },
+  {
+   "step": "short/mobile/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 234.109375, 'bottom': 764, 'left': 16, 'right': 374, 'width': 358, 'height': 529.890625}"
+  },
+  {
+   "step": "short/mobile/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+  },
+  {
+   "step": "short/mobile/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "short/mobile/dark: short thread needs no scrolling",
+   "ok": true,
+   "detail": "scrollH=353 clientH=353"
+  },
+  {
+   "step": "long/mobile/dark: page does not scroll",
+   "ok": true,
+   "detail": "docH=844 vh=844"
+  },
+  {
+   "step": "long/mobile/dark: no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "long/mobile/dark: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 107.359375, 'left': 16, 'right': 374, 'width': 358, 'height': 31.359375}"
+  },
+  {
+   "step": "long/mobile/dark: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 662, 'bottom': 710, 'left': 29, 'right': 305, 'width': 276, 'height': 48} safe=779"
+  },
+  {
+   "step": "long/mobile/dark: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 234.109375, 'bottom': 764, 'left': 16, 'right': 374, 'width': 358, 'height': 529.890625}"
+  },
+  {
+   "step": "long/mobile/dark: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+  },
+  {
+   "step": "long/mobile/dark: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/mobile/dark: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=11912 clientH=353"
+  },
+  {
+   "step": "long/mobile/dark: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=11559"
+  },
+  {
+   "step": "long/mobile/dark: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -1247.890625, 'bottom': 628.609375, 'left': 33, 'right': 357, 'width': 324, 'height': 1876.5} list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+  },
+  {
+   "step": "long/mobile/dark: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "mobile/dark: empty conversation keeps reply box visible",
+   "ok": true,
+   "detail": "input={'top': 662, 'bottom': 710, 'left': 29, 'right': 305, 'width': 276, 'height': 48} docH=844"
+  },
+  {
+   "step": "mobile/dark: typing keeps the reply box in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "dark: no console or page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "empty/light: starter list shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "empty/light: reply area visible at bottom",
+   "ok": true,
+   "detail": "{'top': 803, 'bottom': 851, 'left': 609, 'right': 1287, 'width': 678, 'height': 48}"
+  },
+  {
+   "step": "empty/light: page does not scroll",
+   "ok": true,
+   "detail": "900 vs 900"
+  },
+  {
+   "step": "short/desktop/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "short/desktop/light: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "short/desktop/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "short/desktop/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "short/desktop/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "short/desktop/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "short/desktop/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "short/desktop/light: short thread needs no scrolling",
+   "ok": true,
+   "detail": "scrollH=493 clientH=493"
+  },
+  {
+   "step": "long/desktop/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/desktop/light: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/desktop/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/desktop/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/desktop/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/desktop/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/desktop/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/desktop/light: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/desktop/light: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/desktop/light: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/desktop/light: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "desktop/light: empty conversation keeps reply box visible",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} docH=900"
+  },
+  {
+   "step": "desktop/light: typing keeps the reply box in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "long/sidebar-open/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/sidebar-open/light: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/sidebar-open/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/sidebar-open/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/sidebar-open/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/sidebar-open/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-open/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/sidebar-open/light: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/sidebar-open/light: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/sidebar-open/light: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-open/light: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 246, 'right': 918, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 519, 'right': 1197, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 246, 'right': 1270, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 527, 'right': 1245, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-collapsed/light: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "long/sidebar-expanded/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=900 vh=900"
+  },
+  {
+   "step": "long/sidebar-expanded/light: no horizontal overflow",
+   "ok": true,
+   "detail": "1440 vs 1440"
+  },
+  {
+   "step": "long/sidebar-expanded/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 88, 'bottom': 128, 'left': 336, 'right': 1008, 'width': 672, 'height': 40}"
+  },
+  {
+   "step": "long/sidebar-expanded/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287, 'width': 678, 'height': 48} safe=900"
+  },
+  {
+   "step": "long/sidebar-expanded/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 206.75, 'bottom': 868, 'left': 336, 'right': 1360, 'width': 1024, 'height': 661.25}"
+  },
+  {
+   "step": "long/sidebar-expanded/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-expanded/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/sidebar-expanded/light: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=6208 clientH=493"
+  },
+  {
+   "step": "long/sidebar-expanded/light: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=5715"
+  },
+  {
+   "step": "long/sidebar-expanded/light: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -208.75, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 950.25} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+  },
+  {
+   "step": "long/sidebar-expanded/light: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "short/tablet/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=1112 vh=1112"
+  },
+  {
+   "step": "short/tablet/light: no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "short/tablet/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 111.828125, 'left': 24, 'right': 696, 'width': 672, 'height': 35.828125}"
+  },
+  {
+   "step": "short/tablet/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737, 'width': 440, 'height': 48} safe=1047"
+  },
+  {
+   "step": "short/tablet/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 238.578125, 'bottom': 1032, 'left': 24, 'right': 810, 'width': 786, 'height': 793.421875}"
+  },
+  {
+   "step": "short/tablet/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+  },
+  {
+   "step": "short/tablet/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "short/tablet/light: short thread needs no scrolling",
+   "ok": true,
+   "detail": "scrollH=625 clientH=625"
+  },
+  {
+   "step": "long/tablet/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=1112 vh=1112"
+  },
+  {
+   "step": "long/tablet/light: no horizontal overflow",
+   "ok": true,
+   "detail": "834 vs 834"
+  },
+  {
+   "step": "long/tablet/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 111.828125, 'left': 24, 'right': 696, 'width': 672, 'height': 35.828125}"
+  },
+  {
+   "step": "long/tablet/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737, 'width': 440, 'height': 48} safe=1047"
+  },
+  {
+   "step": "long/tablet/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 238.578125, 'bottom': 1032, 'left': 24, 'right': 810, 'width': 786, 'height': 793.421875}"
+  },
+  {
+   "step": "long/tablet/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+  },
+  {
+   "step": "long/tablet/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/tablet/light: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=8840 clientH=625"
+  },
+  {
+   "step": "long/tablet/light: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=8215"
+  },
+  {
+   "step": "long/tablet/light: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -458.796875, 'bottom': 905.828125, 'left': 305, 'right': 785, 'width': 480, 'height': 1364.625} list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+  },
+  {
+   "step": "long/tablet/light: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "tablet/light: empty conversation keeps reply box visible",
+   "ok": true,
+   "detail": "input={'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737, 'width': 440, 'height': 48} docH=1112"
+  },
+  {
+   "step": "tablet/light: typing keeps the reply box in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "mobile/light: menu drawer opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "mobile/light: chats drawer opens",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "short/mobile/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=844 vh=844"
+  },
+  {
+   "step": "short/mobile/light: no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "short/mobile/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 107.359375, 'left': 16, 'right': 374, 'width': 358, 'height': 31.359375}"
+  },
+  {
+   "step": "short/mobile/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 662, 'bottom': 710, 'left': 29, 'right': 305, 'width': 276, 'height': 48} safe=779"
+  },
+  {
+   "step": "short/mobile/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 234.109375, 'bottom': 764, 'left': 16, 'right': 374, 'width': 358, 'height': 529.890625}"
+  },
+  {
+   "step": "short/mobile/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+  },
+  {
+   "step": "short/mobile/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "short/mobile/light: short thread needs no scrolling",
+   "ok": true,
+   "detail": "scrollH=353 clientH=353"
+  },
+  {
+   "step": "long/mobile/light: page does not scroll",
+   "ok": true,
+   "detail": "docH=844 vh=844"
+  },
+  {
+   "step": "long/mobile/light: no horizontal overflow",
+   "ok": true,
+   "detail": "390 vs 390"
+  },
+  {
+   "step": "long/mobile/light: title at the top",
+   "ok": true,
+   "detail": "{'top': 76, 'bottom': 107.359375, 'left': 16, 'right': 374, 'width': 358, 'height': 31.359375}"
+  },
+  {
+   "step": "long/mobile/light: reply box visible at the bottom",
+   "ok": true,
+   "detail": "input={'top': 662, 'bottom': 710, 'left': 29, 'right': 305, 'width': 276, 'height': 48} safe=779"
+  },
+  {
+   "step": "long/mobile/light: chat card fills the space",
+   "ok": true,
+   "detail": "card={'top': 234.109375, 'bottom': 764, 'left': 16, 'right': 374, 'width': 358, 'height': 529.890625}"
+  },
+  {
+   "step": "long/mobile/light: message list sits between title and reply box",
+   "ok": true,
+   "detail": "list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+  },
+  {
+   "step": "long/mobile/light: long replies do not overflow sideways",
+   "ok": true,
+   "detail": "listX=0 bubbleX=0"
+  },
+  {
+   "step": "long/mobile/light: long thread scrolls inside the list",
+   "ok": true,
+   "detail": "scrollH=11912 clientH=353"
+  },
+  {
+   "step": "long/mobile/light: list is scrolled to the newest message",
+   "ok": true,
+   "detail": "top=11559"
+  },
+  {
+   "step": "long/mobile/light: newest message end is inside the list",
+   "ok": true,
+   "detail": "last={'top': -1247.890625, 'bottom': 628.609375, 'left': 33, 'right': 357, 'width': 324, 'height': 1876.5} list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+  },
+  {
+   "step": "long/mobile/light: scrolling the list up keeps the page still",
+   "ok": true,
+   "detail": "top=0 scrollY=0"
+  },
+  {
+   "step": "mobile/light: empty conversation keeps reply box visible",
+   "ok": true,
+   "detail": "input={'top': 662, 'bottom': 710, 'left': 29, 'right': 305, 'width': 276, 'height': 48} docH=844"
+  },
+  {
+   "step": "mobile/light: typing keeps the reply box in place",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "step": "light: no console or page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "shots": [
+  "ai_chat_dark_empty_desktop.png",
+  "ai_chat_dark_desktop_short.png",
+  "ai_chat_dark_desktop_long.png",
+  "ai_chat_dark_desktop_empty_chat.png",
+  "ai_chat_dark_desktop_sidebar_collapsed.png",
+  "ai_chat_dark_tablet_short.png",
+  "ai_chat_dark_tablet_long.png",
+  "ai_chat_dark_tablet_empty_chat.png",
+  "ai_chat_dark_mobile_chats_drawer.png",
+  "ai_chat_dark_mobile_short.png",
+  "ai_chat_dark_mobile_long.png",
+  "ai_chat_dark_mobile_empty_chat.png",
+  "ai_chat_light_empty_desktop.png",
+  "ai_chat_light_desktop_short.png",
+  "ai_chat_light_desktop_long.png",
+  "ai_chat_light_desktop_empty_chat.png",
+  "ai_chat_light_desktop_sidebar_collapsed.png",
+  "ai_chat_light_tablet_short.png",
+  "ai_chat_light_tablet_long.png",
+  "ai_chat_light_tablet_empty_chat.png",
+  "ai_chat_light_mobile_chats_drawer.png",
+  "ai_chat_light_mobile_short.png",
+  "ai_chat_light_mobile_long.png",
+  "ai_chat_light_mobile_empty_chat.png"
+ ]
+}

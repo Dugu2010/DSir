@@ -127,6 +127,7 @@ export const auth = {
 
 export const users = {
   getDashboard: () => request<import("./types").Dashboard>("/api/v1/users/me/dashboard"),
+  getExamPace: () => request<import("./types").ExamPace>("/api/v1/users/me/exam-pace"),
   getStats: () => request<import("./types").UserStats>("/api/v1/users/me/stats"),
   getEnrollments: () => request<import("./types").Enrollment[]>("/api/v1/users/me/enrollments"),
   enroll: (courseId: string) => request(`/api/v1/users/me/enrollments/${courseId}`, { method: "POST" }),

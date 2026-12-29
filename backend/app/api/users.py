@@ -18,12 +18,15 @@ from app.schemas import (
     NotificationResponse, AchievementResponse, CertificateResponse,
     FlashcardResponse, DashboardResponse, CourseListItem,
     DailyGoalUpdate, KnowledgeItemResponse,
+    ExamPaceResponse, PaceChapter, SubjectPace,
 )
 from app.utils.deps import get_current_active_user, require_admin
 from app.utils.security import hash_password, verify_password
 from app.utils.redis import get_cache, set_cache, delete_cache
 from app.services import gamification, mastery
+from app.content.curricula import CURRICULA
 import json
+import math
 from datetime import datetime, date, timezone
 from uuid import UUID, uuid4
 
@@ -336,6 +339,154 @@ async def get_dashboard(current_user: User = Depends(get_current_active_user), d
     await set_cache(cache_key, response, expire=120)
     
     return response
+
+
+# -- Exam pace --
+
+# CBSE Class 11 board exams for the 2026-27 session start on this date.
+EXAM_START_DATE = date(2027, 2, 14)
+# The five subjects DSir covers, in the same order as the content registry.
+CORE_COURSE_SLUGS = [
+    curriculum.course_slug
+    for key, curriculum in CURRICULA.items()
+    if key != "python"
+]
+
+
+@router.get("/me/exam-pace", response_model=ExamPaceResponse)
+async def get_exam_pace(
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Days to the first paper and a weekly pace that covers every chapter."""
+    today = date.today()
+    days_left = max(0, (EXAM_START_DATE - today).days)
+    weeks_left = max(1, math.ceil(days_left / 7)) if days_left > 0 else 1
+
+    courses_result = await db.execute(
+        select(Course).where(
+            Course.slug.in_(CORE_COURSE_SLUGS),
+            Course.status == ContentStatus.PUBLISHED,
+            Course.deleted_at.is_(None),
+        )
+    )
+    by_slug = {course.slug: course for course in courses_result.scalars().all()}
+    courses = [by_slug[slug] for slug in CORE_COURSE_SLUGS if slug in by_slug]
+    course_ids = [course.id for course in courses]
+
+    modules = []
+    lessons = []
+    if course_ids:
+        modules_result = await db.execute(
+            select(Module)
+            .where(Module.course_id.in_(course_ids), Module.deleted_at.is_(None))
+            .order_by(Module.display_order.asc())
+        )
+        modules = list(modules_result.scalars().all())
+    module_ids = [module.id for module in modules]
+    if module_ids:
+        lessons_result = await db.execute(
+            select(Lesson)
+            .where(
+                Lesson.module_id.in_(module_ids),
+                Lesson.status == ContentStatus.PUBLISHED,
+                Lesson.deleted_at.is_(None),
+            )
+            .order_by(Lesson.display_order.asc())
+        )
+        lessons = list(lessons_result.scalars().all())
+
+    completed_ids: set = set()
+    if lessons:
+        progress_result = await db.execute(
+            select(LessonProgress.lesson_id).where(
+                LessonProgress.user_id == current_user.id,
+                LessonProgress.is_completed == True,
+                LessonProgress.lesson_id.in_([lesson.id for lesson in lessons]),
+            )
+        )
+        completed_ids = set(progress_result.scalars().all())
+
+    lessons_by_module: dict = {}
+    for lesson in lessons:
+        lessons_by_module.setdefault(lesson.module_id, []).append(lesson)
+    modules_by_course: dict = {}
+    for module in modules:
+        modules_by_course.setdefault(module.course_id, []).append(module)
+
+    total_chapters = 0
+    chapters_done = 0
+    total_lessons = 0
+    lessons_done = 0
+    subjects: list[SubjectPace] = []
+    remaining_modules: list[tuple[Course, Module, list]] = []
+
+    for course in courses:
+        course_modules = modules_by_course.get(course.id, [])
+        s_chapters = len(course_modules)
+        s_chapters_done = 0
+        s_lessons = 0
+        s_done = 0
+        for module in course_modules:
+            module_lessons = lessons_by_module.get(module.id, [])
+            remaining = [lesson for lesson in module_lessons if lesson.id not in completed_ids]
+            s_lessons += len(module_lessons)
+            s_done += len(module_lessons) - len(remaining)
+            if module_lessons and not remaining:
+                s_chapters_done += 1
+            elif module_lessons:
+                remaining_modules.append((course, module, remaining))
+        total_chapters += s_chapters
+        chapters_done += s_chapters_done
+        total_lessons += s_lessons
+        lessons_done += s_done
+        subjects.append(
+            SubjectPace(
+                course_title=course.title,
+                course_slug=course.slug,
+                chapter_count=s_chapters,
+                chapters_done=s_chapters_done,
+                lesson_count=s_lessons,
+                lessons_done=s_done,
+            )
+        )
+
+    remaining_lessons = max(0, total_lessons - lessons_done)
+    lessons_per_week = math.ceil(remaining_lessons / weeks_left) if remaining_lessons else 0
+    lessons_per_day = math.ceil(remaining_lessons / days_left) if remaining_lessons and days_left else 0
+
+    this_week_chapters: list[PaceChapter] = []
+    budget = lessons_per_week
+    for course, module, remaining in remaining_modules:
+        if budget <= 0:
+            break
+        take = min(len(remaining), budget)
+        this_week_chapters.append(
+            PaceChapter(
+                course_title=course.title,
+                course_slug=course.slug,
+                module_title=module.title,
+                lesson_slug=remaining[0].slug,
+                lessons_this_week=take,
+                remaining_lessons=len(remaining),
+            )
+        )
+        budget -= take
+
+    return ExamPaceResponse(
+        exam_date=EXAM_START_DATE,
+        days_left=days_left,
+        weeks_left=weeks_left,
+        total_chapters=total_chapters,
+        chapters_done=chapters_done,
+        total_lessons=total_lessons,
+        lessons_done=lessons_done,
+        lessons_per_week=lessons_per_week,
+        lessons_per_day=lessons_per_day,
+        this_week_lessons=sum(chapter.lessons_this_week for chapter in this_week_chapters),
+        this_week_chapters=this_week_chapters,
+        subjects=subjects,
+    )
 
 
 # -- Enrollments --

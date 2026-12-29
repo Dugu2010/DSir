@@ -94,9 +94,15 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Plus Jakarta Sans", "system-ui", "-apple-system", "sans-serif"],
-        display: ["var(--font-display)", "Fraunces", "Georgia", "serif"],
-        mono: ["var(--font-mono)", "JetBrains Mono", "Fira Code", "monospace"],
+        sans: [
+          "var(--font-sans)", "Plus Jakarta Sans", "system-ui", "-apple-system",
+          "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "sans-serif",
+        ],
+        display: ["var(--font-display)", "Fraunces", "Georgia", "Times New Roman", "serif"],
+        mono: [
+          "var(--font-mono)", "JetBrains Mono", "Fira Code",
+          "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", "monospace",
+        ],
       },
       fontSize: {
         "2xs": ["0.625rem", { lineHeight: "0.875rem" }],
