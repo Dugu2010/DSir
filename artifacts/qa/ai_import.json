@@ -20,17 +20,17 @@
     {
       "step": "API: 60-page PDF previews in local mode without timing out",
       "ok": true,
-      "detail": "status=200 secs=0.85 text=14766"
+      "detail": "status=200 secs=0.90 text=14766"
     },
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "f14e79b7-b56a-4887-80d6-0a83beeff274"
+      "detail": "a02f3567-d6f4-4e46-8d8a-7897bfe98b2d"
     },
     {
       "step": "API: 60-page PDF imports at once, mode local, status done, no exercises",
       "ok": true,
-      "detail": "status=200 secs=0.06 modules=10 done=True lessons=50"
+      "detail": "status=200 secs=0.07 modules=10 done=True lessons=50"
     },
     {
       "step": "API: empty file is rejected with a friendly message",
@@ -105,7 +105,7 @@
     {
       "step": "[dark/desktop] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound"
+      "detail": "href=/courses/qa-only-light-and-sound-001f07"
     },
     {
       "step": "[dark/desktop] done step: no horizontal overflow",
@@ -115,7 +115,7 @@
     {
       "step": "[dark/desktop] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound"
+      "detail": "/courses/qa-only-light-and-sound-001f07"
     },
     {
       "step": "[dark/desktop] course page: no horizontal overflow",
@@ -155,7 +155,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "c090b484-9a8b-4e4c-92a5-39b5dd9b45f8"
+      "detail": "b3369d10-770a-4ae3-8b2b-b2356b3438fe"
     },
     {
       "step": "[dark/desktop] QA course retired after the checks",
@@ -225,7 +225,7 @@
     {
       "step": "[dark/tablet] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-5bedd0"
+      "detail": "href=/courses/qa-only-light-and-sound-dbe1ba"
     },
     {
       "step": "[dark/tablet] done step: no horizontal overflow",
@@ -235,7 +235,7 @@
     {
       "step": "[dark/tablet] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-5bedd0"
+      "detail": "/courses/qa-only-light-and-sound-dbe1ba"
     },
     {
       "step": "[dark/tablet] course page: no horizontal overflow",
@@ -275,7 +275,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "946f6430-8199-4dda-a552-cbe56a23b35f"
+      "detail": "1c6c5fe2-04a9-45e0-a67a-362c66b0bd9a"
     },
     {
       "step": "[dark/tablet] QA course retired after the checks",
@@ -345,7 +345,7 @@
     {
       "step": "[dark/mobile] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-ec143a"
+      "detail": "href=/courses/qa-only-light-and-sound-e58467"
     },
     {
       "step": "[dark/mobile] done step: no horizontal overflow",
@@ -355,7 +355,7 @@
     {
       "step": "[dark/mobile] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-ec143a"
+      "detail": "/courses/qa-only-light-and-sound-e58467"
     },
     {
       "step": "[dark/mobile] course page: no horizontal overflow",
@@ -395,7 +395,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "2a68e903-f4ba-42dd-b04a-0051d91213c5"
+      "detail": "2dac4896-8162-4e26-bb99-d2b6c43367b2"
     },
     {
       "step": "[dark/mobile] QA course retired after the checks",
@@ -465,7 +465,7 @@
     {
       "step": "[light/desktop] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-144b7f"
+      "detail": "href=/courses/qa-only-light-and-sound-f391f1"
     },
     {
       "step": "[light/desktop] done step: no horizontal overflow",
@@ -475,7 +475,7 @@
     {
       "step": "[light/desktop] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-144b7f"
+      "detail": "/courses/qa-only-light-and-sound-f391f1"
     },
     {
       "step": "[light/desktop] course page: no horizontal overflow",
@@ -515,7 +515,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "e9d3ddb1-e752-4893-9e99-7153e2c6fbc0"
+      "detail": "c58c751f-ae91-450a-997b-4df841d91d89"
     },
     {
       "step": "[light/desktop] QA course retired after the checks",
@@ -585,7 +585,7 @@
     {
       "step": "[light/tablet] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-a783c0"
+      "detail": "href=/courses/qa-only-light-and-sound-623fc6"
     },
     {
       "step": "[light/tablet] done step: no horizontal overflow",
@@ -595,7 +595,7 @@
     {
       "step": "[light/tablet] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-a783c0"
+      "detail": "/courses/qa-only-light-and-sound-623fc6"
     },
     {
       "step": "[light/tablet] course page: no horizontal overflow",
@@ -635,7 +635,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "2b6efdc2-5d89-4db7-b9b1-538184554f62"
+      "detail": "be848b94-6798-40b9-8c8c-0d238e9dd3f1"
     },
     {
       "step": "[light/tablet] QA course retired after the checks",
@@ -705,7 +705,7 @@
     {
       "step": "[light/mobile] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-464e89"
+      "detail": "href=/courses/qa-only-light-and-sound-44aed8"
     },
     {
       "step": "[light/mobile] done step: no horizontal overflow",
@@ -715,7 +715,7 @@
     {
       "step": "[light/mobile] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-464e89"
+      "detail": "/courses/qa-only-light-and-sound-44aed8"
     },
     {
       "step": "[light/mobile] course page: no horizontal overflow",
@@ -755,7 +755,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "f65b4ca6-e3d6-41c7-92b6-2cac8b8379cf"
+      "detail": "f574b383-d647-46b6-946f-1ff011d6dd44"
     },
     {
       "step": "[light/mobile] QA course retired after the checks",

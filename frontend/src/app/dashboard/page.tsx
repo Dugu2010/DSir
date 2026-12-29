@@ -372,6 +372,94 @@ export default function TodayPage() {
         );
       })()}
 
+      {/* ── The one next thing to do ─────────────────────────────────── */}
+      {pace && pace.total_chapters > 0 && (
+        <section
+          aria-labelledby="do-this-now"
+          data-testid="do-this-now"
+          className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-tertiary">
+                <Target className="h-3.5 w-3.5 text-coral-700 dark:text-coral-400" aria-hidden="true" /> Do this now
+              </p>
+              {pace.next_lesson ? (
+                <>
+                  <h2
+                    id="do-this-now"
+                    className="mt-1.5 font-display text-xl font-medium leading-snug tracking-tight text-ink sm:text-2xl"
+                  >
+                    {pace.next_lesson.lesson_title}
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    {pace.next_lesson.course_title} · {pace.next_lesson.module_title} · Lesson{" "}
+                    {pace.next_lesson.lesson_number} of {pace.next_lesson.lessons_in_chapter}
+                  </p>
+                  {(() => {
+                    const next = pace.next_lesson!;
+                    const covers = [next.description, ...(next.objectives || [])]
+                      .map((item) => (item || "").trim())
+                      .filter(Boolean);
+                    if (covers.length === 0) return null;
+                    return (
+                      <div className="mt-3">
+                        <p className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-tertiary">
+                          What it covers
+                        </p>
+                        <ul className="mt-1.5 space-y-1 text-sm leading-relaxed text-ink-secondary">
+                          {covers.slice(0, 3).map((item, i) => (
+                            <li key={i} className="flex gap-2">
+                              <span aria-hidden="true" className="mt-[7px] h-1 w-1 flex-shrink-0 rounded-full bg-coral-500" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })()}
+                </>
+              ) : (
+                <>
+                  <h2
+                    id="do-this-now"
+                    className="mt-1.5 font-display text-xl font-medium leading-snug tracking-tight text-ink sm:text-2xl"
+                  >
+                    Every chapter is done. Next: revise and practise.
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    Use flashcards or a mock exam to keep everything fresh until exam day.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link
+                      href="/revision"
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+                    >
+                      Revise with flashcards <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <Link
+                      href="/exams"
+                      className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium text-ink transition-colors hover:border-coral-300 dark:hover:border-coral-500/40"
+                    >
+                      Take a mock exam
+                    </Link>
+                  </div>
+                </>
+              )}
+            </div>
+            {pace.next_lesson && (
+              <Link
+                href={`/courses/${pace.next_lesson.course_slug}/learn?lesson=${pace.next_lesson.lesson_slug}`}
+                data-testid="do-this-now-start"
+                className="inline-flex h-11 flex-shrink-0 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-white transition-colors hover:bg-coral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-500"
+              >
+                Start <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* ── Plan ───────────────────────────────────────────────────── */}
         <div className="min-w-0 space-y-6">

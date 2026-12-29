@@ -1,21 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useAuth } from "@/lib/auth";
-import { auth as authApi } from "@/lib/api";
+import { auth as authApi, users as usersApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
-import { Bell, Palette, Shield, Check, LogOut } from "lucide-react";
+import { Bell, CalendarDays, Palette, Shield, Check, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
+const DEFAULT_EXAM_DATE = "2027-02-14";
+
 export default function SettingsPage() {
-  const { logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const { theme, setTheme } = useTheme();
+  const queryClient = useQueryClient();
+  const savedExamDate = user?.exam_date ?? null;
+  const [examDate, setExamDate] = useState(DEFAULT_EXAM_DATE);
+  const [savingExamDate, setSavingExamDate] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
+
+  useEffect(() => {
+    setExamDate(savedExamDate ?? DEFAULT_EXAM_DATE);
+  }, [savedExamDate]);
+
+  const saveExamDate = async (value: string | null) => {
+    if (value !== null && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      toast.error("Pick a valid exam date.");
+      return;
+    }
+    setSavingExamDate(true);
+    try {
+      await usersApi.updateProfile({ exam_date: value });
+      await refreshUser();
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["exam-pace"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+      ]);
+      toast.success(value ? "Exam date saved." : "Exam date reset to 14 February 2027.");
+    } catch (err: any) {
+      toast.error(err?.detail || err?.message || "Could not save the exam date.");
+    } finally {
+      setSavingExamDate(false);
+    }
+  };
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
@@ -49,7 +81,7 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title="Settings" description="Change how DSir looks, how you sign in, and your session on this device." />
+      <PageHeader title="Settings" description="Change how DSir looks, your exam date, how you sign in, and your session on this device." />
 
       <Card padding="md">
         <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
@@ -75,6 +107,48 @@ export default function SettingsPage() {
             </button>
           ))}
         </div>
+      </Card>
+
+      <Card padding="md">
+        <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+          <CalendarDays className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" /> Exam date
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary">
+          The countdown and weekly pace on Today use the date of your first CBSE Class 11 paper. The default is 14 February 2027.
+        </p>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
+          <div className="w-full max-w-[220px]">
+            <Input
+              label="First exam date"
+              type="date"
+              value={examDate}
+              min="2026-12-30"
+              max="2029-12-31"
+              onChange={(e) => setExamDate(e.target.value)}
+              data-testid="exam-date-input"
+            />
+          </div>
+          <Button
+            onClick={() => saveExamDate(examDate)}
+            loading={savingExamDate}
+            data-testid="exam-date-save"
+          >
+            Save exam date
+          </Button>
+          {savedExamDate && savedExamDate !== DEFAULT_EXAM_DATE && (
+            <Button
+              variant="ghost"
+              onClick={() => saveExamDate(null)}
+              loading={savingExamDate}
+              data-testid="exam-date-reset"
+            >
+              Use 14 Feb 2027
+            </Button>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-ink-tertiary" data-testid="exam-date-status">
+          {savedExamDate ? `Saved on your account: ${savedExamDate}` : "Using the default date: 14 February 2027"}
+        </p>
       </Card>
 
       <Card padding="md">

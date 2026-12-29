@@ -103,7 +103,7 @@
     {
       "step": "[desktop] today: contrast audit (text AA)",
       "ok": true,
-      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+      "detail": "all visible text meets AA; 5 brand-fill notes (white on coral)"
     },
     {
       "step": "[desktop] courses: status 200",
@@ -423,7 +423,7 @@
     {
       "step": "[tablet] today: contrast audit (text AA)",
       "ok": true,
-      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+      "detail": "all visible text meets AA; 5 brand-fill notes (white on coral)"
     },
     {
       "step": "[tablet] courses: status 200",
@@ -713,7 +713,7 @@
     {
       "step": "[mobile] today: contrast audit (text AA)",
       "ok": true,
-      "detail": "all visible text meets AA; 4 brand-fill notes (white on coral)"
+      "detail": "all visible text meets AA; 5 brand-fill notes (white on coral)"
     },
     {
       "step": "[mobile] courses: status 200",
@@ -1024,6 +1024,17 @@
         "bg": "rgb(249,87,56)",
         "tag": "SPAN",
         "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
+      },
+      {
+        "t": "Start",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-11 flex-shrink-0 items-center gap-2 rounded-full bg-cora"
       },
       {
         "t": "Start studying",
@@ -1533,6 +1544,17 @@
         "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
       },
       {
+        "t": "Start",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-11 flex-shrink-0 items-center gap-2 rounded-full bg-cora"
+      },
+      {
         "t": "Start studying",
         "ratio": 3.26,
         "need": 4.5,
@@ -1948,6 +1970,17 @@
         "cls": "absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-cent"
       },
       {
+        "t": "Start",
+        "ratio": 3.26,
+        "need": 4.5,
+        "size": 14,
+        "weight": 500,
+        "color": "rgb(255, 255, 255)",
+        "bg": "rgb(249,87,56)",
+        "tag": "A",
+        "cls": "inline-flex h-11 flex-shrink-0 items-center gap-2 rounded-full bg-cora"
+      },
+      {
         "t": "Start studying",
         "ratio": 3.26,
         "need": 4.5,
@@ -2302,5 +2335,5 @@
     ]
   },
   "contrast_other": 0,
-  "contrast_brand": 117
+  "contrast_brand": 120
 }

@@ -9,6 +9,8 @@ export interface User {
   bio: string | null;
   role: "student" | "teacher" | "admin" | "superadmin";
   email_verified: boolean;
+  /** Saved first exam date (YYYY-MM-DD); null means the default, 14 February 2027. */
+  exam_date?: string | null;
   last_login_at: string | null;
   created_at: string;
 }
@@ -71,6 +73,18 @@ export interface SubjectPace {
   lessons_done: number;
 }
 
+export interface PaceNextLesson {
+  course_title: string;
+  course_slug: string;
+  module_title: string;
+  lesson_title: string;
+  lesson_slug: string;
+  description: string | null;
+  objectives: string[];
+  lesson_number: number;
+  lessons_in_chapter: number;
+}
+
 export interface ExamPace {
   exam_date: string;
   days_left: number;
@@ -83,6 +97,7 @@ export interface ExamPace {
   lessons_per_day: number;
   this_week_lessons: number;
   this_week_chapters: PaceChapter[];
+  next_lesson: PaceNextLesson | null;
   subjects: SubjectPace[];
 }
 
@@ -291,7 +306,15 @@ export interface AIMessage {
   id: string;
   role: string;
   content: string;
+  /** Where an assistant answer came from: "local" (course notes) or "ai". */
+  mode?: "local" | "ai" | null;
   created_at: string;
+}
+
+export interface AIMode {
+  mode: "local" | "ai";
+  label: string;
+  reason: string;
 }
 
 export interface Notification {

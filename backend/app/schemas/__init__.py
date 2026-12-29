@@ -77,6 +77,7 @@ class UserResponse(BaseModel):
     bio: Optional[str]
     role: str
     email_verified: bool
+    exam_date: Optional[date] = None
     last_login_at: Optional[datetime]
     created_at: datetime
 
@@ -88,6 +89,8 @@ class UserProfileUpdate(BaseModel):
     display_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     bio: Optional[str] = Field(default=None, max_length=500)
     username: Optional[str] = Field(default=None, min_length=3, max_length=50)
+    # Send null to go back to the default exam date (14 February 2027).
+    exam_date: Optional[date] = None
 
 
 class UserPreferences(BaseModel):
@@ -727,6 +730,18 @@ class SubjectPace(BaseModel):
     lessons_done: int
 
 
+class PaceNextLesson(BaseModel):
+    course_title: str
+    course_slug: str
+    module_title: str
+    lesson_title: str
+    lesson_slug: str
+    description: Optional[str] = None
+    objectives: list[str] = []
+    lesson_number: int = 1
+    lessons_in_chapter: int = 1
+
+
 class ExamPaceResponse(BaseModel):
     exam_date: date
     days_left: int
@@ -739,6 +754,7 @@ class ExamPaceResponse(BaseModel):
     lessons_per_day: int
     this_week_lessons: int
     this_week_chapters: list[PaceChapter]
+    next_lesson: Optional[PaceNextLesson] = None
     subjects: list[SubjectPace]
 
 
@@ -772,10 +788,17 @@ class AIMessageResponse(BaseModel):
     role: str
     content: str
     tokens_used: Optional[int]
+    mode: Optional[str] = None
     created_at: datetime
 
     class Config:
         from_attributes = True
+
+
+class AIModeResponse(BaseModel):
+    mode: str
+    label: str
+    reason: str
 
 
 # ── Notifications ───────────────────────────────────────────────

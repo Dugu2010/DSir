@@ -253,6 +253,7 @@ export const revision = {
 // AI
 
 export const ai = {
+  getMode: () => request<import("./types").AIMode>("/api/v1/ai/mode"),
   getConversations: () => request<import("./types").AIConversation[]>("/api/v1/ai/conversations"),
   createConversation: (data: { assistant_type: string; title?: string }) =>
     request<import("./types").AIConversation>("/api/v1/ai/conversations", { method: "POST", body: data }),

@@ -18,7 +18,7 @@ from app.schemas import (
     NotificationResponse, AchievementResponse, CertificateResponse,
     FlashcardResponse, DashboardResponse, CourseListItem,
     DailyGoalUpdate, KnowledgeItemResponse,
-    ExamPaceResponse, PaceChapter, SubjectPace,
+    ExamPaceResponse, PaceChapter, PaceNextLesson, SubjectPace,
 )
 from app.utils.deps import get_current_active_user, require_admin
 from app.utils.security import hash_password, verify_password
@@ -28,6 +28,7 @@ from app.content.curricula import CURRICULA
 import json
 import math
 from datetime import datetime, date, timezone, timedelta
+from typing import Optional
 from uuid import UUID, uuid4
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -67,6 +68,15 @@ async def update_profile(
         if existing.scalar_one_or_none():
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Username already taken")
         current_user.username = data.username
+    # "exam_date" in model_fields_set lets the learner clear the date with null
+    # and go back to the default.
+    if "exam_date" in data.model_fields_set:
+        if data.exam_date is not None and not (MIN_EXAM_DATE <= data.exam_date <= MAX_EXAM_DATE):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Exam date must be between 30 December 2026 and 31 December 2029.",
+            )
+        current_user.exam_date = data.exam_date
 
     current_user.updated_at = datetime.now(timezone.utc)
     await db.flush()
@@ -345,6 +355,9 @@ async def get_dashboard(current_user: User = Depends(get_current_active_user), d
 
 # CBSE Class 11 board exams for the 2026-27 session start on this date.
 EXAM_START_DATE = date(2027, 2, 14)
+# Accepted range for a saved exam date (the default is EXAM_START_DATE).
+MIN_EXAM_DATE = date(2026, 12, 30)
+MAX_EXAM_DATE = date(2029, 12, 31)
 # CBSE exam dates are India Standard Time; count the day in IST so the number
 # changes at midnight in India, not at midnight UTC.
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -363,7 +376,8 @@ async def get_exam_pace(
 ):
     """Days to the first paper and a weekly pace that covers every chapter."""
     today = datetime.now(IST).date()
-    days_left = max(0, (EXAM_START_DATE - today).days)
+    exam_date = current_user.exam_date or EXAM_START_DATE
+    days_left = max(0, (exam_date - today).days)
     weeks_left = max(1, math.ceil(days_left / 7)) if days_left > 0 else 1
 
     courses_result = await db.execute(
@@ -476,8 +490,25 @@ async def get_exam_pace(
         )
         budget -= take
 
+    next_lesson: Optional[PaceNextLesson] = None
+    if remaining_modules:
+        next_course, next_module, next_remaining = remaining_modules[0]
+        first = next_remaining[0]
+        chapter_lessons = lessons_by_module.get(next_module.id, [])
+        next_lesson = PaceNextLesson(
+            course_title=next_course.title,
+            course_slug=next_course.slug,
+            module_title=next_module.title,
+            lesson_title=first.title,
+            lesson_slug=first.slug,
+            description=first.description,
+            objectives=[str(obj) for obj in (first.learning_objectives or [])][:3],
+            lesson_number=len(chapter_lessons) - len(next_remaining) + 1,
+            lessons_in_chapter=len(chapter_lessons),
+        )
+
     return ExamPaceResponse(
-        exam_date=EXAM_START_DATE,
+        exam_date=exam_date,
         days_left=days_left,
         weeks_left=weeks_left,
         total_chapters=total_chapters,
@@ -488,6 +519,7 @@ async def get_exam_pace(
         lessons_per_day=lessons_per_day,
         this_week_lessons=sum(chapter.lessons_this_week for chapter in this_week_chapters),
         this_week_chapters=this_week_chapters,
+        next_lesson=next_lesson,
         subjects=subjects,
     )
 

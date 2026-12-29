@@ -2,12 +2,17 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.database import get_db
-from app.models import AIConversation, AIMessage
+from app.models import (
+    AIConversation, AIMessage, Course, Module, Lesson, Exercise, ContentStatus,
+    RevisionSheet,
+)
 from app.schemas import (
     AIConversationCreate, AIConversationResponse,
-    AIMessageCreate, AIMessageResponse,
+    AIMessageCreate, AIMessageResponse, AIModeResponse,
     PaginatedResponse,
 )
+from app.services.ai_content import ai_provider_available
+from app.services.local_tutor import answer_from_notes
 from app.utils.deps import get_current_active_user
 from app.models import User
 from app.config import get_settings
@@ -20,6 +25,148 @@ import structlog
 settings = get_settings()
 logger = structlog.get_logger()
 router = APIRouter(prefix="/ai", tags=["AI"])
+
+
+TUTOR_LOCAL_REASON = (
+    "No AI key is set, so answers are built from your course notes with rules "
+    "and search. No network call is made."
+)
+
+
+def tutor_mode() -> tuple[str, str]:
+    """Return (mode, reason) for AI Tutor: local notes mode unless a key is set."""
+    if ai_provider_available():
+        return "ai", "An AI provider key is set, so answers come from the AI provider."
+    return "local", TUTOR_LOCAL_REASON
+
+
+@router.get("/mode", response_model=AIModeResponse)
+async def get_tutor_mode():
+    """Tell the chat page whether answers come from the course notes or an AI provider."""
+    mode, reason = tutor_mode()
+    return AIModeResponse(
+        mode=mode,
+        label="From your course notes" if mode == "local" else "AI",
+        reason=reason,
+    )
+
+
+async def _load_tutor_notes(db: AsyncSession) -> tuple[list[dict], list[dict]]:
+    """Load published courses, lessons, exercises and revision sheets once."""
+    courses = list(
+        (
+            await db.execute(
+                select(Course)
+                .where(Course.status == ContentStatus.PUBLISHED, Course.deleted_at.is_(None))
+                .order_by(Course.title.asc())
+            )
+        ).scalars().all()
+    )
+    if not courses:
+        return [], []
+    course_by_id = {course.id: course for course in courses}
+    course_ids = list(course_by_id)
+
+    modules = list(
+        (
+            await db.execute(
+                select(Module)
+                .where(Module.course_id.in_(course_ids), Module.deleted_at.is_(None))
+                .order_by(Module.display_order.asc())
+            )
+        ).scalars().all()
+    )
+    module_by_id = {module.id: module for module in modules}
+
+    lessons: list = []
+    if module_by_id:
+        lessons = list(
+            (
+                await db.execute(
+                    select(Lesson)
+                    .where(
+                        Lesson.module_id.in_(list(module_by_id)),
+                        Lesson.status == ContentStatus.PUBLISHED,
+                        Lesson.deleted_at.is_(None),
+                    )
+                    .order_by(Lesson.display_order.asc())
+                )
+            ).scalars().all()
+        )
+
+    exercises_by_lesson: dict = {}
+    module_by_lesson = {lesson.id: lesson.module_id for lesson in lessons}
+    exercises_by_module: dict = {}
+    if lessons:
+        exercises = list(
+            (
+                await db.execute(
+                    select(Exercise)
+                    .where(Exercise.lesson_id.in_([lesson.id for lesson in lessons]), Exercise.deleted_at.is_(None))
+                    .order_by(Exercise.display_order.asc())
+                )
+            ).scalars().all()
+        )
+        for exercise in exercises:
+            item = {"id": str(exercise.id), "title": exercise.title}
+            exercises_by_lesson.setdefault(exercise.lesson_id, []).append(item)
+            exercises_by_module.setdefault(module_by_lesson.get(exercise.lesson_id), []).append(item)
+
+    lesson_notes: list[dict] = []
+    for lesson in lessons:
+        module = module_by_id.get(lesson.module_id)
+        course = course_by_id.get(module.course_id) if module else None
+        if not module or not course:
+            continue
+        lesson_notes.append(
+            {
+                "title": lesson.title,
+                "lesson_slug": lesson.slug,
+                "description": lesson.description,
+                "content_markdown": lesson.content_markdown,
+                "content": lesson.content,
+                "learning_objectives": list(lesson.learning_objectives or []),
+                "tags": list(lesson.skill_tags or []),
+                "module_title": module.title,
+                "course_title": course.title,
+                "course_slug": course.slug,
+                "exercises": exercises_by_lesson.get(lesson.id, []),
+                "module_exercises": exercises_by_module.get(lesson.module_id, []),
+            }
+        )
+
+    sheets = list(
+        (
+            await db.execute(
+                select(RevisionSheet).where(RevisionSheet.course_id.in_(course_ids))
+            )
+        ).scalars().all()
+    )
+    sheet_notes: list[dict] = []
+    for sheet in sheets:
+        module = module_by_id.get(sheet.module_id)
+        course = course_by_id.get(sheet.course_id)
+        if not course:
+            continue
+        module_lessons = [
+            {"title": lesson.title, "slug": lesson.slug}
+            for lesson in lessons
+            if lesson.module_id == sheet.module_id
+        ]
+        sheet_notes.append(
+            {
+                "title": sheet.title,
+                "summary": sheet.summary,
+                "sections": sheet.sections or [],
+                "tags": list(sheet.tags or []),
+                "module_title": module.title if module else "",
+                "course_title": course.title,
+                "course_slug": course.slug,
+                "module_lessons": module_lessons,
+                "module_exercises": exercises_by_module.get(sheet.module_id, []),
+            }
+        )
+    return lesson_notes, sheet_notes
 
 
 # ── Conversations ───────────────────────────────────────────────
@@ -66,7 +213,8 @@ async def create_conversation(
         context_data=data.context_data,
     )
     db.add(conv)
-    await db.flush()
+    await db.commit()
+    await db.refresh(conv)
     return conv
 
 
@@ -136,14 +284,26 @@ async def send_message(
         messages.append({"role": msg.role, "content": msg.content})
     messages.append({"role": "user", "content": data.content})
 
-    # Call AI provider
-    ai_response_text = await _call_ai_provider(messages)
+    # An AI key is used when one is set. With no key (or a failed provider),
+    # the answer is built from the course notes with rules and search.
+    mode, _reason = tutor_mode()
+    ai_response_text: Optional[str] = None
+    if mode == "ai":
+        ai_response_text = await _call_ai_provider(messages)
+    if ai_response_text:
+        answer_mode = "ai"
+    else:
+        lesson_notes, sheet_notes = await _load_tutor_notes(db)
+        answer = answer_from_notes(data.content, lesson_notes, sheet_notes)
+        ai_response_text = answer.text
+        answer_mode = "local"
 
     assistant_msg = AIMessage(
         conversation_id=conv_id,
         role="assistant",
         content=ai_response_text,
         tokens_used=len(ai_response_text.split()) if ai_response_text else 0,
+        mode=answer_mode,
     )
     db.add(assistant_msg)
     conv.updated_at = datetime.now(timezone.utc)
@@ -152,7 +312,8 @@ async def send_message(
     if not conv.title:
         conv.title = data.content[:80] + ("..." if len(data.content) > 80 else "")
 
-    await db.flush()
+    await db.commit()
+    await db.refresh(assistant_msg)
     return assistant_msg
 
 
@@ -160,11 +321,11 @@ async def send_message(
 # AI PROVIDER ROUTING
 # ═══════════════════════════════════════════════════════════════
 
-async def _call_ai_provider(messages: list[dict]) -> str:
+async def _call_ai_provider(messages: list[dict]) -> Optional[str]:
     """Call the configured AI provider with automatic fallback to other
     configured providers. Supports Gemini, OpenAI-compatible (incl. NVIDIA),
-    and Anthropic. Returns a graceful fallback message only when no provider
-    is configured or every configured provider fails."""
+    and Anthropic. Returns None when no provider is configured or every
+    configured provider fails, so the caller can answer from the course notes."""
     provider = settings.AI_DEFAULT_PROVIDER.lower()
 
     # Ordered candidates: the configured default provider first, then any
@@ -209,7 +370,7 @@ async def _call_ai_provider(messages: list[dict]) -> str:
         has_anthropic=bool(settings.ANTHROPIC_API_KEY),
         has_base_url=bool(settings.AI_OPENAI_BASE_URL),
     )
-    return _get_fallback_response(messages[-1]["content"])
+    return None
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -441,4 +602,5 @@ async def delete_conversation(
     if not conv:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Conversation not found")
     conv.is_archived = True
+    await db.commit()
     return {"detail": "Conversation archived"}

@@ -1,5 +1,5 @@
 {
-  "email": "qa.journey.1798574041@example.com",
+  "email": "qa.journey.1798580167@example.com",
   "steps": [
     {
       "step": "signup",
@@ -44,7 +44,7 @@
     {
       "step": "AI tutor reply",
       "ok": true,
-      "detail": "e learned in the practice hub, with worked solutions. | 3. Revise with flashcards \u2014 Use the revision system and quick-revision sheets to reinforce key concepts. | 4. Ask a classmate or teacher \u2014 Post the question in the class feed or send a message. |  | Once the AI service is connected, ask your question again for a full explanation. |  | The tutor can make mistakes. Check important facts with yo"
+      "detail": "UF: Karta and coparceners. Cooperative: one member, one vote, service motive. Company: separate legal person, limited liability, perpetual succession, private 2-200 members, public 7 and above. |  | Read and practise | Lesson: Forms of Business Organisation Compared | Practice: Partner's share of profit |  | From your course notes |  | Answers come from your course notes. Check important facts wit"
     },
     {
       "step": "dashboard shows learner state",

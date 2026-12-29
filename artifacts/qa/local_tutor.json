@@ -1,0 +1,1001 @@
+{
+  "passed": 196,
+  "total": 196,
+  "bad": [],
+  "results": [
+    {
+      "step": "api mode endpoint is local",
+      "ok": true,
+      "detail": "{\"mode\": \"local\", \"label\": \"From your course notes\", \"reason\": \"No AI key is set, so answers are built from your course notes with rules and search. No network call is made.\"}"
+    },
+    {
+      "step": "api mode reason mentions no network call",
+      "ok": true,
+      "detail": "No AI key is set, so answers are built from your course notes with rules and search. No network call is made."
+    },
+    {
+      "step": "api answer: what is a trial balance",
+      "ok": true,
+      "detail": "mode=local missing=[] len=1417"
+    },
+    {
+      "step": "api answer: explain accounting equation",
+      "ok": true,
+      "detail": "mode=local missing=[] len=942"
+    },
+    {
+      "step": "api answer: difference between capital and revenue expenditure",
+      "ok": true,
+      "detail": "mode=local missing=[] len=975"
+    },
+    {
+      "step": "api answer: what is elasticity of demand",
+      "ok": true,
+      "detail": "mode=local missing=[] len=861"
+    },
+    {
+      "step": "api answer: how do I write a business letter",
+      "ok": true,
+      "detail": "mode=local missing=[] len=1156"
+    },
+    {
+      "step": "api answer: what is a loop in Python",
+      "ok": true,
+      "detail": "mode=local missing=[] len=956"
+    },
+    {
+      "step": "api off-topic says it is not in the notes",
+      "ok": true,
+      "detail": "I could not find this in your course notes, so I will not guess.  Ask about a chapter from your courses, for example: \"What is a trial balance?\" [Browse your co"
+    },
+    {
+      "step": "api stores the local mode on the message",
+      "ok": true,
+      "detail": "['local']"
+    },
+    {
+      "step": "desktop/dark: empty chat shows local mode note",
+      "ok": true,
+      "detail": "Local mode: answers come from your course notes"
+    },
+    {
+      "step": "desktop/dark: starters are real questions",
+      "ok": true,
+      "detail": "What is a trial balance?"
+    },
+    {
+      "step": "desktop/dark: empty chat page does not scroll",
+      "ok": true,
+      "detail": "900/900 1440/1440"
+    },
+    {
+      "step": "desktop/dark: answer badge says From your course notes",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "desktop/dark: trial balance answer has definition and format",
+      "ok": true,
+      "detail": "What is a trial balance? |  | Preparing a Trial Balance | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Trial Balance and Rectific"
+    },
+    {
+      "step": "desktop/dark: answer links to lesson and practice",
+      "ok": true,
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/e4543d92-ca1b-4f70-a270-bbfe7fdc5540', '/practice/d9b40edf-3ee2-4143-b2ce-49daf967cbda']"
+    },
+    {
+      "step": "desktop/dark trial-balance: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/dark trial-balance: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/dark trial-balance: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/dark trial-balance: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/dark trial-balance: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=909 client=493"
+    },
+    {
+      "step": "desktop/dark: message list scrolls to top and bottom",
+      "ok": true,
+      "detail": "top=0 end=True"
+    },
+    {
+      "step": "desktop/dark: business letter answer gives the format",
+      "ok": true,
+      "detail": "h and Debate | Practice: Classified advertisement: the right heading | Practice: Classified advertisement: limit and details | Revision sheets |  | From your course notes"
+    },
+    {
+      "step": "desktop/dark business-letter: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/dark business-letter: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/dark business-letter: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/dark business-letter: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/dark business-letter: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=835 client=493"
+    },
+    {
+      "step": "desktop/dark: off-topic says not in notes and keeps the local badge",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "desktop/dark off-topic: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/dark off-topic: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/dark off-topic: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/dark off-topic: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/dark off-topic: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=493 client=493"
+    },
+    {
+      "step": "desktop/dark: empty conversation shows the prompt",
+      "ok": true,
+      "detail": "Ask your first question below."
+    },
+    {
+      "step": "desktop/dark empty-conversation: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/dark empty-conversation: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/dark empty-conversation: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/dark empty-conversation: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/dark empty-conversation: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=493 client=493"
+    },
+    {
+      "step": "desktop/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "desktop/light: empty chat shows local mode note",
+      "ok": true,
+      "detail": "Local mode: answers come from your course notes"
+    },
+    {
+      "step": "desktop/light: starters are real questions",
+      "ok": true,
+      "detail": "What is a trial balance?"
+    },
+    {
+      "step": "desktop/light: empty chat page does not scroll",
+      "ok": true,
+      "detail": "900/900 1440/1440"
+    },
+    {
+      "step": "desktop/light: answer badge says From your course notes",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "desktop/light: trial balance answer has definition and format",
+      "ok": true,
+      "detail": "What is a trial balance? |  | Preparing a Trial Balance | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Trial Balance and Rectific"
+    },
+    {
+      "step": "desktop/light: answer links to lesson and practice",
+      "ok": true,
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/e4543d92-ca1b-4f70-a270-bbfe7fdc5540', '/practice/d9b40edf-3ee2-4143-b2ce-49daf967cbda']"
+    },
+    {
+      "step": "desktop/light trial-balance: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/light trial-balance: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/light trial-balance: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/light trial-balance: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/light trial-balance: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=909 client=493"
+    },
+    {
+      "step": "desktop/light: message list scrolls to top and bottom",
+      "ok": true,
+      "detail": "top=0 end=True"
+    },
+    {
+      "step": "desktop/light: business letter answer gives the format",
+      "ok": true,
+      "detail": "h and Debate | Practice: Classified advertisement: the right heading | Practice: Classified advertisement: limit and details | Revision sheets |  | From your course notes"
+    },
+    {
+      "step": "desktop/light business-letter: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/light business-letter: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/light business-letter: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/light business-letter: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/light business-letter: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=835 client=493"
+    },
+    {
+      "step": "desktop/light: off-topic says not in notes and keeps the local badge",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "desktop/light off-topic: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/light off-topic: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/light off-topic: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/light off-topic: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/light off-topic: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=493 client=493"
+    },
+    {
+      "step": "desktop/light: empty conversation shows the prompt",
+      "ok": true,
+      "detail": "Ask your first question below."
+    },
+    {
+      "step": "desktop/light empty-conversation: page does not scroll",
+      "ok": true,
+      "detail": "docH=900 winH=900"
+    },
+    {
+      "step": "desktop/light empty-conversation: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=1440 winW=1440 bubble=False"
+    },
+    {
+      "step": "desktop/light empty-conversation: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=207.75 listTop=268.75"
+    },
+    {
+      "step": "desktop/light empty-conversation: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 778.5, 'bottom': 826.5, 'left': 609, 'right': 1287}"
+    },
+    {
+      "step": "desktop/light empty-conversation: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=493 client=493"
+    },
+    {
+      "step": "desktop/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "tablet/dark: empty chat shows local mode note",
+      "ok": true,
+      "detail": "Local mode: answers come from your course notes"
+    },
+    {
+      "step": "tablet/dark: starters are real questions",
+      "ok": true,
+      "detail": "What is a trial balance?"
+    },
+    {
+      "step": "tablet/dark: empty chat page does not scroll",
+      "ok": true,
+      "detail": "1112/1112 834/834"
+    },
+    {
+      "step": "tablet/dark: answer badge says From your course notes",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "tablet/dark: trial balance answer has definition and format",
+      "ok": true,
+      "detail": "What is a trial balance? |  | Preparing a Trial Balance | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Trial Balance and Rectific"
+    },
+    {
+      "step": "tablet/dark: answer links to lesson and practice",
+      "ok": true,
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/e4543d92-ca1b-4f70-a270-bbfe7fdc5540', '/practice/d9b40edf-3ee2-4143-b2ce-49daf967cbda']"
+    },
+    {
+      "step": "tablet/dark trial-balance: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/dark trial-balance: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/dark trial-balance: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/dark trial-balance: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/dark trial-balance: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1079 client=625"
+    },
+    {
+      "step": "tablet/dark: message list scrolls to top and bottom",
+      "ok": true,
+      "detail": "top=0 end=True"
+    },
+    {
+      "step": "tablet/dark: business letter answer gives the format",
+      "ok": true,
+      "detail": "h and Debate | Practice: Classified advertisement: the right heading | Practice: Classified advertisement: limit and details | Revision sheets |  | From your course notes"
+    },
+    {
+      "step": "tablet/dark business-letter: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/dark business-letter: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/dark business-letter: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/dark business-letter: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/dark business-letter: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1055 client=625"
+    },
+    {
+      "step": "tablet/dark: off-topic says not in notes and keeps the local badge",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "tablet/dark off-topic: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/dark off-topic: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/dark off-topic: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/dark off-topic: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/dark off-topic: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=625 client=625"
+    },
+    {
+      "step": "tablet/dark: empty conversation shows the prompt",
+      "ok": true,
+      "detail": "Ask your first question below."
+    },
+    {
+      "step": "tablet/dark empty-conversation: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/dark empty-conversation: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/dark empty-conversation: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/dark empty-conversation: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/dark empty-conversation: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=625 client=625"
+    },
+    {
+      "step": "tablet/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "tablet/light: empty chat shows local mode note",
+      "ok": true,
+      "detail": "Local mode: answers come from your course notes"
+    },
+    {
+      "step": "tablet/light: starters are real questions",
+      "ok": true,
+      "detail": "What is a trial balance?"
+    },
+    {
+      "step": "tablet/light: empty chat page does not scroll",
+      "ok": true,
+      "detail": "1112/1112 834/834"
+    },
+    {
+      "step": "tablet/light: answer badge says From your course notes",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "tablet/light: trial balance answer has definition and format",
+      "ok": true,
+      "detail": "What is a trial balance? |  | Preparing a Trial Balance | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Trial Balance and Rectific"
+    },
+    {
+      "step": "tablet/light: answer links to lesson and practice",
+      "ok": true,
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/e4543d92-ca1b-4f70-a270-bbfe7fdc5540', '/practice/d9b40edf-3ee2-4143-b2ce-49daf967cbda']"
+    },
+    {
+      "step": "tablet/light trial-balance: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/light trial-balance: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/light trial-balance: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/light trial-balance: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/light trial-balance: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1079 client=625"
+    },
+    {
+      "step": "tablet/light: message list scrolls to top and bottom",
+      "ok": true,
+      "detail": "top=0 end=True"
+    },
+    {
+      "step": "tablet/light: business letter answer gives the format",
+      "ok": true,
+      "detail": "h and Debate | Practice: Classified advertisement: the right heading | Practice: Classified advertisement: limit and details | Revision sheets |  | From your course notes"
+    },
+    {
+      "step": "tablet/light business-letter: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/light business-letter: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/light business-letter: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/light business-letter: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/light business-letter: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1055 client=625"
+    },
+    {
+      "step": "tablet/light: off-topic says not in notes and keeps the local badge",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "tablet/light off-topic: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/light off-topic: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/light off-topic: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/light off-topic: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/light off-topic: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=625 client=625"
+    },
+    {
+      "step": "tablet/light: empty conversation shows the prompt",
+      "ok": true,
+      "detail": "Ask your first question below."
+    },
+    {
+      "step": "tablet/light empty-conversation: page does not scroll",
+      "ok": true,
+      "detail": "docH=1112 winH=1112"
+    },
+    {
+      "step": "tablet/light empty-conversation: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=834 winW=834 bubble=False"
+    },
+    {
+      "step": "tablet/light empty-conversation: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=239.578125 listTop=300.578125"
+    },
+    {
+      "step": "tablet/light empty-conversation: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 942.5, 'bottom': 990.5, 'left': 297, 'right': 737}"
+    },
+    {
+      "step": "tablet/light empty-conversation: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=625 client=625"
+    },
+    {
+      "step": "tablet/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/dark: empty chat shows local mode note",
+      "ok": true,
+      "detail": "Local mode: answers come from your course notes"
+    },
+    {
+      "step": "mobile/dark: starters are real questions",
+      "ok": true,
+      "detail": "What is a trial balance?"
+    },
+    {
+      "step": "mobile/dark: empty chat page does not scroll",
+      "ok": true,
+      "detail": "844/844 390/390"
+    },
+    {
+      "step": "mobile/dark: answer badge says From your course notes",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "mobile/dark: trial balance answer has definition and format",
+      "ok": true,
+      "detail": "What is a trial balance? |  | Preparing a Trial Balance | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Trial Balance and Rectific"
+    },
+    {
+      "step": "mobile/dark: answer links to lesson and practice",
+      "ok": true,
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/e4543d92-ca1b-4f70-a270-bbfe7fdc5540', '/practice/d9b40edf-3ee2-4143-b2ce-49daf967cbda']"
+    },
+    {
+      "step": "mobile/dark trial-balance: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/dark trial-balance: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/dark trial-balance: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/dark trial-balance: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/dark trial-balance: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1299 client=353"
+    },
+    {
+      "step": "mobile/dark: message list scrolls to top and bottom",
+      "ok": true,
+      "detail": "top=0 end=True"
+    },
+    {
+      "step": "mobile/dark: business letter answer gives the format",
+      "ok": true,
+      "detail": "h and Debate | Practice: Classified advertisement: the right heading | Practice: Classified advertisement: limit and details | Revision sheets |  | From your course notes"
+    },
+    {
+      "step": "mobile/dark business-letter: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/dark business-letter: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/dark business-letter: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/dark business-letter: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/dark business-letter: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1177 client=353"
+    },
+    {
+      "step": "mobile/dark: off-topic says not in notes and keeps the local badge",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "mobile/dark off-topic: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/dark off-topic: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/dark off-topic: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/dark off-topic: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/dark off-topic: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=353 client=353"
+    },
+    {
+      "step": "mobile/dark: empty conversation shows the prompt",
+      "ok": true,
+      "detail": "Ask your first question below."
+    },
+    {
+      "step": "mobile/dark empty-conversation: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/dark empty-conversation: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/dark empty-conversation: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/dark empty-conversation: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/dark empty-conversation: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=353 client=353"
+    },
+    {
+      "step": "mobile/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/light: empty chat shows local mode note",
+      "ok": true,
+      "detail": "Local mode: answers come from your course notes"
+    },
+    {
+      "step": "mobile/light: starters are real questions",
+      "ok": true,
+      "detail": "What is a trial balance?"
+    },
+    {
+      "step": "mobile/light: empty chat page does not scroll",
+      "ok": true,
+      "detail": "844/844 390/390"
+    },
+    {
+      "step": "mobile/light: answer badge says From your course notes",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "mobile/light: trial balance answer has definition and format",
+      "ok": true,
+      "detail": "What is a trial balance? |  | Preparing a Trial Balance | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Trial Balance and Rectific"
+    },
+    {
+      "step": "mobile/light: answer links to lesson and practice",
+      "ok": true,
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/e4543d92-ca1b-4f70-a270-bbfe7fdc5540', '/practice/d9b40edf-3ee2-4143-b2ce-49daf967cbda']"
+    },
+    {
+      "step": "mobile/light trial-balance: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/light trial-balance: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/light trial-balance: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/light trial-balance: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/light trial-balance: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1299 client=353"
+    },
+    {
+      "step": "mobile/light: message list scrolls to top and bottom",
+      "ok": true,
+      "detail": "top=0 end=True"
+    },
+    {
+      "step": "mobile/light: business letter answer gives the format",
+      "ok": true,
+      "detail": "h and Debate | Practice: Classified advertisement: the right heading | Practice: Classified advertisement: limit and details | Revision sheets |  | From your course notes"
+    },
+    {
+      "step": "mobile/light business-letter: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/light business-letter: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/light business-letter: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/light business-letter: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/light business-letter: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=1177 client=353"
+    },
+    {
+      "step": "mobile/light: off-topic says not in notes and keeps the local badge",
+      "ok": true,
+      "detail": "From your course notes"
+    },
+    {
+      "step": "mobile/light off-topic: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/light off-topic: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/light off-topic: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/light off-topic: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/light off-topic: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=353 client=353"
+    },
+    {
+      "step": "mobile/light: empty conversation shows the prompt",
+      "ok": true,
+      "detail": "Ask your first question below."
+    },
+    {
+      "step": "mobile/light empty-conversation: page does not scroll",
+      "ok": true,
+      "detail": "docH=844 winH=844"
+    },
+    {
+      "step": "mobile/light empty-conversation: no horizontal overflow",
+      "ok": true,
+      "detail": "docW=390 winW=390 bubble=False"
+    },
+    {
+      "step": "mobile/light empty-conversation: chat header at top, above the message list",
+      "ok": true,
+      "detail": "headerTop=235.109375 listTop=296.109375"
+    },
+    {
+      "step": "mobile/light empty-conversation: reply box visible at bottom",
+      "ok": true,
+      "detail": "{'top': 662, 'bottom': 710, 'left': 29, 'right': 305}"
+    },
+    {
+      "step": "mobile/light empty-conversation: message list scrolls on its own",
+      "ok": true,
+      "detail": "overflowY=auto scroll=353 client=353"
+    },
+    {
+      "step": "mobile/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "shots": [
+    "desktop_dark_empty.png",
+    "desktop_dark_trial_balance.png",
+    "desktop_dark_business_letter.png",
+    "desktop_dark_empty_conv.png",
+    "desktop_light_empty.png",
+    "desktop_light_trial_balance.png",
+    "desktop_light_business_letter.png",
+    "mobile_dark_empty.png",
+    "mobile_dark_trial_balance.png",
+    "mobile_dark_business_letter.png",
+    "mobile_light_empty.png",
+    "mobile_light_trial_balance.png"
+  ]
+}

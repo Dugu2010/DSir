@@ -1,18 +1,18 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ai as aiApi, users as usersApi } from "@/lib/api";
+import { ai as aiApi } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageLoader } from "@/components/ui/States";
 import {
   Sparkles, Send, Plus, MessageSquare, Trash2, GraduationCap, Code2, Bug,
-  Briefcase, MessageCircle, PanelLeft, X, Lightbulb, ListChecks, CalendarCheck,
+  Briefcase, MessageCircle, PanelLeft, X, Lightbulb, ListChecks, CalendarCheck, BookOpen,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import type { Dashboard } from "@/lib/types";
 
 const assistants = [
   { type: "tutor", label: "Tutor", desc: "Learn a concept step by step", icon: GraduationCap },
@@ -27,15 +27,31 @@ function assistantLabel(type: string) {
 }
 
 function AssistantText({ content }: { content: string }) {
+  const linkClass =
+    "font-medium text-coral-700 underline decoration-coral-500/40 underline-offset-2 hover:decoration-coral-500 dark:text-coral-400";
   return (
-    <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink">
-      {content.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-        part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-          <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>
-        ) : (
-          <span key={i}>{part}</span>
-        )
-      )}
+    <div className="whitespace-pre-wrap break-words text-[15px] leading-relaxed text-ink">
+      {content.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
+        const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+        if (link) {
+          const [, label, href] = link;
+          return href.startsWith("/") ? (
+            <Link key={i} href={href} className={linkClass}>
+              {label}
+            </Link>
+          ) : (
+            <a key={i} href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+              {label}
+            </a>
+          );
+        }
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+          return (
+            <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>
+          );
+        }
+        return <span key={i}>{part}</span>;
+      })}
     </div>
   );
 }
@@ -58,11 +74,13 @@ function AIChat() {
     queryFn: () => aiApi.getConversations(),
   });
 
-  const { data: dashboard } = useQuery<Dashboard>({
-    queryKey: ["dashboard"],
-    queryFn: () => usersApi.getDashboard(),
+  const { data: aiMode } = useQuery({
+    queryKey: ["ai-mode"],
+    queryFn: () => aiApi.getMode(),
+    staleTime: 5 * 60 * 1000,
     retry: false,
   });
+  const localMode = aiMode?.mode === "local";
 
   const { data: messages, isLoading: messagesLoading } = useQuery({
     queryKey: ["ai-messages", activeConv],
@@ -71,37 +89,14 @@ function AIChat() {
   });
 
   const activeConversation = conversations?.find((c) => c.id === activeConv) ?? null;
-  const courseTitle = dashboard?.continue_learning?.[0]?.course?.title;
 
-  const starters = useMemo(
-    () => [
-      {
-        icon: Lightbulb,
-        label: courseTitle ? `Explain a tough idea from ${courseTitle}` : "Explain a tough idea from my current lesson",
-        prompt: courseTitle
-          ? `I am studying ${courseTitle}. Pick one important idea and explain it in simple words with one everyday example.`
-          : "Pick one important idea from my current lesson and explain it in simple words with one everyday example.",
-      },
-      {
-        icon: ListChecks,
-        label: courseTitle ? `Give me 5 quick questions on ${courseTitle}` : "Give me 5 quick questions to test my memory",
-        prompt: courseTitle
-          ? `Give me 5 quick questions to test my memory on ${courseTitle}. Do not show the answers until I reply.`
-          : "Give me 5 quick questions to test my memory. Do not show the answers until I reply.",
-      },
-      {
-        icon: CalendarCheck,
-        label: "Make a short revision plan for my next exam",
-        prompt: "Make a simple 3-step revision plan for my next exam, with time for practice and revision.",
-      },
-      {
-        icon: MessageCircle,
-        label: "I am stuck on a question. Help me start.",
-        prompt: "I am stuck on a practice question. Ask me what the question is, then help me find the first step without giving the answer away.",
-      },
-    ],
-    [courseTitle]
-  );
+  // Concrete questions that the course notes can answer, with or without an AI key.
+  const starters = [
+    { icon: Lightbulb, label: "What is a trial balance?", prompt: "What is a trial balance?" },
+    { icon: ListChecks, label: "Explain the accounting equation", prompt: "Explain the accounting equation" },
+    { icon: CalendarCheck, label: "What is price elasticity of demand?", prompt: "What is price elasticity of demand?" },
+    { icon: MessageCircle, label: "What is a loop in Python?", prompt: "What is a loop in Python?" },
+  ];
 
   // Scroll only the message list, never the page around it.
   useEffect(() => {
@@ -272,7 +267,8 @@ function AIChat() {
                     {activeConversation?.title || assistantLabel(activeConversation?.assistant_type || "tutor")}
                   </p>
                   <p className="text-xs text-ink-tertiary">
-                    {assistantLabel(activeConversation?.assistant_type || "tutor")} · asks clarifying questions, shows steps
+                    {assistantLabel(activeConversation?.assistant_type || "tutor")} ·{" "}
+                    {localMode ? "answers from your course notes" : "asks clarifying questions, shows steps"}
                   </p>
                 </div>
               </div>
@@ -302,7 +298,20 @@ function AIChat() {
                         {msg.role === "user" ? (
                           <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{msg.content}</p>
                         ) : (
-                          <AssistantText content={msg.content} />
+                          <>
+                            <AssistantText content={msg.content} />
+                            <p
+                              data-testid="ai-answer-mode"
+                              className="mt-2 flex items-center gap-1 text-[11px] font-medium text-ink-tertiary"
+                            >
+                              {msg.mode === "local" ? (
+                                <BookOpen className="h-3 w-3" aria-hidden="true" />
+                              ) : (
+                                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                              )}
+                              {msg.mode === "local" ? "From your course notes" : "AI"}
+                            </p>
+                          </>
                         )}
                       </div>
                     </div>
@@ -351,7 +360,9 @@ function AIChat() {
                   </Button>
                 </form>
                 <p className="mt-2 text-center text-[11px] text-ink-tertiary">
-                  The tutor can make mistakes. Check important facts with your textbook.
+                  {localMode
+                    ? "Answers come from your course notes. Check important facts with your textbook."
+                    : "The tutor can make mistakes. Check important facts with your textbook."}
                 </p>
               </div>
             </>
@@ -364,8 +375,18 @@ function AIChat() {
                 What are you studying?
               </h2>
               <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-secondary">
-                Pick a question to start, or type your own below. The tutor asks what you already know and explains one step at a time.
+                {localMode
+                  ? "Ask about a topic from your chapters. Answers come from your course notes and show the lesson to read next."
+                  : "Pick a question to start, or type your own below. The tutor asks what you already know and explains one step at a time."}
               </p>
+              {localMode && (
+                <p
+                  data-testid="ai-local-note"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-coral-500/[0.08] px-3 py-1 text-xs font-medium text-coral-700 dark:text-coral-400"
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Local mode: answers come from your course notes
+                </p>
+              )}
 
               <div className="mt-6 grid w-full max-w-lg gap-2.5">
                 {starters.map((starter) => {

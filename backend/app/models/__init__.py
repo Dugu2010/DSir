@@ -127,6 +127,8 @@ class User(Base):
     email_verified = Column(Boolean, nullable=False, default=False)
     is_active = Column(Boolean, nullable=False, default=True)
     preferences = Column(JSON, nullable=False, default=dict)
+    # The student's first exam date; NULL means the default (14 February 2027).
+    exam_date = Column(Date, nullable=True)
     last_login_at = Column(DateTime(timezone=True), nullable=True)
     last_active_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
@@ -785,6 +787,8 @@ class AIMessage(Base):
     role = Column(String(20), nullable=False)
     content = Column(Text, nullable=False)
     tokens_used = Column(Integer, nullable=True)
+    # Where an assistant answer came from: "local" (course notes) or "ai".
+    mode = Column(String(20), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=datetime.utcnow)
 
     conversation = relationship("AIConversation", back_populates="messages")

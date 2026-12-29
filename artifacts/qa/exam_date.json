@@ -1,0 +1,379 @@
+{
+  "passed": 72,
+  "total": 72,
+  "bad": [],
+  "results": [
+    {
+      "step": "api new account has no saved exam date",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "step": "api default exam date is 14 Feb 2027",
+      "ok": true,
+      "detail": "2027-02-14"
+    },
+    {
+      "step": "api default countdown is 46 days in India time",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "api next_lesson is the first unfinished lesson of this week's chapter",
+      "ok": true,
+      "detail": "Meaning, Objectives and Users of Accounting / 1 of 2"
+    },
+    {
+      "step": "api saves a new exam date",
+      "ok": true,
+      "detail": "2027-03-01"
+    },
+    {
+      "step": "api saved exam date survives a reload (/auth/me)",
+      "ok": true,
+      "detail": "2027-03-01"
+    },
+    {
+      "step": "api countdown and pace use the saved date",
+      "ok": true,
+      "detail": "days=61 weeks=9 perweek=8"
+    },
+    {
+      "step": "api another learner keeps the default date",
+      "ok": true,
+      "detail": "2027-02-14"
+    },
+    {
+      "step": "api rejects out-of-range and malformed dates",
+      "ok": true,
+      "detail": "[True, True, True]"
+    },
+    {
+      "step": "api rejected dates leave the saved date unchanged",
+      "ok": true,
+      "detail": "2027-03-01"
+    },
+    {
+      "step": "api reset with null goes back to 14 Feb 2027",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "step": "api countdown returns to the default after reset",
+      "ok": true,
+      "detail": "46"
+    },
+    {
+      "step": "api next_lesson is null when every chapter is done",
+      "ok": true,
+      "detail": "done=67/67 next=None"
+    },
+    {
+      "step": "desktop/dark: Today shows the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+    },
+    {
+      "step": "desktop/dark: Do this now shows the next lesson and what it covers",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction to Accounting \u00b7 Lesson 1 of 2 |  | WHAT IT COVERS |  | "
+    },
+    {
+      "step": "desktop/dark: Start points at the lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "desktop/dark: Today has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "Start opens the lesson page",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "desktop/dark: Settings shows the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "desktop/dark: Settings saves the new date",
+      "ok": true,
+      "detail": "Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "desktop/dark: reset button appears for a custom date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "desktop/dark: saved date survives a reload",
+      "ok": true,
+      "detail": "2027-03-01 / Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "desktop/dark: Settings has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/dark: Today countdown uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+    },
+    {
+      "step": "desktop/dark: weekly pace uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+    },
+    {
+      "step": "desktop/dark: reset restores the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "desktop/dark: Today returns to the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+    },
+    {
+      "step": "desktop/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "desktop/light: Today shows the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+    },
+    {
+      "step": "desktop/light: Do this now shows the next lesson and what it covers",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction to Accounting \u00b7 Lesson 1 of 2 |  | WHAT IT COVERS |  | "
+    },
+    {
+      "step": "desktop/light: Start points at the lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "desktop/light: Today has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/light: Settings shows the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "desktop/light: Settings saves the new date",
+      "ok": true,
+      "detail": "Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "desktop/light: reset button appears for a custom date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "desktop/light: saved date survives a reload",
+      "ok": true,
+      "detail": "2027-03-01 / Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "desktop/light: Settings has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/light: Today countdown uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+    },
+    {
+      "step": "desktop/light: weekly pace uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+    },
+    {
+      "step": "desktop/light: reset restores the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "desktop/light: Today returns to the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+    },
+    {
+      "step": "desktop/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/dark: Today shows the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+    },
+    {
+      "step": "mobile/dark: Do this now shows the next lesson and what it covers",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction to Accounting \u00b7 Lesson 1 of 2 |  | WHAT IT COVERS |  | "
+    },
+    {
+      "step": "mobile/dark: Start points at the lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "mobile/dark: Today has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/dark: Settings shows the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "mobile/dark: Settings saves the new date",
+      "ok": true,
+      "detail": "Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "mobile/dark: reset button appears for a custom date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "mobile/dark: saved date survives a reload",
+      "ok": true,
+      "detail": "2027-03-01 / Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "mobile/dark: Settings has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/dark: Today countdown uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+    },
+    {
+      "step": "mobile/dark: weekly pace uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+    },
+    {
+      "step": "mobile/dark: reset restores the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "mobile/dark: Today returns to the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+    },
+    {
+      "step": "mobile/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/light: Today shows the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+    },
+    {
+      "step": "mobile/light: Do this now shows the next lesson and what it covers",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction to Accounting \u00b7 Lesson 1 of 2 |  | WHAT IT COVERS |  | "
+    },
+    {
+      "step": "mobile/light: Start points at the lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "mobile/light: Today has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/light: Settings shows the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "mobile/light: Settings saves the new date",
+      "ok": true,
+      "detail": "Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "mobile/light: reset button appears for a custom date",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "step": "mobile/light: saved date survives a reload",
+      "ok": true,
+      "detail": "2027-03-01 / Saved on your account: 2027-03-01"
+    },
+    {
+      "step": "mobile/light: Settings has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/light: Today countdown uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+    },
+    {
+      "step": "mobile/light: weekly pace uses the saved date",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+    },
+    {
+      "step": "mobile/light: reset restores the default exam date",
+      "ok": true,
+      "detail": "2027-02-14 / Using the default date: 14 February 2027"
+    },
+    {
+      "step": "mobile/light: Today returns to the default countdown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+    },
+    {
+      "step": "mobile/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "done state says what to do next",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Every chapter is done. Next: revise and practise. |  | Use flashcards or a mock exam to kee links=['/revision', '/exams']"
+    },
+    {
+      "step": "done state has no page errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "shots": [
+    "desktop_dark_today.png",
+    "desktop_dark_settings_saved.png",
+    "desktop_light_today.png",
+    "desktop_light_settings_saved.png",
+    "mobile_dark_today.png",
+    "mobile_dark_settings_saved.png",
+    "mobile_light_today.png",
+    "mobile_light_settings_saved.png",
+    "mobile_light_today_saved_date.png",
+    "desktop_light_done.png"
+  ]
+}
