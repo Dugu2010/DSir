@@ -13,6 +13,7 @@ from app.schemas import (
 )
 from app.services.ai_content import ai_provider_available
 from app.services.local_tutor import answer_from_notes
+from app.content.revision import REVISION_SHEETS, tags_for
 from app.utils.deps import get_current_active_user
 from app.models import User
 from app.config import get_settings
@@ -143,11 +144,14 @@ async def _load_tutor_notes(db: AsyncSession) -> tuple[list[dict], list[dict]]:
         ).scalars().all()
     )
     sheet_notes: list[dict] = []
+    seen_sheets: set[tuple[str, str]] = set()
     for sheet in sheets:
         module = module_by_id.get(sheet.module_id)
         course = course_by_id.get(sheet.course_id)
         if not course:
             continue
+        module_slug = module.slug if module else ""
+        seen_sheets.add((course.slug, module_slug))
         module_lessons = [
             {"title": lesson.title, "slug": lesson.slug}
             for lesson in lessons
@@ -166,6 +170,45 @@ async def _load_tutor_notes(db: AsyncSession) -> tuple[list[dict], list[dict]]:
                 "module_exercises": exercises_by_module.get(sheet.module_id, []),
             }
         )
+
+    # Fallback to the seeded revision notes when a live database has not been
+    # seeded with revision_sheets rows yet. Same content, read-only: nothing
+    # is written to the database, and rows already present are never doubled.
+    modules_by_key = {
+        (course_by_id[module.course_id].slug, module.slug): module
+        for module in modules
+        if module.course_id in course_by_id
+    }
+    for course_slug, seed_sheets in REVISION_SHEETS.items():
+        for seed_sheet in seed_sheets:
+            key = (course_slug, seed_sheet["module_slug"])
+            if key in seen_sheets:
+                continue
+            module = modules_by_key.get(key)
+            if module is None:
+                continue
+            course = course_by_id.get(module.course_id)
+            if course is None:
+                continue
+            module_lessons = [
+                {"title": lesson.title, "slug": lesson.slug}
+                for lesson in lessons
+                if lesson.module_id == module.id
+            ]
+            sheet_notes.append(
+                {
+                    "title": seed_sheet["title"],
+                    "summary": seed_sheet["summary"],
+                    "sections": seed_sheet["sections"],
+                    "tags": tags_for(course_slug, seed_sheet),
+                    "module_title": module.title,
+                    "course_title": course.title,
+                    "course_slug": course.slug,
+                    "module_lessons": module_lessons,
+                    "module_exercises": exercises_by_module.get(module.id, []),
+                }
+            )
+            seen_sheets.add(key)
     return lesson_notes, sheet_notes
 
 
