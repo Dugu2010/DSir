@@ -97,7 +97,37 @@ A strong project has a clear business, honest data, a complete double-entry trai
                     "resource_type": "textbook",
                 },
             ],
-            "exercises": [],
+            "exercises": [
+                {
+                    "title": "Viva share of the project marks",
+                    "description": "Work out the percentage of project marks carried by the viva.",
+                    "instructions": (
+                        "A Class 11 accountancy project carries 20 marks: 15 marks for "
+                        "the written project file and 5 marks for the viva. What percentage "
+                        "of the total marks is the viva?"
+                    ),
+                    "type": "numeric_answer",
+                    "difficulty": "easy",
+                    "language": "accounting",
+                    "starter": "Total project marks = 20\nViva marks = 5\nViva share = ? %\n",
+                    "solution": "5 / 20 × 100 = 25",
+                    "tests": "",
+                    "answer_spec": {
+                        "value": 25,
+                        "tolerance": 0,
+                        "unit": "%",
+                        "label": "Viva share (%)",
+                        "decimals": 0,
+                    },
+                    "hints": [
+                        "Divide the viva marks by the total project marks.",
+                        "Multiply by 100 to get a percentage.",
+                    ],
+                    "points": 10,
+                    "minutes": 5,
+                    "tags": ["project-work", "viva"],
+                }
+            ],
         },
         {
             "slug": "exam-strategy-and-revision",
@@ -179,7 +209,37 @@ Match effort to mark weight, keep working notes visible, check balances, and rev
                     "resource_type": "syllabus",
                 },
             ],
-            "exercises": [],
+            "exercises": [
+                {
+                    "title": "Minutes left for long-answer questions",
+                    "description": "Plan the exam clock from the time and marks given.",
+                    "instructions": (
+                        "An accountancy paper lasts 180 minutes. You plan 10 minutes for "
+                        "final checking and spend 50 minutes on the objective questions. "
+                        "How many minutes remain for the long-answer questions?"
+                    ),
+                    "type": "numeric_answer",
+                    "difficulty": "easy",
+                    "language": "accounting",
+                    "starter": "Total time = 180 minutes\nChecking = 10 minutes\nObjective questions = 50 minutes\nLong answers = ? minutes\n",
+                    "solution": "180 - 10 - 50 = 120",
+                    "tests": "",
+                    "answer_spec": {
+                        "value": 120,
+                        "tolerance": 0,
+                        "unit": "minutes",
+                        "label": "Long-answer time (minutes)",
+                        "decimals": 0,
+                    },
+                    "hints": [
+                        "Subtract the checking time and objective time from the total.",
+                        "180 − 10 − 50 = ?",
+                    ],
+                    "points": 10,
+                    "minutes": 5,
+                    "tags": ["exam", "strategy", "time-management"],
+                }
+            ],
             "quiz": None,
         },
     ],

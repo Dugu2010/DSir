@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.database import get_db
 from app.models import (
-    Quiz, Question, QuestionOption, QuizAttempt, Course,
+    Quiz, Question, QuestionOption, QuizAttempt, Course, Module, Lesson,
 )
 from app.schemas import (
     QuizDetailResponse, QuizResultResponse, QuizAttemptStartResponse,
@@ -54,6 +54,65 @@ async def _get_quiz_or_404(db: AsyncSession, quiz_id: UUID) -> Quiz:
     if not quiz:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Quiz not found")
     return quiz
+
+
+async def _chapter_links(db: AsyncSession, quiz: Quiz, questions: list[Question]) -> dict[str, dict]:
+    """Map question id to the chapter it came from (for result-screen links)."""
+    if not quiz.course_id or not questions:
+        return {}
+    course = (
+        await db.execute(select(Course).where(Course.id == quiz.course_id))
+    ).scalar_one_or_none()
+    if course is None:
+        return {}
+
+    module_ids = {q.module_id or quiz.module_id for q in questions} - {None}
+    modules = {}
+    if module_ids:
+        modules = {
+            module.id: module
+            for module in (
+                await db.execute(select(Module).where(Module.id.in_(module_ids)))
+            ).scalars().all()
+        }
+
+    lesson_ids = {q.lesson_id or quiz.lesson_id for q in questions} - {None}
+    lessons = {}
+    if lesson_ids:
+        lessons = {
+            lesson.id: lesson
+            for lesson in (
+                await db.execute(
+                    select(Lesson).where(Lesson.id.in_(lesson_ids), Lesson.deleted_at.is_(None))
+                )
+            ).scalars().all()
+        }
+
+    first_lesson_by_module = {}
+    if module_ids:
+        rows = (
+            await db.execute(
+                select(Lesson)
+                .where(Lesson.module_id.in_(module_ids), Lesson.deleted_at.is_(None))
+                .order_by(Lesson.display_order, Lesson.id)
+            )
+        ).scalars().all()
+        for lesson in rows:
+            first_lesson_by_module.setdefault(lesson.module_id, lesson)
+
+    links: dict[str, dict] = {}
+    for question in questions:
+        module_id = question.module_id or quiz.module_id
+        lesson_id = question.lesson_id or quiz.lesson_id
+        module = modules.get(module_id)
+        lesson = lessons.get(lesson_id) or first_lesson_by_module.get(module_id)
+        if lesson is None:
+            continue
+        links[str(question.id)] = {
+            "chapter_title": module.title if module else lesson.title,
+            "chapter_href": f"/courses/{course.slug}/learn?lesson={lesson.slug}",
+        }
+    return links
 
 
 def _start_payload(
@@ -378,6 +437,12 @@ async def submit_quiz(
             "selected_option_ids": selected_ids,
         })
 
+    chapters = await _chapter_links(db, quiz, list(questions))
+    for item in feedback:
+        chapter = chapters.get(item["question_id"]) or {}
+        item["chapter_title"] = chapter.get("chapter_title")
+        item["chapter_href"] = chapter.get("chapter_href")
+
     score = (earned_points / total_points * 100) if total_points > 0 else 0
     passed = score >= quiz.passing_score
 
@@ -490,6 +555,12 @@ async def get_quiz_results(
             "correct_option_ids": correct_ids,
             "selected_option_ids": selected_ids,
         })
+
+    chapters = await _chapter_links(db, quiz, list(questions))
+    for item in feedback:
+        chapter = chapters.get(item["question_id"]) or {}
+        item["chapter_title"] = chapter.get("chapter_title")
+        item["chapter_href"] = chapter.get("chapter_href")
 
     used, best_score, _, _ = await _attempt_usage(db, quiz_id, current_user.id)
 

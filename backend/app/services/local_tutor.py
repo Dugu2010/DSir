@@ -67,6 +67,9 @@ def _stem(word: str) -> str:
         return w[:-2]
     if len(w) > 5 and w.endswith("ing"):
         return w[:-3]
+    if len(w) > 6 and w.endswith("ship"):
+        # proprietorship -> proprietor, partnership -> partner
+        return w[:-4]
     if len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
         return w[:-1]
     return w
@@ -305,7 +308,9 @@ def _score_sheet(terms: list[str], sheet: dict) -> tuple[float, float, set[str]]
 
 # ── Answer pieces for lessons ───────────────────────────────────
 
-def _definition_blocks(blocks: list[Block], terms: list[str], title: str) -> list[Block]:
+def _definition_blocks(
+    blocks: list[Block], terms: list[str], title: str, max_defs: int = 2
+) -> list[Block]:
     """Pick one or two introducing paragraphs from the sections about the terms.
 
     Sections are ranked by how many question terms their heading names, then by
@@ -322,7 +327,7 @@ def _definition_blocks(blocks: list[Block], terms: list[str], title: str) -> lis
         if block.kind != "paragraph":
             continue
         text = block.text
-        if len(text) < 28 or len(text) > 520:
+        if len(text) < 28 or len(text) > 700:
             continue
         if text.lower().startswith(skip_start):
             continue
@@ -351,7 +356,7 @@ def _definition_blocks(blocks: list[Block], terms: list[str], title: str) -> lis
     chosen: list[tuple[Block, set[str], set[str]]] = []
     covered: set[str] = set()
     for info in ranked:
-        if len(chosen) >= 2:
+        if len(chosen) >= max_defs:
             break
         if chosen:
             new_terms = info["heading_terms"] - covered
@@ -391,6 +396,16 @@ def _definition_blocks(blocks: list[Block], terms: list[str], title: str) -> lis
         heading = block.heading or title
         if h_terms and not p_terms:
             text = f"**{heading}:** {text}"
+        elif len(chosen) > 1 and block.heading and heading != title:
+            # A comparison lists each compared form under its own label unless
+            # the paragraph already opens with that label in bold.
+            stripped = text.lstrip()
+            first_bold = re.match(r"^\*\*(.+?)\*\*", stripped)
+            already_labelled = stripped.lower().startswith(heading.lower()) or bool(
+                first_bold and heading.lower().startswith(first_bold.group(1).lower().rstrip(":"))
+            )
+            if not already_labelled:
+                text = f"**{heading}:** {text}"
         result.append(Block(kind="paragraph", text=text, heading=heading, order=block.order))
     return result
 
@@ -460,7 +475,7 @@ def _example(blocks: list[Block], terms: list[str]) -> tuple[str, str]:
 def _answer_for_lesson(lesson: dict, terms: list[str]) -> LocalAnswer:
     blocks = parse_blocks(lesson.get("content_markdown") or lesson.get("content") or "")
     title = str(lesson.get("title") or "Lesson")
-    definitions = _definition_blocks(blocks, terms, title)
+    definitions = _definition_blocks(blocks, terms, title, max_defs=3 if len(terms) >= 3 else 2)
     key_points = _key_points(blocks, lesson)
     example_label, example_text = _example(blocks, terms)
 
@@ -474,19 +489,35 @@ def _answer_for_lesson(lesson: dict, terms: list[str]) -> LocalAnswer:
     if context:
         lines.append(context)
 
-    definition_text = " ".join(d.text for d in definitions).strip()
+    if len(definitions) > 2:
+        definition_text = " ".join(_trim(d.text, 300) for d in definitions).strip()
+    else:
+        definition_text = " ".join(d.text for d in definitions).strip()
     if definition_text:
-        lines += ["", "**Definition**", _trim(definition_text, 520)]
+        lines += ["", "**Definition**", _trim(definition_text, 520 if len(definitions) <= 2 else 950)]
     if key_points:
         lines += ["", "**Key points**", key_points]
     if example_text:
         lines += ["", f"**{example_label}**", example_text]
 
     links: list[str] = []
-    if course_slug and lesson_slug:
-        links.append(f"[Lesson: {title}](/courses/{course_slug}/learn?lesson={lesson_slug})")
+    link_slug = lesson.get("link_lesson_slug") or lesson_slug
+    link_title = lesson.get("link_lesson_title") or title
+    if course_slug and link_slug:
+        links.append(f"[Lesson: {link_title}](/courses/{course_slug}/learn?lesson={link_slug})")
+    for extra in lesson.get("extra_lessons") or []:
+        extra_slug = extra.get("slug")
+        extra_course = extra.get("course_slug") or course_slug
+        if extra_slug and extra_course:
+            links.append(f"[Lesson: {extra.get('title')}](/courses/{extra_course}/learn?lesson={extra_slug})")
     exercises = lesson.get("exercises") or lesson.get("module_exercises") or []
-    for exercise in exercises[:2]:
+    shown_exercises = list(exercises[:2])
+    for exercise in (lesson.get("extra_exercises") or []):
+        if len(shown_exercises) >= 3:
+            break
+        if exercise not in shown_exercises:
+            shown_exercises.append(exercise)
+    for exercise in shown_exercises:
         ex_id = exercise.get("id")
         ex_title = str(exercise.get("title") or "Practice exercise")
         if ex_id:
@@ -624,6 +655,15 @@ def closest_lesson(lessons: list[dict], terms: list[str]) -> Optional[dict]:
     return best_lesson
 
 
+def _topic_eligible(lesson: dict, terms: list[str]) -> bool:
+    """A curated topic guide only applies when all its required word groups appear."""
+    groups = lesson.get("requires") or []
+    if not groups:
+        return True
+    term_set = set(terms)
+    return all(any(required in term_set for required in group) for group in groups)
+
+
 def answer_from_notes(question: str, lessons: list[dict], sheets: list[dict] | None = None) -> LocalAnswer:
     """Answer a student question from the course notes, without a network call."""
     sheets = sheets or []
@@ -651,6 +691,8 @@ def answer_from_notes(question: str, lessons: list[dict], sheets: list[dict] | N
     best_lesson_score = -1.0
     best_lesson_cov = 0.0
     for lesson in lessons:
+        if not _topic_eligible(lesson, terms):
+            continue
         body = " ".join(
             [
                 str(lesson.get("description") or ""),
@@ -665,6 +707,16 @@ def answer_from_notes(question: str, lessons: list[dict], sheets: list[dict] | N
             heading=str(lesson.get("module_title") or ""),
             body=body,
         )
+        # A question that names the whole chapter (for example "bank
+        # reconciliation statement") belongs to that chapter's first lesson.
+        module_title = str(lesson.get("module_title") or "")
+        if (
+            module_title
+            and terms
+            and set(terms) <= set(_stems(module_title))
+            and lesson.get("lesson_order") in (0, 1)
+        ):
+            score += 10.0
         if score > best_lesson_score:
             best_lesson_score = score
             best_lesson_cov = coverage
@@ -687,6 +739,18 @@ def answer_from_notes(question: str, lessons: list[dict], sheets: list[dict] | N
     # a definition, key points and exercises). A revision sheet wins when no
     # lesson matches strongly and the sheet has a matching format block.
     lesson_strong = lesson_ok and best_lesson_score >= 32.0
+    compare_intent = any(word in COMPARE_WORDS for word in raw_words) or " vs " in raw_lower
+    if (
+        compare_intent
+        and lesson_ok
+        and best_lesson is not None
+        and best_sheet is not None
+        and best_lesson_cov >= 0.75
+        and best_lesson_score >= best_sheet_score * 0.60
+    ):
+        answer = _answer_for_lesson(best_lesson, terms)
+        answer.score = best_lesson_score
+        return answer
     if sheet_ok and not lesson_strong and (not lesson_ok or best_sheet_score >= best_lesson_score * 1.05):
         answer = _answer_for_sheet(best_sheet, terms)  # type: ignore[arg-type]
         answer.score = best_sheet_score

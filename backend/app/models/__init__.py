@@ -372,6 +372,9 @@ class Question(Base):
 
     id = uuid_pk()
     quiz_id = Column(UUID(as_uuid=True), ForeignKey("quizzes.id", ondelete="CASCADE"), nullable=False, index=True)
+    # Origin chapter for feedback links. NULL falls back to the quiz's chapter.
+    module_id = Column(UUID(as_uuid=True), ForeignKey("modules.id", ondelete="SET NULL"), nullable=True, index=True)
+    lesson_id = Column(UUID(as_uuid=True), ForeignKey("lessons.id", ondelete="SET NULL"), nullable=True, index=True)
     question_type = Column(SAEnum(QuestionType, values_callable=lambda e: [m.value for m in e]), nullable=False, default=QuestionType.MULTIPLE_CHOICE)
     content = Column(Text, nullable=False)
     explanation = Column(Text, nullable=True)

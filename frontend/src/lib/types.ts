@@ -395,6 +395,8 @@ export interface QuizFeedbackItem {
   explanation: string | null;
   correct_option_ids: string[];
   selected_option_ids: string[];
+  chapter_title?: string | null;
+  chapter_href?: string | null;
 }
 
 export interface QuizResult {

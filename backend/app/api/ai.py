@@ -131,6 +131,8 @@ async def _load_tutor_notes(db: AsyncSession) -> tuple[list[dict], list[dict]]:
                 "module_title": module.title,
                 "course_title": course.title,
                 "course_slug": course.slug,
+                "lesson_order": lesson.display_order,
+                "module_order": module.display_order,
                 "exercises": exercises_by_lesson.get(lesson.id, []),
                 "module_exercises": exercises_by_module.get(lesson.module_id, []),
             }
@@ -209,6 +211,10 @@ async def _load_tutor_notes(db: AsyncSession) -> tuple[list[dict], list[dict]]:
                 }
             )
             seen_sheets.add(key)
+    # Curated topic guides for common commerce questions (read-only, never seeded).
+    from app.content.tutor_topics import build_tutor_topic_notes
+
+    lesson_notes.extend(build_tutor_topic_notes(lesson_notes))
     return lesson_notes, sheet_notes
 
 

@@ -43,6 +43,14 @@ QUESTIONS = [
     ("what is elasticity of demand", ["Consumer Equilibrium, Demand and Elasticity", "Ed measures how responsive", "**Formula**"]),
     ("how do I write a business letter", ["Writing Skills — Revision Sheet", "FORMAL LETTER", "Yours faithfully", "Dear Sir/Madam"]),
     ("what is a loop in Python", ["Decisions, Loops and Dry Runs", "**while loop:**", "**Example**", "print(total)"]),
+    ("journal entries and posting", ["Journal Entries and Posting", "**Definition**", "**Key points**", "**Format**", "JOURNAL"]),
+    ("depreciation straight line and written down value", ["Depreciation — Straight-Line and Written-Down-Value Methods", "**Definition**", "**Formula**", "Opening book value"]),
+    ("what is bank reconciliation statement", ["Causes of Difference and the BRS Format", "**Definition**", "Bank Reconciliation Statement (BRS)", "**Example**"]),
+    ("difference between cost accounting and financial accounting", ["Cost Accounting vs Financial Accounting", "**Definition**", "**Key points**", "**Format**", "Cost accounting"]),
+    ("demand and supply shifts", ["Demand and Supply Shifts", "**Definition**", "**Key points**", "**Example**", "Equilibrium"]),
+    ("forms of business organisation", ["Forms of Business Organisation Compared", "**Definition**", "**Key points**"]),
+    ("sole proprietor vs partnership vs company", ["Forms of Business Organisation Compared", "**Sole proprietorship:**", "**Partnership:**", "**Joint stock company:**"]),
+    ("python lists vs tuples", ["Lists, Tuples and Their Methods", "**Definition**", "**Key points**", "**Formula**", "tuple"]),
 ]
 
 

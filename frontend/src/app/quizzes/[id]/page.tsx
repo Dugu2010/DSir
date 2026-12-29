@@ -408,6 +408,16 @@ export default function QuizPage() {
                         {item.explanation && (
                           <p className="text-sm leading-relaxed text-ink-secondary">{item.explanation}</p>
                         )}
+                        {item.chapter_href && (
+                          <Link
+                            href={item.chapter_href}
+                            data-testid="wrong-answer-chapter-link"
+                            className="inline-flex items-center gap-1 text-sm font-medium text-coral-700 underline decoration-coral-500/40 underline-offset-2 hover:decoration-coral-500 dark:text-coral-400"
+                          >
+                            Revise this chapter{item.chapter_title ? `: ${item.chapter_title}` : ""}
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </Card>

@@ -23,6 +23,15 @@ async def lifespan(app: FastAPI):
     db_ok = await check_db_connection()
     if db_ok:
         logger.info("Database connection established")
+        # Safe, idempotent seed sync: adds missing revision sheets, mock exams
+        # and exercises without deleting, editing or duplicating existing rows.
+        try:
+            from app.seed_startup import ensure_seeded_content
+
+            seed_summary = await ensure_seeded_content()
+            logger.info("Startup seed sync finished", seed=seed_summary)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Startup seed sync failed", error=str(exc)[:300])
     else:
         logger.warning("Database connection failed — server starting anyway")
 
