@@ -398,3 +398,52 @@ Screenshots viewed (`artifacts/qa/shots/ai/`): `ai_dark_desktop_notice.png`, `ai
 - Live admin login/upload on `https://dsir.dpdns.org` was not run; local admin was used for `ai_import.py`.
 - Live `https://dsir.dpdns.org` was checked in Chromium at 1440 as the demo learner: exam card with 46 days and this week's chapters, sidebar with the 5 primary items, and the `/ai` chat card filling the viewport with the reply box visible. Live mobile and light checks were local only.
 - Chromium only; no screen reader pass.
+
+---
+
+## Pass 8 — Local AI Tutor, Do this now, saved exam date, live checks (2026-12-30)
+
+Commits: `cac2853` (local tutor, Do this now card, saved exam date, tests, QA scripts) and `185f4cf` (seeded revision notes fallback for local tutor).
+
+### What changed
+- **Local AI Tutor**: `backend/app/services/local_tutor.py` builds answers from the published lessons, exercises and revision notes with rules and search only. Answer = definition, key points, one format/formula/example, lesson and exercise links. No close match says so and points to the closest chapter. `GET /api/v1/ai/mode` reports `local` / "From your course notes"; each assistant message stores `mode` and the chat shows a "From your course notes" or "AI" line under it. The chat layout is unchanged. If no AI key is set, or every provider fails, the answer is local. When a database has no `revision_sheets` rows (the live one has none), the loader reads the seeded revision notes read-only.
+- **Do this now**: `exam-pace` returns `next_lesson` (first unfinished lesson of this week's first chapter with description, objectives, lesson N of M). Today shows a card under the exam card with the lesson, "What it covers" and a Start button; the done state says every chapter is done with links to Revision and Mock exams.
+- **Exam date**: `users.exam_date` (migration 0015), `PATCH /api/v1/users/me` with date validation and null reset, Settings "Exam date" card with Save and "Use 14 Feb 2027", and exam pace uses the saved date with the India-time day count.
+- **Chat reliability**: AI conversation create/send/archive now commit before returning.
+- New tests: `backend/tests/test_local_tutor.py` (13), `backend/tests/test_exam_date.py` (4).
+
+### Test and QA numbers (local)
+| Check | Result |
+|---|---|
+| `pytest -q` | 362 passed |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl | 69 records, 0 bad status, 0 console errors, 0 failed calls, 0 overflow |
+| `journeys.py` | 11/11 |
+| `light_mode.py` | 183/183 |
+| `light_states.py` | 59/59 |
+| `revision_sheets.py` | 97/97 |
+| `ai_import.py` | 154/154 |
+| `ai_chat.py` | 204/204 |
+| `nav_exam.py` | 86/86 |
+| `companion.py` | 80/80 |
+| `sandbox_emoji.py` | 18/18 |
+| `local_tutor.py` (new) | 196/196 — `artifacts/qa/local_tutor.json` |
+| `exam_date.py` (new) | 72/72 — `artifacts/qa/exam_date.json` |
+
+### Live (`https://dsir.dpdns.org`, demo learner, real Chromium): 36/36 checks passed
+- Today at 1440x900 and 390x844, dark and light: "Exams start in 46 days", 14 February 2027, pace hint, Do this now card with "Meaning, Objectives and Users of Accounting", "What it covers", Start link `/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting`, no sideways overflow.
+- AI Tutor at 1440x900 and 390x844, dark and light: local note visible, starter "What is a trial balance?" gives an answer with badge "From your course notes", definition, key points, format and links to the lesson and practice; page does not scroll, list scrolls, reply box visible, no horizontal overflow, 0 page errors. Live API answers: business letter (Writing Skills revision sheet format, 1156 chars), loop in Python, off-topic ("I could not find this in your course notes").
+- Saved exam date on live with the demo learner: Settings Save of 1 March 2027 -> Today showed "Exams start in 61 days" and "1 March 2027"; reset restored 14 February 2027 (46 days) and the demo account was put back as it was (no saved date). Screenshots in `artifacts/qa/shots/live_final/`.
+- Test conversations made on the demo account were archived.
+
+### Screenshots viewed
+- Local tutor (`artifacts/qa/shots/local_tutor/`): `desktop_dark_trial_balance.png`, `desktop_dark_business_letter.png`, `desktop_light_trial_balance.png`, `mobile_dark_trial_balance.png`, `mobile_light_trial_balance.png`, `mobile_dark_empty.png`, `desktop_dark_empty.png`.
+- Exam date (`artifacts/qa/shots/exam_date/`): `desktop_dark_today.png`, `mobile_dark_today.png`, `mobile_light_today_saved_date.png`, `desktop_light_done.png`, `mobile_dark_settings_saved.png`.
+- Live (`artifacts/qa/shots/live_final/`): `live_desktop_dark_today.png`, `live_desktop_dark_ai_trial.png`, `live_desktop_light_today.png`, `live_desktop_light_ai_trial.png`, `live_mobile_dark_today.png`, `live_mobile_dark_ai_trial.png`, `live_mobile_light_today.png`, `live_mobile_light_ai_trial.png`.
+
+### Notes and limits
+- AI provider path with a real key was not run (AI badge and provider answers); local mode is what runs with no key, as live.
+- Live admin login/upload was not run; admin checks are local.
+- Live `/revision` has 0 sheets in the production database (pre-existing; not changed). The tutor's business-letter answer comes from the seeded revision notes read at runtime.
+- Electron/Tauri shell, non-Chromium browsers and screen reader were not run.
