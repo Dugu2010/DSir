@@ -5,7 +5,7 @@
   {
    "step": "pace/dark: countdown shows days to 14 Feb 2027",
    "ok": true,
-   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover "
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover "
   },
   {
    "step": "pace/dark: date and weeks left shown",
@@ -15,7 +15,7 @@
   {
    "step": "pace/dark: weekly pace hint shown",
    "ok": true,
-   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover every chapter, aim for about 10 lessons a week (about 2 a day). |  | THIS WEEK'S CHA"
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover every chapter, aim for about 10 lessons a week (about 2 a day). |  | THIS WEEK'S CHA"
   },
   {
    "step": "pace/dark: this week's chapters listed",
@@ -180,7 +180,7 @@
   {
    "step": "pace/light: countdown shows days to 14 Feb 2027",
    "ok": true,
-   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover "
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover "
   },
   {
    "step": "pace/light: date and weeks left shown",
@@ -190,7 +190,7 @@
   {
    "step": "pace/light: weekly pace hint shown",
    "ok": true,
-   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover every chapter, aim for about 10 lessons a week (about 2 a day). |  | THIS WEEK'S CHA"
+   "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover every chapter, aim for about 10 lessons a week (about 2 a day). |  | THIS WEEK'S CHA"
   },
   {
    "step": "pace/light: this week's chapters listed",

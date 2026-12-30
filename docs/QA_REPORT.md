@@ -611,3 +611,39 @@ Two QA-script fixes were needed before the run:
 - `live_seed.py` assumed the four new papers still had attempts. It now picks a playable paper per viewport/theme (preferring the new papers, then any mock with attempts left) and prints the paper it used. It also asks the two tutor questions the brief names: "forms of business organisation" and "depreciation straight line and written down value" (it used to ask "journal entries and posting").
 
 Results: API (demo login, 46 sheets/584 items, 5 subjects, 104 exercises covering 46/46 chapters, Accountancy project chapter practice, mock papers for all 5 subjects, four new papers 48 q / 90 min) — all passed. Browser at 1440×900 and 390×844, dark and light: Revision (46 cards, 5 subjects, no overflow), Practice (Accountancy filter with project-chapter exercise, no overflow), mock paper opened and completed to the result screen (30, 48 and 36 questions across the combos; wrong-answer chapter links 30/36/36/36, all links 200, no overflow), both tutor answers (badge "From your course notes", lesson and practice links, no overflow), 0 page/console errors. JSON: `artifacts/qa/live_seed.json`.
+
+### 17.4 Remaining local checks (all passed on the final tree)
+
+| Check | Result |
+|---|---|
+| `pytest -q` (backend) | **374 passed** (782 warnings), 0 failed |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl | **69 records** (desktop 30, mobile 30, tablet 8 + 1 meta line), all HTTP 200, 0 console errors, 0 failed `/api/` calls, 0 horizontal overflows |
+| `journeys.py` | **11/11** steps |
+| `light_mode.py` | **183/183** |
+| `light_states.py` | **59/59** |
+| `revision_sheets.py` | **97/97** |
+| `ai_import.py` | **154/154** |
+| `ai_chat.py` | **204/204** |
+| `nav_exam.py` | **86/86** |
+| `companion.py` | **80/80** |
+| `sandbox_emoji.py` | **18/18** |
+| `local_tutor.py` | **204/204** |
+| `exam_date.py` | **72/72** |
+| `live_seed.py` (live) | **72/72** |
+
+The crawl's meta line still reports `resolved_lesson: null / lesson_links: 0`; the crawl exit status is 0 and every page passed its checks. No application code changed in this pass, so no product code required a fix.
+
+### 17.5 What changed since `e1b9a27`
+
+- `bb4cb32` — startup content sync (`app.seed_startup`, `app.seed_mock_exams`, missing-exercise insert, revision-sheet upsert), question chapter links (migration `0016_question_chapter_links`, `_chapter_links` in quiz submit/results, "Revise this chapter" link on the result screen), one full mock paper per subject where missing, Accountancy project/exam chapter practice exercises, eight new local-tutor commerce topics, and deploy/render startup updates.
+- `f4a3d8d` (this pass) — QA-only: `live_seed.py` picks a playable mock paper, parses the uppercase question count, and asks the two tutor questions from the brief; QA report, evidence log and JSON outputs updated. No product code changed.
+
+### 17.6 Still not verified
+
+- Real AI provider answers (no key configured); only local tutor mode was run.
+- Live admin login/upload was not run; admin checks are local.
+- Live demo account has 0 attempts left on Business Studies, Economics, Computer Science and English Core mock papers (and Business Studies/Economics have no saved completed attempt to review), so the live mock-result flow was verified on the Accountancy papers instead. A full fresh-account pass on live was not run.
+- The 390 px toast-over-title overlap on the mock result screen was seen, not changed.
+- Electron/Tauri shell, non-Chromium browsers, touch devices and screen readers were not run.

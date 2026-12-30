@@ -477,3 +477,26 @@ Script fixes before the run (committed): playable paper selection when a paper's
 ### Screenshots inspected (vision)
 
 All 24 screen shots for Revision, Practice, mock result top/wrong and both tutor answers at 1440 and 390, dark and light (plus the 4 exams list shots exist): Revision shows 46 sheets · 5 subjects with 12 Accountancy chapters and 14-item cards; Practice shows the Accountancy filter and numerical exercise cards; mock result shows "Not quite yet", score, attempt line, "Review your answers" with wrong answers first and "Revise this chapter: <chapter> →" links; tutor shows the two grounded answers with formula/definition, badge and Read and practise links. Only cosmetic issue seen: on 390 the error toast briefly covers the fixed top-bar title on the result screen. Test tutor chats left on the demo account by earlier/current QA runs (30) were deleted afterwards.
+
+### Local checks (final tree)
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 374 passed (782 warnings) |
+| `npx tsc --noEmit` | 0 errors |
+| `npm run build` | exit 0 |
+| `run_qa.py` crawl | 69 records (desktop 30, mobile 30, tablet 8 + meta): all 200, 0 console errors, 0 failed API calls, 0 overflow |
+| `journeys.py` | 11/11 |
+| `light_mode.py` | 183/183 |
+| `light_states.py` | 59/59 |
+| `revision_sheets.py` | 97/97 |
+| `ai_import.py` | 154/154 |
+| `ai_chat.py` | 204/204 |
+| `nav_exam.py` | 86/86 |
+| `companion.py` | 80/80 |
+| `sandbox_emoji.py` | 18/18 |
+| `local_tutor.py` | 204/204 |
+| `exam_date.py` | 72/72 |
+| `live_seed.py` (live) | 72/72 |
+
+Commits: `bb4cb32` (content/seed/results/tutor changes since `e1b9a27`) and `f4a3d8d` (QA script fixes + this record, pushed to `main`). No product code changed in this final pass.

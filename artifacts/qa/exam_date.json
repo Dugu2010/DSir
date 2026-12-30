@@ -14,9 +14,9 @@
       "detail": "2027-02-14"
     },
     {
-      "step": "api default countdown is 46 days in India time",
+      "step": "api default countdown is 45 days in India time",
       "ok": true,
-      "detail": "46"
+      "detail": "45"
     },
     {
       "step": "api next_lesson is the first unfinished lesson of this week's chapter",
@@ -36,7 +36,7 @@
     {
       "step": "api countdown and pace use the saved date",
       "ok": true,
-      "detail": "days=61 weeks=9 perweek=8"
+      "detail": "days=60 weeks=9 perweek=8"
     },
     {
       "step": "api another learner keeps the default date",
@@ -61,7 +61,7 @@
     {
       "step": "api countdown returns to the default after reset",
       "ok": true,
-      "detail": "46"
+      "detail": "45"
     },
     {
       "step": "api next_lesson is null when every chapter is done",
@@ -71,7 +71,7 @@
     {
       "step": "desktop/dark: Today shows the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
     },
     {
       "step": "desktop/dark: Do this now shows the next lesson and what it covers",
@@ -121,12 +121,12 @@
     {
       "step": "desktop/dark: Today countdown uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 60 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
     },
     {
       "step": "desktop/dark: weekly pace uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 60 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
     },
     {
       "step": "desktop/dark: reset restores the default exam date",
@@ -136,7 +136,7 @@
     {
       "step": "desktop/dark: Today returns to the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
     },
     {
       "step": "desktop/dark: no page or console errors",
@@ -146,7 +146,7 @@
     {
       "step": "desktop/light: Today shows the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
     },
     {
       "step": "desktop/light: Do this now shows the next lesson and what it covers",
@@ -191,12 +191,12 @@
     {
       "step": "desktop/light: Today countdown uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 60 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
     },
     {
       "step": "desktop/light: weekly pace uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 60 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
     },
     {
       "step": "desktop/light: reset restores the default exam date",
@@ -206,7 +206,7 @@
     {
       "step": "desktop/light: Today returns to the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
     },
     {
       "step": "desktop/light: no page or console errors",
@@ -216,7 +216,7 @@
     {
       "step": "mobile/dark: Today shows the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
     },
     {
       "step": "mobile/dark: Do this now shows the next lesson and what it covers",
@@ -261,12 +261,12 @@
     {
       "step": "mobile/dark: Today countdown uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 60 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
     },
     {
       "step": "mobile/dark: weekly pace uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 60 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
     },
     {
       "step": "mobile/dark: reset restores the default exam date",
@@ -276,7 +276,7 @@
     {
       "step": "mobile/dark: Today returns to the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
     },
     {
       "step": "mobile/dark: no page or console errors",
@@ -286,7 +286,7 @@
     {
       "step": "mobile/light: Today shows the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 "
     },
     {
       "step": "mobile/light: Do this now shows the next lesson and what it covers",
@@ -331,12 +331,12 @@
     {
       "step": "mobile/light: Today countdown uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 61 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 60 days |  | Monday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done |  | To "
     },
     {
       "step": "mobile/light: weekly pace uses the saved date",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 61 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
+      "detail": "CBSE CLASS 11 EXAMS\n\nExams start in 60 days\n\nMonday, 1 March 2027 \u00b7 9 weeks to go \u00b7 0 of 46 chapters done\n\nTo cover every chapter, aim for about 8 lessons a week (about 2 a day).\n\nTHIS WEEK'S CHAPTERS\n\nACCOUNTANCY\nIntroduction to Accounting\n2 lessons\nACCOUNTANCY\nTheory Base of Accounting\n2 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 I\n3 lessons\nACCOUNTANCY\nRecording of Transactions \u2014 II\n1 less"
     },
     {
       "step": "mobile/light: reset restores the default exam date",
@@ -346,7 +346,7 @@
     {
       "step": "mobile/light: Today returns to the default countdown",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 46 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks "
     },
     {
       "step": "mobile/light: no page or console errors",

@@ -65,7 +65,7 @@
   {
    "step": "companion/dark/desktop: four links point at the right pages",
    "ok": true,
-   "detail": "{'/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/messages'}"
+   "detail": "{'/messages', '/exams', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/revision'}"
   },
   {
    "step": "companion/dark/desktop: tutor form shown",
@@ -95,7 +95,7 @@
   {
    "step": "companion/dark/desktop: tutor form gives a reply or a clear message",
    "ok": true,
-   "detail": "-69c06546567b) [Practice: Net profit from gross profit](/practice/4ee13614-1515-4faa-8557-d2a4fea67ea3) [Revision sheets](/revision) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+   "detail": "?lesson=basic-accounting-terms) [Practice: Find capital from assets and liabilities](/practice/c2263f03-66c0-4041-981d-47c1e87806b0) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
   },
   {
    "step": "companion/dark/tablet: panel is visible and fully inside the viewport",
@@ -125,7 +125,7 @@
   {
    "step": "companion/dark/tablet: four links point at the right pages",
    "ok": true,
-   "detail": "{'/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/messages'}"
+   "detail": "{'/messages', '/exams', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/revision'}"
   },
   {
    "step": "companion/dark/tablet: tutor form shown",
@@ -140,7 +140,7 @@
   {
    "step": "companion/dark/tablet: tutor form gives a reply or a clear message",
    "ok": true,
-   "detail": "-69c06546567b) [Practice: Net profit from gross profit](/practice/4ee13614-1515-4faa-8557-d2a4fea67ea3) [Revision sheets](/revision) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+   "detail": "?lesson=basic-accounting-terms) [Practice: Find capital from assets and liabilities](/practice/c2263f03-66c0-4041-981d-47c1e87806b0) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
   },
   {
    "step": "companion/dark/mobile: panel is visible and fully inside the viewport",
@@ -170,7 +170,7 @@
   {
    "step": "companion/dark/mobile: four links point at the right pages",
    "ok": true,
-   "detail": "{'/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/messages'}"
+   "detail": "{'/messages', '/exams', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/revision'}"
   },
   {
    "step": "companion/dark/mobile: tutor form shown",
@@ -185,7 +185,7 @@
   {
    "step": "companion/dark/mobile: tutor form gives a reply or a clear message",
    "ok": true,
-   "detail": "-69c06546567b) [Practice: Net profit from gross profit](/practice/4ee13614-1515-4faa-8557-d2a4fea67ea3) [Revision sheets](/revision) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+   "detail": "?lesson=basic-accounting-terms) [Practice: Find capital from assets and liabilities](/practice/c2263f03-66c0-4041-981d-47c1e87806b0) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
   },
   {
    "step": "companion/dark: Continue learning opens the lesson player",
@@ -265,7 +265,7 @@
   {
    "step": "companion/light/desktop: four links point at the right pages",
    "ok": true,
-   "detail": "{'/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/messages'}"
+   "detail": "{'/messages', '/exams', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/revision'}"
   },
   {
    "step": "companion/light/desktop: tutor form shown",
@@ -295,7 +295,7 @@
   {
    "step": "companion/light/desktop: tutor form gives a reply or a clear message",
    "ok": true,
-   "detail": "-69c06546567b) [Practice: Net profit from gross profit](/practice/4ee13614-1515-4faa-8557-d2a4fea67ea3) [Revision sheets](/revision) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+   "detail": "?lesson=basic-accounting-terms) [Practice: Find capital from assets and liabilities](/practice/c2263f03-66c0-4041-981d-47c1e87806b0) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
   },
   {
    "step": "companion/light/tablet: panel is visible and fully inside the viewport",
@@ -325,7 +325,7 @@
   {
    "step": "companion/light/tablet: four links point at the right pages",
    "ok": true,
-   "detail": "{'/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/messages'}"
+   "detail": "{'/messages', '/exams', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/revision'}"
   },
   {
    "step": "companion/light/tablet: tutor form shown",
@@ -340,7 +340,7 @@
   {
    "step": "companion/light/tablet: tutor form gives a reply or a clear message",
    "ok": true,
-   "detail": "-69c06546567b) [Practice: Net profit from gross profit](/practice/4ee13614-1515-4faa-8557-d2a4fea67ea3) [Revision sheets](/revision) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+   "detail": "?lesson=basic-accounting-terms) [Practice: Find capital from assets and liabilities](/practice/c2263f03-66c0-4041-981d-47c1e87806b0) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
   },
   {
    "step": "companion/light/mobile: panel is visible and fully inside the viewport",
@@ -370,7 +370,7 @@
   {
    "step": "companion/light/mobile: four links point at the right pages",
    "ok": true,
-   "detail": "{'/exams', '/revision', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/messages'}"
+   "detail": "{'/messages', '/exams', '/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting', '/revision'}"
   },
   {
    "step": "companion/light/mobile: tutor form shown",
@@ -385,7 +385,7 @@
   {
    "step": "companion/light/mobile: tutor form gives a reply or a clear message",
    "ok": true,
-   "detail": "-69c06546567b) [Practice: Net profit from gross profit](/practice/4ee13614-1515-4faa-8557-d2a4fea67ea3) [Revision sheets](/revision) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
+   "detail": "?lesson=basic-accounting-terms) [Practice: Find capital from assets and liabilities](/practice/c2263f03-66c0-4041-981d-47c1e87806b0) |  | QA COMPANION \u00b7 L1 \u00b7 SYNCED"
   },
   {
    "step": "companion/light: Continue learning opens the lesson player",
