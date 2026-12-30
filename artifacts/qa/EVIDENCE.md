@@ -500,3 +500,4 @@ All 24 screen shots for Revision, Practice, mock result top/wrong and both tutor
 | `live_seed.py` (live) | 72/72 |
 
 Commits: `bb4cb32` (content/seed/results/tutor changes since `e1b9a27`) and `f4a3d8d` (QA script fixes + this record, pushed to `main`). No product code changed in this final pass.
+- Toast fix: `Toaster` in `frontend/src/lib/providers.tsx` now has `containerStyle={{ top: 72 }}`, so on 390 px the toast sits below the 56 px mock-result top bar and never covers the title; verified in `artifacts/qa/shots/toast_fix/result_toast_390_{dark,light}.png` (toast `y=89`, header ends at 56, title fully visible).

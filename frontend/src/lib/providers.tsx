@@ -35,6 +35,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       )}
       <Toaster
         position="top-right"
+        containerStyle={{ top: 72 }}
         toastOptions={{
           duration: 4000,
           style: {

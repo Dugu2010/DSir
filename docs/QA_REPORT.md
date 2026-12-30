@@ -645,5 +645,5 @@ The crawl's meta line still reports `resolved_lesson: null / lesson_links: 0`; t
 - Real AI provider answers (no key configured); only local tutor mode was run.
 - Live admin login/upload was not run; admin checks are local.
 - Live demo account has 0 attempts left on Business Studies, Economics, Computer Science and English Core mock papers (and Business Studies/Economics have no saved completed attempt to review), so the live mock-result flow was verified on the Accountancy papers instead. A full fresh-account pass on live was not run.
-- The 390 px toast-over-title overlap on the mock result screen was seen, not changed.
+- The 390 px toast-over-title overlap on the mock result screen was fixed after this pass: `Toaster` now starts at `top: 72`, below the 56 px top bar.
 - Electron/Tauri shell, non-Chromium browsers, touch devices and screen readers were not run.
