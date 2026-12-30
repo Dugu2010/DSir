@@ -445,5 +445,35 @@ Commits: `cac2853` (local tutor, Do this now card, saved exam date, tests, QA sc
 ### Notes and limits
 - AI provider path with a real key was not run (AI badge and provider answers); local mode is what runs with no key, as live.
 - Live admin login/upload was not run; admin checks are local.
-- Live `/revision` has 0 sheets in the production database (pre-existing; not changed). The tutor's business-letter answer comes from the seeded revision notes read at runtime.
+- Live `/revision` had 0 sheets at that time; after `bb4cb32` the live site returns 46 sheets / 584 items (see Pass 9).
 - Electron/Tauri shell, non-Chromium browsers and screen reader were not run.
+
+---
+
+## Pass 9 — Final live verification on `bb4cb32` (2026-12-30)
+
+**Live site:** `https://dsir.dpdns.org`, demo learner `demo@dsir.dev`. **Local:** fresh PostgreSQL (pgserver), migrations 0001–0016, `app.seed`, `app.seed_curriculum`, `app.seed_startup`, `app.seed_classroom`, `app.seed_learning`; FastAPI :8010, Next.js production build (`NEXT_PUBLIC_API_URL=` empty, `API_PROXY_TARGET=http://127.0.0.1:8010`) on :3000; no AI key.
+
+### Live content counts (live API)
+
+| Subject | Chapters | Lessons | Exercises | Chapters with practice | Mock papers |
+|---|---:|---:|---:|---:|---|
+| Accountancy | 12 | 26 | 30 | 12/12 | 3 (Half-Yearly 30 q/90 min, Annual 48/180, Pre-Board 36/120) |
+| Business Studies | 10 | 10 | 10 | 10/10 | 1 (Full-Syllabus 48/90) |
+| Computer Science | 8 | 8 | 8 | 8/8 | 1 (Full-Syllabus 48/90) |
+| Economics | 8 | 8 | 8 | 8/8 | 1 (Full-Syllabus 48/90) |
+| English Core | 8 | 15 | 48 | 8/8 | 1 (Full-Syllabus 48/90) |
+| Total | 46 | 67 | 104 | 46/46 | 7 |
+
+Revision sheets: 46 sheets, 584 items (Accountancy 12/155, Business Studies 10/132, Computer Science 8/89, Economics 8/118, English Core 8/90). Accountancy has three pre-existing mock papers; the other four subjects have exactly one each. Seeded papers were not changed.
+
+### Live browser checks (`artifacts/qa/live_seed.py`): 72 / 72
+
+Script fixes before the run (committed): playable paper selection when a paper's attempts are used, case-insensitive question-count parsing ("QUESTION 1 OF 30"), and the tutor question "forms of business organisation" instead of "journal entries and posting".
+
+- API: demo login, 46 sheets / 584 items / 5 subjects, 104 exercises covering 46/46 chapters, Accountancy project chapter exercises present, 5 subjects have a mock paper, four new papers are 48 q / 90 min — all PASS.
+- Browser at 1440×900 and 390×844, dark and light: Revision (46 cards, 5 subjects, 0 overflow), Practice Accountancy filter including project chapter (0 overflow), mock paper opened and completed to result screen (30 / 48 / 36 / 36 questions; 30 / 36 / 36 / 36 wrong-answer chapter links; chapter link 200; 0 overflow), tutor answers for "forms of business organisation" and "depreciation straight line and written down value" (badge "From your course notes", lesson + practice links, 0 overflow), 0 page/console errors. JSON `artifacts/qa/live_seed.json`, 28 screenshots `artifacts/qa/shots/live_seed/`.
+
+### Screenshots inspected (vision)
+
+All 24 screen shots for Revision, Practice, mock result top/wrong and both tutor answers at 1440 and 390, dark and light (plus the 4 exams list shots exist): Revision shows 46 sheets · 5 subjects with 12 Accountancy chapters and 14-item cards; Practice shows the Accountancy filter and numerical exercise cards; mock result shows "Not quite yet", score, attempt line, "Review your answers" with wrong answers first and "Revise this chapter: <chapter> →" links; tutor shows the two grounded answers with formula/definition, badge and Read and practise links. Only cosmetic issue seen: on 390 the error toast briefly covers the fixed top-bar title on the result screen. Test tutor chats left on the demo account by earlier/current QA runs (30) were deleted afterwards.

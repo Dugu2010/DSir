@@ -1,5 +1,5 @@
 {
-  "email": "qa.journey.1798580167@example.com",
+  "email": "qa.journey.1798657476@example.com",
   "steps": [
     {
       "step": "signup",
@@ -24,7 +24,7 @@
     {
       "step": "bookmark persisted",
       "ok": true,
-      "detail": "Bookmarks |  | 1 saved item to come back to. |  | Business: Meaning, Objectives and Classification |  | Lesson \u00b7 12/29/2026"
+      "detail": "Bookmarks |  | 1 saved item to come back to. |  | Business: Meaning, Objectives and Classification |  | Lesson \u00b7 12/30/2026"
     },
     {
       "step": "numeric practice exercise graded",

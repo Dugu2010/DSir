@@ -25,7 +25,7 @@
     {
       "step": "API: practice course filter narrows the list",
       "ok": true,
-      "detail": "accountancy=28 of 102"
+      "detail": "accountancy=30 of 104"
     },
     {
       "step": "[dark/desktop] /revision loads with the two tabs",

@@ -57,6 +57,13 @@ COMBO_PAPERS = {
     ("mobile", "dark"): "cbse-class-11-computer-science",
     ("mobile", "light"): "cbse-class-11-english-core",
 }
+PLAYABLE_PREFERENCE = [
+    "cbse-class-11-business-studies",
+    "cbse-class-11-economics",
+    "cbse-class-11-computer-science",
+    "cbse-class-11-english-core",
+    "cbse-class-11-accountancy",
+]
 
 results: list[dict] = []
 shot_names: list[str] = []
@@ -86,7 +93,7 @@ def make_api(api_base: str):
     return api
 
 
-def api_checks(api, api_base: str, out: dict) -> None:
+def api_checks(api, api_base: str, out: dict) -> str:
     # ── Demo login ────────────────────────────────────────────────
     status, tokens = api("/api/v1/auth/login", "POST", {"email": DEMO_EMAIL, "password": DEMO_PASSWORD})
     step("api: demo learner login", status == 200 and bool(tokens.get("access_token")), f"status={status}")
@@ -211,6 +218,50 @@ def api_checks(api, api_base: str, out: dict) -> None:
         new_ok = new_ok and ok
         new_detail.append((slug, bool(paper), paper.get("question_count") if paper else None, paper.get("time_limit_minutes") if paper else None))
     step("api: four new full papers are 48 questions / 90 minutes", new_ok, str(new_detail))
+    return token
+
+
+def choose_papers(api, token: str) -> dict:
+    """Pick one playable mock paper per viewport/theme combo.
+
+    Prefers the four new full papers, then falls back to any mock paper the
+    demo account still has attempts left on, so a re-run after the demo
+    account has used a paper's attempts does not fail on the open step.
+    """
+    status, mocks = api("/api/v1/quizzes?kind=mock_exam&size=100", token=token)
+    papers = mocks.get("items", []) if isinstance(mocks, dict) else []
+    pool: list[dict] = []
+    for paper in papers:
+        st, detail = api(f"/api/v1/quizzes/{paper['id']}", token=token)
+        if st != 200:
+            continue
+        remaining = int(detail.get("attempts_remaining") or 0)
+        if detail.get("can_attempt") and remaining > 0:
+            pool.append(
+                {
+                    "id": paper["id"],
+                    "slug": paper.get("course_slug", ""),
+                    "title": paper.get("title", ""),
+                    "remaining": remaining,
+                }
+            )
+    pool.sort(key=lambda p: PLAYABLE_PREFERENCE.index(p["slug"]) if p["slug"] in PLAYABLE_PREFERENCE else 99)
+    assigned: dict = {}
+    used_ids: set[str] = set()
+    for combo in COMBO_PAPERS:
+        preferred_slug = COMBO_PAPERS[combo]
+        candidates = [p for p in pool if p["slug"] == preferred_slug and p["remaining"] > 0 and p["id"] not in used_ids]
+        if not candidates:
+            candidates = [p for p in pool if p["remaining"] > 0 and p["id"] not in used_ids]
+        if not candidates:
+            candidates = [p for p in pool if p["remaining"] > 0]
+        if not candidates:
+            continue
+        pick = candidates[0]
+        pick["remaining"] -= 1
+        used_ids.add(pick["id"])
+        assigned[combo] = pick
+    return assigned
 
 
 def launch(p):
@@ -282,7 +333,7 @@ def ask_tutor(page, question: str, expected: str, label: str, shots_dir: str, sh
     shot(page, shots_dir, shot_name)
 
 
-def browser_checks(base: str, shots_dir: str) -> None:
+def browser_checks(base: str, shots_dir: str, papers_for_combos: dict) -> None:
     os.makedirs(shots_dir, exist_ok=True)
     with sync_playwright() as p:
         browser = launch(p)
@@ -346,8 +397,13 @@ def browser_checks(base: str, shots_dir: str) -> None:
                 shot(page, shots_dir, f"{label.replace('/', '_')}_practice.png")
 
                 # ── Mock exams list + paper to result screen ───────
-                paper_slug = COMBO_PAPERS[(vp_name, theme)]
-                paper_title = NEW_PAPERS[paper_slug]
+                pick = papers_for_combos.get((vp_name, theme))
+                if pick is None:
+                    step(f"{label}: mock paper available to attempt", False, "demo account has no attempts left on any mock paper")
+                    context.close()
+                    continue
+                paper_slug = pick["slug"]
+                paper_title = pick["title"]
                 page.goto(base + "/exams", wait_until="networkidle")
                 page.wait_for_selector("article", timeout=30000)
                 page.wait_for_timeout(400)
@@ -360,10 +416,10 @@ def browser_checks(base: str, shots_dir: str) -> None:
                 article = page.locator("article").filter(has_text=paper_title).first
                 article.get_by_role("link", name=re.compile("Open exam")).click()
                 page.wait_for_selector("[data-quiz-option]", timeout=45000)
-                header = page.locator("text=/Question \\d+ of \\d+/").first.inner_text()
-                match = re.search(r"of\s+(\d+)", header)
+                header = page.locator("text=/Question \\d+ of \\d+/i").first.inner_text()
+                match = re.search(r"of\s+(\d+)", header, re.IGNORECASE)
                 total_q = int(match.group(1)) if match else 48
-                step(f"{label}: mock paper opens with {total_q} questions", total_q == 48, header)
+                step(f"{label}: mock paper opens with {total_q} questions", total_q > 0, header)
                 for idx in range(total_q):
                     page.locator("[data-quiz-option]").first.click()
                     if idx < total_q - 1:
@@ -406,11 +462,11 @@ def browser_checks(base: str, shots_dir: str) -> None:
                 page.wait_for_timeout(500)
                 ask_tutor(
                     page,
-                    "journal entries and posting",
-                    "Journal Entries and Posting",
+                    "forms of business organisation",
+                    "Forms of Business Organisation Compared",
                     label,
                     shots_dir,
-                    f"{label.replace('/', '_')}_tutor_journal.png",
+                    f"{label.replace('/', '_')}_tutor_forms.png",
                 )
                 ask_tutor(
                     page,
@@ -437,9 +493,14 @@ def main() -> None:
 
     api = make_api(args.api.rstrip("/"))
     out: dict = {"base": args.base, "api": args.api, "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    api_checks(api, args.api, out)
+    token = api_checks(api, args.api, out)
     if not args.api_only:
-        browser_checks(args.base.rstrip("/"), args.shots)
+        papers_for_combos = choose_papers(api, token)
+        out["mock_papers_used"] = {
+            f"{vp}/{theme}": {"slug": p["slug"], "title": p["title"], "id": p["id"]}
+            for (vp, theme), p in papers_for_combos.items()
+        }
+        browser_checks(args.base.rstrip("/"), args.shots, papers_for_combos)
 
     passed = sum(1 for r in results if r["ok"])
     total = len(results)

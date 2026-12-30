@@ -568,3 +568,46 @@ One short, exam-focused sheet per course module for all five live CBSE Class 11 
 - Live admin login/upload was not run; admin checks stay local.
 - Live `/revision` has 0 sheets in the production database (pre-existing; sheets were left as they are). The local tutor reads the seeded revision notes for those answers.
 - Electron/Tauri shell, non-Chromium browsers and screen reader were not run.
+
+---
+
+## 17. Final verification pass (2026-12-30) — live seed, screenshots and full checks
+
+**Base:** `main` at `bb4cb32`. Live site `https://dsir.dpdns.org` (demo learner `demo@dsir.dev`). Local checks on a freshly migrated and seeded database (PostgreSQL via `pgserver`, FastAPI on :8010, Next.js production build on :3000, no AI key).
+
+### 17.1 Live screenshots inspected (`artifacts/qa/shots/live_seed/`)
+
+The saved shots from the earlier stopped turn were not present in this workspace, so they were taken again with `artifacts/qa/live_seed.py` after two QA-script fixes (below). 28 real PNGs at 1440×900 and 390×844, dark and light.
+
+| Screen (files) | What it shows |
+|---|---|
+| Revision — `{desktop,mobile}_{dark,light}_revision.png` | Revision page with Flashcards and Revision sheets tabs (sheets active), search box, "46 sheets · 5 subjects", Accountancy · 12 chapters, chapter cards with CHAPTER 01/02/03, item counts (14, 14, 13 items) and "Open sheet". Dark and light both readable; 390 shows the bottom tab bar and single-column cards; no sideways overflow. |
+| Practice — `{desktop,mobile}_{dark,light}_practice.png` | Practice hub filtered to Accountancy via `/practice?course=...`, cards with type icon, difficulty chip (MEDIUM/EASY), title, description, "Numerical Problem · 10 XP · time" and Start link. Accountancy project/exam chapter practice ("Minutes left for long-answer questions", "Viva share of the project marks") is present and reachable in the list. No overflow at 390. |
+| Mock result — `{desktop,mobile}_{dark,light}_mock_result_top.png` and `..._mock_result_wrong.png` | "Not quite yet" result card with score %, correct/total, XP earned, time, attempt line (Attempt 2 of 2 / 2 of 3 / 3 of 3, best score, no-attempts-left state with disabled "No attempts left" button), "Practice what you missed" and "Back to mock exams". Below: "Review your answers", "N to review", wrong answers first with correct answer, explanation and a "Revise this chapter: <chapter> →" link (for example Recording of Transactions — II, Project Work and Exam Preparation, Trial Balance and Rectification of Errors). Chapter links returned HTTP 200. |
+| Tutor — `{desktop,mobile}_{dark,light}_tutor_forms.png` | AI Tutor with "forms of business organisation" reply: heading "Forms of Business Organisation Compared", badge "From your course notes", key points (sole trader, partnership, HUF, cooperative, company), Read and practise links to the Business Studies lesson and a practice exercise; reply box stays at the bottom on 390; no overflow. |
+| Tutor — `{desktop,mobile}_{dark,light}_tutor_depreciation.png` | AI Tutor with "depreciation straight line and written down value" reply: heading "Depreciation — Straight-Line and Written-Down-Value Methods", badge "From your course notes", formula block (closing book value = opening book value − depreciation), Read and practise links to both Accountancy lessons and two practice exercises; no overflow. |
+
+Things that looked off (none block use): on 390 the result toast ("Score: 0% — need 40% to pass.") briefly overlaps the fixed top bar title (shown as "Pre-Bo…") on the mock result screen. The tutor sidebar showed "Chats (N)" because the live QA runs left test conversations on the demo account; those test conversations were deleted afterwards (demo account now has 0 conversations).
+
+### 17.2 Live content counts (exact, from the live API)
+
+| Subject | Chapters (modules) | Lessons | Practice exercises | Chapters with practice | Mock papers |
+|---|---:|---:|---:|---:|---|
+| Accountancy | 12 | 26 | 30 | 12 / 12 | **3** — Half-Yearly (30 q, 90 min), Annual (48 q, 180 min), Pre-Board (36 q, 120 min) |
+| Business Studies | 10 | 10 | 10 | 10 / 10 | 1 — Full-Syllabus (48 q, 90 min) |
+| Computer Science | 8 | 8 | 8 | 8 / 8 | 1 — Full-Syllabus (48 q, 90 min) |
+| Economics | 8 | 8 | 8 | 8 / 8 | 1 — Full-Syllabus (48 q, 90 min) |
+| English Core | 8 | 15 | 48 | 8 / 8 | 1 — Full-Syllabus (48 q, 90 min) |
+| **Total** | **46** | **67** | **104** | **46 / 46** | **7** |
+
+- Revision sheets (already confirmed, re-read): 46 sheets, 584 items — Accountancy 12 sheets/155 items, Business Studies 10/132, Computer Science 8/89, Economics 8/118, English Core 8/90.
+- **Mock paper count note:** the brief expected exactly one mock paper per subject. Four subjects have exactly one (the new 48-question, 90-minute full papers). Accountancy has **three** pre-existing seeded papers (Half-Yearly, Annual, Pre-Board) from an earlier seed; `seed_mock_exams.py` leaves a subject untouched when any mock paper exists. These seeded papers were kept as they are (the brief says not to change seeded content). No mock paper was added, removed or edited in this pass.
+- Live demo account state: Business Studies, Economics, Computer Science and English Core mock papers now have 0 of 2 attempts left (used by live QA runs); Accountancy Half-Yearly 1/2, Annual 1/2, Pre-Board 3/3 remain. Business Studies and Economics show "used 2" but their results endpoint answers 404 (no completed attempt saved), so "Review last attempt" is not available for those two.
+
+### 17.3 Live verification (`artifacts/qa/live_seed.py`): 72 / 72 checks passed
+
+Two QA-script fixes were needed before the run:
+- `live_seed.py` took the paper's question count from the header with a case-sensitive regex; the header is uppercased by CSS ("QUESTION 1 OF 30"), so it defaulted to 48 and tried to go past the last question. The regex is now case-insensitive.
+- `live_seed.py` assumed the four new papers still had attempts. It now picks a playable paper per viewport/theme (preferring the new papers, then any mock with attempts left) and prints the paper it used. It also asks the two tutor questions the brief names: "forms of business organisation" and "depreciation straight line and written down value" (it used to ask "journal entries and posting").
+
+Results: API (demo login, 46 sheets/584 items, 5 subjects, 104 exercises covering 46/46 chapters, Accountancy project chapter practice, mock papers for all 5 subjects, four new papers 48 q / 90 min) — all passed. Browser at 1440×900 and 390×844, dark and light: Revision (46 cards, 5 subjects, no overflow), Practice (Accountancy filter with project-chapter exercise, no overflow), mock paper opened and completed to the result screen (30, 48 and 36 questions across the combos; wrong-answer chapter links 30/36/36/36, all links 200, no overflow), both tutor answers (badge "From your course notes", lesson and practice links, no overflow), 0 page/console errors. JSON: `artifacts/qa/live_seed.json`.
