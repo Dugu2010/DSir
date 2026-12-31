@@ -162,6 +162,13 @@ export default function TodayPage() {
 
   // ── Build today's plan from real learner state ─────────────────────
   const tasks: PlanTask[] = [];
+  const examShort = pace
+    ? new Date(`${pace.exam_date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    : null;
+  const dailyTarget =
+    pace && pace.lessons_per_day > 0 && examShort
+      ? `${pace.lessons_per_day} lesson${pace.lessons_per_day === 1 ? "" : "s"} a day to finish before ${examShort}`
+      : null;
   const nextLesson = courseProgress?.next_lesson ?? null;
   if (topCourse && nextLesson) {
     tasks.push({
@@ -169,9 +176,35 @@ export default function TodayPage() {
       icon: BookOpen,
       title: nextLesson.lesson_title,
       subtitle: `Continue ${topCourse.title}`,
-      meta: `Lesson ${courseProgress?.completed_lessons ?? 0} of ${courseProgress?.total_lessons ?? topCourse.lesson_count}${nextLesson.module_title ? ` · ${nextLesson.module_title}` : ""}`,
+      meta: `Lesson ${courseProgress?.completed_lessons ?? 0} of ${courseProgress?.total_lessons ?? topCourse.lesson_count}${nextLesson.module_title ? ` · ${nextLesson.module_title}` : ""}${dailyTarget ? ` · ${dailyTarget}` : ""}`,
       href: `/courses/${topCourse.slug}/learn?lesson=${nextLesson.lesson_slug}`,
       cta: "Continue lesson",
+    });
+  } else if (pace?.next_lesson) {
+    // No course in progress yet: the plan starts with the same lesson the
+    // exam countdown paces to, so Today does not offer a random quiz first.
+    const planLesson = pace.next_lesson;
+    tasks.push({
+      id: "lesson",
+      icon: BookOpen,
+      title: planLesson.lesson_title,
+      subtitle: `${planLesson.course_title} · ${planLesson.module_title}`,
+      meta: `Lesson ${planLesson.lesson_number} of ${planLesson.lessons_in_chapter}${dailyTarget ? ` · ${dailyTarget}` : ""}`,
+      href: `/courses/${planLesson.course_slug}/learn?lesson=${planLesson.lesson_slug}`,
+      cta: "Start lesson",
+    });
+  }
+
+  const nextAssignment: AssignmentItem | undefined = upcomingData?.items?.[0];
+  if (nextAssignment) {
+    const due = new Date(nextAssignment.due_at);
+    tasks.push({
+      id: "assignment",
+      icon: ClipboardCheck,
+      title: `Hand in: ${nextAssignment.title}`,
+      subtitle: `Due ${due.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}${nextAssignment.course_title ? ` · ${nextAssignment.course_title}` : ""}`,
+      href: "/assignments",
+      cta: "Open",
     });
   }
 
@@ -229,19 +262,6 @@ export default function TodayPage() {
       subtitle: `${nextQuiz.question_count} questions${nextQuiz.time_limit_minutes ? ` · ${nextQuiz.time_limit_minutes} min` : " · no timer"} · pass ${nextQuiz.passing_score}%`,
       href: `/quizzes/${nextQuiz.id}`,
       cta: "Start quiz",
-    });
-  }
-
-  const nextAssignment: AssignmentItem | undefined = upcomingData?.items?.[0];
-  if (nextAssignment) {
-    const due = new Date(nextAssignment.due_at);
-    tasks.push({
-      id: "assignment",
-      icon: ClipboardCheck,
-      title: `Hand in: ${nextAssignment.title}`,
-      subtitle: `Due ${due.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}${nextAssignment.course_title ? ` · ${nextAssignment.course_title}` : ""}`,
-      href: "/assignments",
-      cta: "Open",
     });
   }
 
@@ -469,7 +489,7 @@ export default function TodayPage() {
                 <h2 className="font-display text-xl font-medium tracking-tight text-ink">Today&apos;s plan</h2>
                 <p className="mt-0.5 text-sm text-ink-secondary">
                   {plan.length > 0
-                    ? `${plan.length} small task${plan.length === 1 ? "" : "s"} picked from your progress.`
+                    ? `${plan.length} small task${plan.length === 1 ? "" : "s"} picked from your progress${dailyTarget ? ` · ${dailyTarget}` : ""}.`
                     : "Nothing is due yet. Choose what to study first."}
                 </p>
               </div>
@@ -497,7 +517,7 @@ export default function TodayPage() {
                 />
               </div>
             ) : (
-              <ol className="divide-y divide-border">
+              <ol className="divide-y divide-border" data-testid="today-plan">
                 {plan.map((task, index) => {
                   const Icon = task.icon;
                   const isLead = index === 0;
