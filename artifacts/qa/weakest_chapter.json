@@ -1,0 +1,78 @@
+{
+  "passed": 13,
+  "total": 13,
+  "bad": [],
+  "results": [
+    {
+      "step": "api a learner with no practice has no weakest chapter",
+      "ok": true,
+      "detail": "200 None"
+    },
+    {
+      "step": "api weakest chapter is the one with the lowest accuracy",
+      "ok": true,
+      "detail": "Classified Advertisement, Poster, Speech and Debate acc=70.0"
+    },
+    {
+      "step": "api the target is the unpassed question, one tap away",
+      "ok": true,
+      "detail": "/practice/9a384000-f8f3-470f-9585-f9f13ed9543b"
+    },
+    {
+      "step": "api the chapter link points at the lesson in its course",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-english-core/learn?lesson=advertisement-poster-speech-debate"
+    },
+    {
+      "step": "desktop/light: Today's plan has a weakest-chapter task linking straight to the question",
+      "ok": true,
+      "detail": "count=1 :: START HERE Meaning, Objectives and Users of Accounting CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction to Accounting Lesson 1 of 2 \u00b7 2 lessons a day to finish befo"
+    },
+    {
+      "step": "desktop/light: Today has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/light: the task opens that practice question",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/practice/9a384000-f8f3-470f-9585-f9f13ed9543b :: Skip to main content Classified advertisement: limit and details SHORT ANSWER EASY SHORT ANSWER Clas"
+    },
+    {
+      "step": "desktop/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/dark: Today's plan has a weakest-chapter task linking straight to the question",
+      "ok": true,
+      "detail": "count=1 :: START HERE Meaning, Objectives and Users of Accounting CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction to Accounting Lesson 1 of 2 \u00b7 2 lessons a day to finish befo"
+    },
+    {
+      "step": "mobile/dark: Today has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/dark: the task opens that practice question",
+      "ok": true,
+      "detail": "http://127.0.0.1:3000/practice/9a384000-f8f3-470f-9585-f9f13ed9543b :: Skip to main content Classified advertisement: limit and details SHORT ANSWER Classified advertiseme"
+    },
+    {
+      "step": "mobile/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "api after the QA submissions are removed the task is gone",
+      "ok": true,
+      "detail": "200 None"
+    }
+  ],
+  "shots": [
+    "desktop_light_today.png",
+    "desktop_light_question.png",
+    "mobile_dark_today.png",
+    "mobile_dark_question.png"
+  ]
+}

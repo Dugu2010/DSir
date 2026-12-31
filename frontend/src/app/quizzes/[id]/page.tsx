@@ -340,6 +340,29 @@ export default function QuizPage() {
                 No new XP this time. Retakes award XP when you beat your best score.
               </p>
             )}
+            {result.weakest_chapter && (
+              <p
+                className="mx-auto mt-4 max-w-lg text-sm text-ink-secondary"
+                data-testid="weakest-chapter-summary"
+              >
+                Your weakest chapter:{" "}
+                <strong className="font-semibold text-ink">{result.weakest_chapter.chapter_title}</strong>, accuracy{" "}
+                <strong className="font-semibold text-ink">
+                  {Number.isInteger(result.weakest_chapter.accuracy)
+                    ? result.weakest_chapter.accuracy
+                    : result.weakest_chapter.accuracy.toFixed(1)}
+                  %
+                </strong>{" "}
+                ({result.weakest_chapter.correct} of {result.weakest_chapter.total} correct).{" "}
+                <Link
+                  href={result.weakest_chapter.practice_href}
+                  data-testid="weakest-chapter-practice"
+                  className="font-medium text-coral-700 underline decoration-coral-500/40 underline-offset-2 hover:decoration-coral-500 dark:text-coral-400"
+                >
+                  Practise this chapter
+                </Link>
+              </p>
+            )}
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
               <Button
@@ -420,14 +443,19 @@ export default function QuizPage() {
                           <p className="text-sm leading-relaxed text-ink-secondary">{item.explanation}</p>
                         )}
                         {item.chapter_href && (
-                          <Link
-                            href={item.chapter_href}
-                            data-testid="wrong-answer-chapter-link"
-                            className="inline-flex items-center gap-1 text-sm font-medium text-coral-700 underline decoration-coral-500/40 underline-offset-2 hover:decoration-coral-500 dark:text-coral-400"
-                          >
-                            Revise this chapter{item.chapter_title ? `: ${item.chapter_title}` : ""}
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </Link>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1">
+                            <Link
+                              href={item.chapter_href}
+                              data-testid="wrong-answer-chapter-link"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-500"
+                            >
+                              <BookOpen className="h-4 w-4" aria-hidden="true" />
+                              Study this chapter now
+                            </Link>
+                            {item.chapter_title && (
+                              <span className="text-xs text-ink-tertiary">{item.chapter_title}</span>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>

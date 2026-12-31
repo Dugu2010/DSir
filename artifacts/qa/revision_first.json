@@ -26,12 +26,12 @@
     {
       "step": "desktop/dark: countdown card switches to revision guidance",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters done |  | One day to go.  links=['/revision', '/exams']"
     },
     {
       "step": "desktop/dark: countdown card drops the lessons-a-week target and chapter plan",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters d"
     },
     {
       "step": "desktop/dark: Do this now leads with revision, not a new chapter",
@@ -41,7 +41,7 @@
     {
       "step": "desktop/dark: first plan task is the mock paper, marked Start here",
       "ok": true,
-      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/91c02eea-a116-4a27-a209-57a102ccd153"
     },
     {
       "step": "desktop/dark: Today has no sideways overflow",
@@ -56,12 +56,12 @@
     {
       "step": "desktop/light: countdown card switches to revision guidance",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters done |  | One day to go.  links=['/revision', '/exams']"
     },
     {
       "step": "desktop/light: countdown card drops the lessons-a-week target and chapter plan",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters d"
     },
     {
       "step": "desktop/light: Do this now leads with revision, not a new chapter",
@@ -71,7 +71,7 @@
     {
       "step": "desktop/light: first plan task is the mock paper, marked Start here",
       "ok": true,
-      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/91c02eea-a116-4a27-a209-57a102ccd153"
     },
     {
       "step": "desktop/light: Today has no sideways overflow",
@@ -86,12 +86,12 @@
     {
       "step": "mobile/dark: countdown card switches to revision guidance",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters done |  | One day to go.  links=['/revision', '/exams']"
     },
     {
       "step": "mobile/dark: countdown card drops the lessons-a-week target and chapter plan",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters d"
     },
     {
       "step": "mobile/dark: Do this now leads with revision, not a new chapter",
@@ -101,7 +101,7 @@
     {
       "step": "mobile/dark: first plan task is the mock paper, marked Start here",
       "ok": true,
-      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/91c02eea-a116-4a27-a209-57a102ccd153"
     },
     {
       "step": "mobile/dark: Today has no sideways overflow",
@@ -116,12 +116,12 @@
     {
       "step": "mobile/light: countdown card switches to revision guidance",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters done |  | One day to go.  links=['/revision', '/exams']"
     },
     {
       "step": "mobile/light: countdown card drops the lessons-a-week target and chapter plan",
       "ok": true,
-      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 day to go \u00b7 0 of 46 chapters d"
     },
     {
       "step": "mobile/light: Do this now leads with revision, not a new chapter",
@@ -131,7 +131,7 @@
     {
       "step": "mobile/light: first plan task is the mock paper, marked Start here",
       "ok": true,
-      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/91c02eea-a116-4a27-a209-57a102ccd153"
     },
     {
       "step": "mobile/light: Today has no sideways overflow",

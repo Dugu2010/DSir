@@ -1,0 +1,178 @@
+{
+  "passed": 32,
+  "total": 32,
+  "bad": [],
+  "results": [
+    {
+      "step": "desktop/dark: API result names the weakest chapter with a practice link",
+      "ok": true,
+      "detail": "{'chapter_title': 'Collection, Organisation and Presentation of Data', 'correct': 0, 'total': 6, 'accuracy': 0.0, 'lesson_href': '/courses/cbse-class-11-economics/learn?lesson=data"
+    },
+    {
+      "step": "desktop/dark: the weakest chapter's practice link opens a real practice question",
+      "ok": true,
+      "detail": "/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "desktop/dark: theme applied",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "step": "desktop/dark: summary line names the weakest chapter and its accuracy",
+      "ok": true,
+      "detail": "Your weakest chapter: Collection, Organisation and Presentation of Data, accuracy 0% (0 of 6 correct). Practise this chapter href=/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "desktop/dark: every wrong answer has a 'Study this chapter now' button",
+      "ok": true,
+      "detail": "48 buttons of 48 wrong; first=/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation"
+    },
+    {
+      "step": "desktop/dark: the button's href is a real lesson and its page opens",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation lesson_exists=True status=200"
+    },
+    {
+      "step": "desktop/dark: mock result has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/dark: no app console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "desktop/light: API result names the weakest chapter with a practice link",
+      "ok": true,
+      "detail": "{'chapter_title': 'Collection, Organisation and Presentation of Data', 'correct': 0, 'total': 6, 'accuracy': 0.0, 'lesson_href': '/courses/cbse-class-11-economics/learn?lesson=data"
+    },
+    {
+      "step": "desktop/light: the weakest chapter's practice link opens a real practice question",
+      "ok": true,
+      "detail": "/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "desktop/light: theme applied",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "step": "desktop/light: summary line names the weakest chapter and its accuracy",
+      "ok": true,
+      "detail": "Your weakest chapter: Collection, Organisation and Presentation of Data, accuracy 0% (0 of 6 correct). Practise this chapter href=/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "desktop/light: every wrong answer has a 'Study this chapter now' button",
+      "ok": true,
+      "detail": "48 buttons of 48 wrong; first=/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation"
+    },
+    {
+      "step": "desktop/light: the button's href is a real lesson and its page opens",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation lesson_exists=True status=200"
+    },
+    {
+      "step": "desktop/light: mock result has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/light: no app console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/dark: API result names the weakest chapter with a practice link",
+      "ok": true,
+      "detail": "{'chapter_title': 'Collection, Organisation and Presentation of Data', 'correct': 0, 'total': 6, 'accuracy': 0.0, 'lesson_href': '/courses/cbse-class-11-economics/learn?lesson=data"
+    },
+    {
+      "step": "mobile/dark: the weakest chapter's practice link opens a real practice question",
+      "ok": true,
+      "detail": "/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "mobile/dark: theme applied",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "step": "mobile/dark: summary line names the weakest chapter and its accuracy",
+      "ok": true,
+      "detail": "Your weakest chapter: Collection, Organisation and Presentation of Data, accuracy 0% (0 of 6 correct). Practise this chapter href=/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "mobile/dark: every wrong answer has a 'Study this chapter now' button",
+      "ok": true,
+      "detail": "48 buttons of 48 wrong; first=/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation"
+    },
+    {
+      "step": "mobile/dark: the button's href is a real lesson and its page opens",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation lesson_exists=True status=200"
+    },
+    {
+      "step": "mobile/dark: mock result has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/dark: no app console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/light: API result names the weakest chapter with a practice link",
+      "ok": true,
+      "detail": "{'chapter_title': 'Collection, Organisation and Presentation of Data', 'correct': 0, 'total': 6, 'accuracy': 0.0, 'lesson_href': '/courses/cbse-class-11-economics/learn?lesson=data"
+    },
+    {
+      "step": "mobile/light: the weakest chapter's practice link opens a real practice question",
+      "ok": true,
+      "detail": "/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "mobile/light: theme applied",
+      "ok": true,
+      "detail": "False"
+    },
+    {
+      "step": "mobile/light: summary line names the weakest chapter and its accuracy",
+      "ok": true,
+      "detail": "Your weakest chapter: Collection, Organisation and Presentation of Data, accuracy 0% (0 of 6 correct). Practise this chapter href=/practice/2cafe6aa-49ae-4979-99ec-e71d28ccb4f4"
+    },
+    {
+      "step": "mobile/light: every wrong answer has a 'Study this chapter now' button",
+      "ok": true,
+      "detail": "48 buttons of 48 wrong; first=/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation"
+    },
+    {
+      "step": "mobile/light: the button's href is a real lesson and its page opens",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation lesson_exists=True status=200"
+    },
+    {
+      "step": "mobile/light: mock result has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/light: no app console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "shots": [
+    "desktop_dark_mock_result.png",
+    "desktop_dark_study_button.png",
+    "desktop_light_mock_result.png",
+    "desktop_light_study_button.png",
+    "mobile_dark_mock_result.png",
+    "mobile_dark_study_button.png",
+    "mobile_light_mock_result.png",
+    "mobile_light_study_button.png"
+  ],
+  "paper": "Economics Full-Syllabus Mock Examination"
+}

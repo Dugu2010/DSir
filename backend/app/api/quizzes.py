@@ -3,12 +3,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from app.database import get_db
 from app.models import (
-    Quiz, Question, QuestionOption, QuizAttempt, Course, Module, Lesson,
+    Quiz, Question, QuestionOption, QuizAttempt, Course, Module, Lesson, Exercise,
 )
 from app.schemas import (
     QuizDetailResponse, QuizResultResponse, QuizAttemptStartResponse,
     QuestionResponse, QuestionOptionResponse,
-    QuizSubmission, PaginatedResponse, QuizResponse,
+    QuizSubmission, PaginatedResponse, QuizResponse, QuizWeakestChapter,
 )
 from app.utils.deps import get_current_active_user
 from app.services import gamification
@@ -111,8 +111,70 @@ async def _chapter_links(db: AsyncSession, quiz: Quiz, questions: list[Question]
         links[str(question.id)] = {
             "chapter_title": module.title if module else lesson.title,
             "chapter_href": f"/courses/{course.slug}/learn?lesson={lesson.slug}",
+            "course_slug": course.slug,
+            "lesson_id": str(lesson.id),
         }
     return links
+
+
+async def _weakest_chapter(
+    db: AsyncSession,
+    chapters: dict[str, dict],
+    feedback: list[dict],
+) -> QuizWeakestChapter | None:
+    """The chapter the learner did worst in on this attempt.
+
+    Questions are grouped by their chapter link; a chapter's accuracy is the
+    share of its questions answered correctly. Only chapters with at least one
+    wrong answer are candidates, the lowest accuracy wins (ties: more questions,
+    then title). practice_href opens a practice question from that chapter's
+    lesson when one exists, else the subject's practice list.
+    """
+    grouped: dict[str, dict] = {}
+    for item in feedback:
+        chapter = chapters.get(item["question_id"])
+        if not chapter:
+            continue
+        entry = grouped.setdefault(
+            chapter["chapter_href"],
+            {
+                "chapter_title": chapter["chapter_title"],
+                "chapter_href": chapter["chapter_href"],
+                "course_slug": chapter.get("course_slug"),
+                "lesson_id": chapter.get("lesson_id"),
+                "correct": 0,
+                "total": 0,
+            },
+        )
+        entry["total"] += 1
+        if item.get("correct"):
+            entry["correct"] += 1
+    weak = [c for c in grouped.values() if c["correct"] < c["total"]]
+    if not weak:
+        return None
+    for c in weak:
+        c["accuracy"] = round(c["correct"] / c["total"] * 100, 1)
+    weakest = sorted(weak, key=lambda c: (c["accuracy"], -c["total"], c["chapter_title"]))[0]
+    practice_href = f"/practice?course={weakest['course_slug']}" if weakest.get("course_slug") else "/practice"
+    if weakest.get("lesson_id"):
+        exercise_id = (
+            await db.execute(
+                select(Exercise.id)
+                .where(Exercise.lesson_id == UUID(weakest["lesson_id"]), Exercise.deleted_at.is_(None))
+                .order_by(Exercise.display_order, Exercise.id)
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if exercise_id:
+            practice_href = f"/practice/{exercise_id}"
+    return QuizWeakestChapter(
+        chapter_title=weakest["chapter_title"],
+        correct=weakest["correct"],
+        total=weakest["total"],
+        accuracy=weakest["accuracy"],
+        lesson_href=weakest["chapter_href"],
+        practice_href=practice_href,
+    )
 
 
 def _start_payload(
@@ -514,6 +576,7 @@ async def submit_quiz(
         chapter = chapters.get(item["question_id"]) or {}
         item["chapter_title"] = chapter.get("chapter_title")
         item["chapter_href"] = chapter.get("chapter_href")
+    weakest_chapter = await _weakest_chapter(db, chapters, feedback)
 
     score = (earned_points / total_points * 100) if total_points > 0 else 0
     passed = score >= quiz.passing_score
@@ -579,6 +642,7 @@ async def submit_quiz(
         question_times=question_times,
         completed_at=now,
         feedback=feedback,
+        weakest_chapter=weakest_chapter,
     )
 
 
@@ -633,6 +697,7 @@ async def get_quiz_results(
         chapter = chapters.get(item["question_id"]) or {}
         item["chapter_title"] = chapter.get("chapter_title")
         item["chapter_href"] = chapter.get("chapter_href")
+    weakest_chapter = await _weakest_chapter(db, chapters, feedback)
 
     used, best_score, _, _ = await _attempt_usage(db, quiz_id, current_user.id)
 
@@ -656,4 +721,5 @@ async def get_quiz_results(
         },
         completed_at=attempt.completed_at or attempt.created_at,
         feedback=feedback,
+        weakest_chapter=weakest_chapter,
     )

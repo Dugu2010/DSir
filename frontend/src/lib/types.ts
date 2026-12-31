@@ -421,6 +421,15 @@ export interface QuizFeedbackItem {
   chapter_href?: string | null;
 }
 
+export interface WeakestQuizChapter {
+  chapter_title: string;
+  correct: number;
+  total: number;
+  accuracy: number;
+  lesson_href: string;
+  practice_href: string;
+}
+
 export interface QuizResult {
   quiz_id: string;
   attempt_id?: string | null;
@@ -439,6 +448,8 @@ export interface QuizResult {
   question_times: Record<string, number>;
   completed_at: string;
   feedback?: QuizFeedbackItem[];
+  /** The chapter this attempt went worst in, with where to study it. */
+  weakest_chapter?: WeakestQuizChapter | null;
 }
 
 export interface SavedSnippet {

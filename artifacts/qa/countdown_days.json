@@ -1,0 +1,119 @@
+{
+  "passed": 21,
+  "total": 21,
+  "bad": [],
+  "results": [
+    {
+      "step": "api exam date set to two days away",
+      "ok": true,
+      "detail": "2027-01-02"
+    },
+    {
+      "step": "api pace reports 2 days left, 1 week left, revision phase",
+      "ok": true,
+      "detail": "days=2 weeks=1 phase=revise"
+    },
+    {
+      "step": "desktop/dark: countdown reads '2 days to go', not a week",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "desktop/dark: day-before-exam guidance is shown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "desktop/dark: no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "desktop/light: countdown reads '2 days to go', not a week",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "desktop/light: day-before-exam guidance is shown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "desktop/light: no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/dark: countdown reads '2 days to go', not a week",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "mobile/dark: day-before-exam guidance is shown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "mobile/dark: no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/light: countdown reads '2 days to go', not a week",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "mobile/light: day-before-exam guidance is shown",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 2 days Saturday, 2 January 2027 \u00b7 2 days to go \u00b7 0 of 46 chapters done Exams are close. Spend today revising: due f"
+    },
+    {
+      "step": "mobile/light: no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "api exam date set back to 14 Feb 2027",
+      "ok": true,
+      "detail": "2027-02-14"
+    },
+    {
+      "step": "api pace is back to the learn phase 45 days out",
+      "ok": true,
+      "detail": "exam=2027-02-14 days=45 phase=learn"
+    },
+    {
+      "step": "restored: dashboard shows 45 days and '7 weeks to go' again",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS Exams start in 45 days Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done To cover every chapter, aim for about 10 l"
+    }
+  ],
+  "shots": [
+    "desktop_dark_2days.png",
+    "desktop_light_2days.png",
+    "mobile_dark_2days.png",
+    "mobile_light_2days.png",
+    "desktop_light_restored.png"
+  ]
+}

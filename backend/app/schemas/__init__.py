@@ -396,6 +396,17 @@ class QuizDetailResponse(BaseModel):
         from_attributes = True
 
 
+class QuizWeakestChapter(BaseModel):
+    """The chapter a learner did worst in on this paper, with where to study it."""
+
+    chapter_title: str
+    correct: int
+    total: int
+    accuracy: float
+    lesson_href: str
+    practice_href: str
+
+
 class QuizResultResponse(BaseModel):
     quiz_id: UUID
     attempt_id: Optional[UUID] = None
@@ -414,6 +425,7 @@ class QuizResultResponse(BaseModel):
     question_times: dict[str, int] = {}
     completed_at: datetime
     feedback: list[dict] = []
+    weakest_chapter: Optional[QuizWeakestChapter] = None
 
 
 # ── Projects ────────────────────────────────────────────────────

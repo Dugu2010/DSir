@@ -887,3 +887,48 @@ Round-10 code after the rebuild:
 - The three new round-10 scripts (`countdown_days.py`, `axe_revise.py`, `weakest_chapter.py`) have not been executed against the rebuilt app — the VM rebuild and the ten Job-1 runs used the time. `revision_first.py`, `today_plan.py` and `exam_date.py` were not re-run on the round-10 build either.
 - Full backend `pytest -q` (expected 396 = 394 + 2 new), `light_mode`, `light_states` and `live_seed` were not re-run after the weakest-chapter dashboard change.
 - The mock-result "study this chapter now" path was not chosen; the result screen already links each wrong answer to its chapter ("Revise this chapter").
+
+## 25. Round 11 — "Study this chapter now" and the weakest-chapter line on the mock result screen (`dsir-round11.patch`)
+
+### 25.1 What changed
+
+- **Mock/quiz result screen (`frontend/src/app/quizzes/[id]/page.tsx`, `lib/types.ts`).**
+  - Every wrong answer now has a **Study this chapter now** button (coral pill, book icon) that opens that chapter's lesson page (`chapter_href`, `/courses/<slug>/learn?lesson=<lesson>`), with the chapter name beside it. It keeps `data-testid="wrong-answer-chapter-link"` so `live_seed.py` and other checkers keep working.
+  - A summary line at the top of the result card: **"Your weakest chapter: <chapter>, accuracy Y% (<c> of <t> correct). Practise this chapter"**, the last part a link (`data-testid="weakest-chapter-practice"`) to that chapter's practice.
+- **Backend (`backend/app/api/quizzes.py`, `backend/app/schemas/__init__.py`).** `QuizResultResponse` gains `weakest_chapter: QuizWeakestChapter | None` (`chapter_title, correct, total, accuracy, lesson_href, practice_href`). `_chapter_links` now also returns `course_slug` and `lesson_id`; new `_weakest_chapter(db, chapters, feedback)` groups the paper's questions by chapter, scores each chapter by the share answered correctly, only considers chapters with at least one wrong answer, and picks the lowest accuracy (ties: more questions, then title). `practice_href` is `/practice/<exercise_id>` for the first practice exercise of that chapter's lesson, else `/practice?course=<course_slug>`. Both the submit response and `GET /api/v1/quizzes/{id}/results` include it; a perfect paper returns `null`.
+- **Tests.** `backend/tests/test_quiz_weakest_chapter.py` (2 passed): pure tests of `_weakest_chapter` (lowest accuracy wins, ties, fully-correct chapter is not a candidate, practice-exercise link vs subject fallback, perfect paper → `None`) and an end-to-end check on a seeded mock paper: start an attempt, submit with every question unanswered, assert the weakest chapter has a lesson link and a practice link, every feedback item keeps its chapter link, and the stored `/results` payload matches.
+- **New QA script** `artifacts/qa/mock_study.py` (32 checks, `mock_study.json`, `shots/mock_study/`): for each of 1440/390 in dark and light, a throwaway learner spends both attempts on a seeded CBSE mock paper via the API (all questions unanswered), then the browser opens the paper, presses **Review last attempt**, and checks the summary line ("Your weakest chapter: X, accuracy 0% (0 of 6 correct)"), its practice link (resolves to a real practice question via `GET /api/v1/practice/exercises/<id>`), that every wrong answer (48/48) has a **Study this chapter now** button whose href is a real lesson in the course (checked against `GET /api/v1/courses/<slug>/modules`) and whose page returns 200, theme applied, no sideways overflow, no app console errors, and screenshots.
+
+### 25.2 Verification
+
+Job 1 — fresh clone of main `b1d0d74` with `dsir-round9.patch` then `dsir-round10.patch` applied, committed as round 9 and round 10 on top of `b1d0d74`, VM rebuilt (Postgres, Redis, backend venv + seeds, QA venv + Chromium + axe, Next production build):
+
+| Check | Result |
+|---|---|
+| Backend `pytest -q` | **396 passed** |
+| `npx tsc --noEmit` | exit 0 |
+| `npm run build` | exit 0 |
+| `countdown_days.py` | **21/21** |
+| `axe_revise.py` | **6/6 combos clean** (0 violations, no overflow, no console errors) |
+| `weakest_chapter.py` | **13/13** |
+| `revision_first.py` | **30/30** (a first run right after the other scripts timed out waiting for the login redirect — a shared auth rate-limit flake, not an app failure; passed standalone) |
+| `today_plan.py` | **25/25** |
+| `exam_date.py` | **72/72** |
+
+Job 2 — on the rebuilt round-11 app:
+
+| Check | Result |
+|---|---|
+| `mock_study.py` | **32/32** (first run) |
+| `pytest tests/test_quiz_weakest_chapter.py` | **2 passed** |
+| Backend `pytest -q` | **398 passed** |
+| `npx tsc --noEmit` | exit 0 |
+| `npm run build` | exit 0 |
+
+### 25.3 Still open
+
+- **Push to GitHub could not be done from this workspace:** there are no GitHub credentials here (`git push` fails with "could not read Username", no `gh`, no SSH key, no token). The three commits (round 9, round 10, round 11) exist locally and are exported as a git bundle `dsir-rounds9-11.bundle` (prerequisite `b1d0d74`) plus the three patch files; they still need to be pushed from a machine that has access.
+- Because main has not moved, `dsir-round11.patch` is cut against `b1d0d74` + `dsir-round9.patch` + `dsir-round10.patch`, not against a pushed main.
+- The ten scripts from round 10 (`revision_sheets`, `ai_import`, `ai_chat`, `companion`, `sandbox_emoji`, `local_tutor`, `run_qa`, `light_mode`, `light_states`, `live_seed`) were not re-run after the round-11 result-screen change; `live_seed.py` exercises the mock result screen, so it should be re-run once — the `wrong-answer-chapter-link` test id and href format it checks are unchanged.
+- `revision_first.py`'s login does not retry on a 429, which is why it flaked once under back-to-back QA runs; a retry would make it robust.
+- The other candidate (a weakest-chapter task on Today's plan) was delivered in round 10; nothing else from the round-9 report is open.
