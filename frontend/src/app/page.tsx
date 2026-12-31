@@ -19,7 +19,7 @@ import {
    ───────────────────────────────────────────────────────────────────────── */
 
 const linkPrimary =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-coral-500 px-6 text-base font-medium text-white transition-colors hover:bg-coral-600 active:scale-[0.98]";
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full bg-coral-500 px-6 text-base font-medium text-on-coral transition-colors hover:bg-coral-600 active:scale-[0.98]";
 const linkSecondary =
   "inline-flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-surface px-6 text-base font-medium text-ink transition-colors hover:border-coral-300 dark:hover:border-coral-500/40";
 const linkGhost =
@@ -134,7 +134,7 @@ export default function LandingPage() {
             <Link href="/login" className={linkGhost}>
               Sign In
             </Link>
-            <Link href="/signup" className="inline-flex h-9 items-center justify-center rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600">
+            <Link href="/signup" className="inline-flex h-9 items-center justify-center rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600">
               Sign Up
             </Link>
           </div>
@@ -172,7 +172,7 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/signup"
-              className="inline-flex h-10 w-full items-center justify-center rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+              className="inline-flex h-10 w-full items-center justify-center rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
               onClick={() => setMobileMenu(false)}
             >
               Sign Up
@@ -180,6 +180,8 @@ export default function LandingPage() {
           </div>
         )}
       </nav>
+
+      <main id="main-content">
 
       {/* ── Hero ────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-16 sm:pb-24">
@@ -228,7 +230,7 @@ export default function LandingPage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" /> Lesson preview
                 </span>
               </div>
-              <pre className="p-4 text-[11px] sm:text-xs leading-relaxed font-mono overflow-x-auto text-ink-secondary">
+              <pre tabIndex={0} aria-label="Sample lesson excerpt" className="p-4 text-[11px] sm:text-xs leading-relaxed font-mono overflow-x-auto text-ink-secondary">
                 <code>
                   <span className="text-ink-tertiary select-none">01  </span><span className="text-ink-tertiary"># Lesson 1 — Your first Python program</span>{"\n"}
                   <span className="text-ink-tertiary select-none">02  </span>name = <span className="text-emerald-700 dark:text-emerald-400">&quot;world&quot;</span>{"\n"}
@@ -402,6 +404,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* ── Footer ──────────────────────────────────────────────── */}
       <footer className="border-t border-border dark:border-white/5 py-10 sm:py-14">

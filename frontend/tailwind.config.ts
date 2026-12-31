@@ -54,6 +54,9 @@ const config: Config = {
           900: "#7C1E12",
           950: "#45100A",
         },
+        // Deep warm near-black used as the foreground on coral fills.
+        // White on coral-500 is only 3.2:1; this is 5.8:1 and keeps the signature coral.
+        "on-coral": "#140B07",
         // Muted warm gray for secondary copy (reference #6E6A60).
         muted: {
           DEFAULT: "#6E6A60",

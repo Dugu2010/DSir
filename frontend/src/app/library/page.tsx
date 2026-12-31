@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { classroom, courses } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -56,6 +57,7 @@ export default function LibraryPage() {
   });
 
   const items = resources.data?.items ?? [];
+  const hasFilters = term.trim().length > 0 || type !== "all";
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -147,7 +149,48 @@ export default function LibraryPage() {
       ) : resources.error || !resources.data ? (
         <ErrorState title="Couldn't load the library" description="Check your connection and try again." onRetry={() => resources.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState title="No resources found" description="Try a broader search or another type." icon={<Library className="h-5 w-5" />} />
+        hasFilters ? (
+          <EmptyState
+            title="Nothing matches that search"
+            description="Try a shorter search or another resource type."
+            icon={<Library className="h-5 w-5" />}
+            action={
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSearch("");
+                  setTerm("");
+                  setType("all");
+                }}
+              >
+                Clear search and filters
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            title="Nothing has been shared yet"
+            description="Your teachers have not added class resources to the library yet. Every chapter already has full notes and a revision sheet to study from."
+            icon={<Library className="h-5 w-5" />}
+            action={
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Link
+                  href="/revision"
+                  className="inline-flex h-9 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-tertiary"
+                >
+                  Open revision sheets
+                </Link>
+                <Link
+                  href="/courses"
+                  className="inline-flex h-9 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-surface-tertiary"
+                >
+                  Browse courses
+                </Link>
+              </div>
+            }
+          />
+        )
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((resource: LibraryResourceItem) => {

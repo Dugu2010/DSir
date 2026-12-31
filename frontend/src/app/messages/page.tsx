@@ -215,12 +215,12 @@ export default function MessagesPage() {
                     <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                       <div className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 ${
                         mine
-                          ? "bg-coral-500 text-white rounded-br-sm"
+                          ? "bg-coral-500 text-on-coral rounded-br-sm"
                           : "bg-surface-secondary dark:bg-white/[0.06] text-ink rounded-bl-sm"
                       }`}>
                         {!mine && <p className="text-[11px] font-medium opacity-80 mb-0.5">{message.sender_name}</p>}
                         <p className="text-sm whitespace-pre-line break-words">{message.body}</p>
-                        <p className={`font-mono text-[9px] uppercase tracking-wide mt-1 ${mine ? "text-white/70" : "text-ink-tertiary"}`}>
+                        <p className={`font-mono text-[9px] uppercase tracking-wide mt-1 ${mine ? "text-on-coral" : "text-ink-tertiary"}`}>
                           {new Date(message.created_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
                         </p>
                       </div>

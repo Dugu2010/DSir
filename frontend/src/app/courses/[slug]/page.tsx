@@ -247,7 +247,7 @@ export default function CoursePage() {
                             isDone
                               ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                               : isCurrent
-                                ? "bg-coral-500 text-white"
+                                ? "bg-coral-500 text-on-coral"
                                 : "bg-surface-tertiary text-ink-secondary dark:bg-white/[0.06]"
                           }`}
                         >

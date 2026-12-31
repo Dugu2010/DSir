@@ -17,7 +17,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/courses"
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
           >
             <Search className="h-4 w-4" aria-hidden="true" /> Browse Courses
           </Link>

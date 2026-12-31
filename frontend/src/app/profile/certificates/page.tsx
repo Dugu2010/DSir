@@ -78,7 +78,7 @@ export default function CertificatesPage() {
               <div className="flex items-center gap-2 flex-shrink-0">
                 <button
                   onClick={() => handleDownload(cert)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-coral-500 text-white text-sm font-semibold hover:bg-coral-600 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-coral-500 text-on-coral text-sm font-semibold hover:bg-coral-600 transition-colors"
                 >
                   <Download className="h-4 w-4" /> Download
                 </button>
@@ -100,7 +100,7 @@ export default function CertificatesPage() {
           action={
             <Link
               href="/courses"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" /> Browse Courses
             </Link>

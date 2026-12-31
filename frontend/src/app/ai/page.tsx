@@ -291,7 +291,7 @@ function AIChat() {
                       <div
                         className={`max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[78%] ${
                           msg.role === "user"
-                            ? "rounded-br-md bg-coral-500 text-white"
+                            ? "rounded-br-md bg-coral-500 text-on-coral"
                             : "rounded-bl-md bg-surface-secondary dark:bg-white/[0.05]"
                         }`}
                       >

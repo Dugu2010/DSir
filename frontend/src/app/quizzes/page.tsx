@@ -121,7 +121,7 @@ export default function QuizzesPage() {
           <Link
             href="/quizzes"
             aria-current="page"
-            className="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1.5 text-sm font-medium text-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1.5 text-sm font-medium text-on-coral"
           >
             <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" /> Quizzes
           </Link>

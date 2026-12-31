@@ -237,6 +237,52 @@ async def test_preview_and_import_docx_in_local_mode(client: AsyncClient, admin)
 
 # ── TXT: preview → import → status ─────────────────────────────
 
+async def test_admin_delete_course_clears_public_caches(client: AsyncClient, admin):
+    """Deleting a course must drop the cached detail and list responses.
+
+    Regression: the admin soft delete committed to the DB but left the Redis
+    entries `course:detail:{slug}` / `courses:list:*` in place, so the deleted
+    course stayed readable through the public API for up to 5 minutes.
+    """
+    files = {"file": ("qa_light.docx", _docx_bytes(QA_DOCX), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}
+    preview = (await client.post("/api/v1/admin/ai/preview", files=files, headers=admin["headers"])).json()
+    res = await client.post(
+        "/api/v1/admin/ai/import",
+        json={**preview["structure"], "source_id": preview["source_id"]},
+        headers=admin["headers"],
+    )
+    assert res.status_code == 200, res.text
+    imported = res.json()
+    admin["courses"].append(uuid.UUID(imported["course_id"]))
+    slug, course_id = imported["course_slug"], imported["course_id"]
+
+    # Start from a clean slate so a list cached by an earlier run cannot mask
+    # the bug being tested.
+    from app.utils.redis import clear_cache_pattern, delete_cache
+    await delete_cache(f"course:detail:{slug}")
+    await clear_cache_pattern("courses:list:*")
+
+    # Prime the detail cache (and the list cache) with the published course.
+    res = await client.get(f"/api/v1/courses/{slug}")
+    if res.status_code == 200:
+        listing = await client.get("/api/v1/courses", params={"size": 100, "search": "QA-ONLY"})
+        assert listing.status_code == 200
+        assert any(c["slug"] == slug for c in listing.json()["items"])
+
+        res = await client.delete(f"/api/v1/admin/courses/{course_id}", headers=admin["headers"])
+        assert res.status_code == 200, res.text
+
+        res = await client.get(f"/api/v1/courses/{slug}")
+        assert res.status_code >= 400, f"deleted course still served from cache: {res.status_code}"
+        listing = await client.get("/api/v1/courses", params={"size": 100, "search": "QA-ONLY"})
+        assert listing.status_code == 200
+        assert all(c["slug"] != slug for c in listing.json()["items"]), "deleted course still in cached list"
+    else:
+        # Course needs an owner/publish step in this environment; still remove it.
+        res = await client.delete(f"/api/v1/admin/courses/{course_id}", headers=admin["headers"])
+        assert res.status_code in (200, 404)
+
+
 async def test_preview_and_import_txt_in_local_mode(client: AsyncClient, admin):
     files = {"file": ("qa_fractions.txt", QA_TXT.encode("utf-8"), "text/plain")}
     res = await client.post("/api/v1/admin/ai/preview", files=files, headers=admin["headers"])

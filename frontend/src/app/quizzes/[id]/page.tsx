@@ -343,7 +343,7 @@ export default function QuizPage() {
               {wrong.length > 0 ? (
                 <Link
                   href="/practice"
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600 active:scale-[0.98]"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600 active:scale-[0.98]"
                 >
                   Practice what you missed <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
@@ -545,7 +545,7 @@ export default function QuizPage() {
               className={cn(
                 "relative flex h-9 items-center justify-center rounded-lg text-sm font-medium tabular-nums transition-colors",
                 answered
-                  ? "bg-coral-500 text-white hover:bg-coral-600"
+                  ? "bg-coral-500 text-on-coral hover:bg-coral-600"
                   : "bg-surface-secondary text-ink-secondary ring-1 ring-inset ring-border hover:bg-coral-500/10 hover:text-ink hover:ring-coral-300 dark:bg-white/[0.04] dark:hover:bg-white/[0.04] dark:hover:ring-border",
                 isFlagged && !answered && "ring-amber-400 text-amber-700 dark:text-amber-300",
                 isCurrent && "ring-2 ring-ink ring-offset-2 ring-offset-surface dark:ring-white"
@@ -659,7 +659,7 @@ export default function QuizPage() {
                           className={cn(
                             "flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-xs font-semibold",
                             selected
-                              ? "bg-coral-500 text-white"
+                              ? "bg-coral-500 text-on-coral"
                               : "bg-surface-secondary text-ink-tertiary ring-1 ring-inset ring-border"
                           )}
                           aria-hidden="true"

@@ -334,7 +334,7 @@ export default function Sandbox({
           onClick={runCode}
           disabled={isRunning || (language === "python" && pyLoading)}
           aria-label={isRunning ? "Running code" : "Run code"}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wide bg-coral-500 text-white hover:bg-coral-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono uppercase tracking-wide bg-coral-500 text-on-coral hover:bg-coral-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
         >
           {isRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5 fill-current" />}
           <span>Run</span>

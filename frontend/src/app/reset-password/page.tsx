@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-secondary dark:bg-night-600 flex items-center justify-center px-4 py-12 transition-colors">
+    <main className="min-h-screen bg-surface-secondary dark:bg-night-600 flex items-center justify-center px-4 py-12 transition-colors">
       <div className="w-full max-w-md">
         <Link href="/" className="inline-flex items-center gap-2.5 mb-8">
           <div className="h-8 w-8 rounded-lg bg-ink dark:bg-paper-50 border border-border dark:border-white/10 flex items-center justify-center">
@@ -92,6 +92,6 @@ export default function ResetPasswordPage() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

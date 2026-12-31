@@ -20,7 +20,7 @@ STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "between", "by", "can", "could",
     "define", "definition", "describe", "did", "difference", "differences", "do",
     "does", "example", "examples", "explain", "for", "from", "give", "how", "i",
-    "in", "is", "it", "its", "me", "mean", "meaning", "means", "my", "of", "on",
+    "in", "is", "it", "its", "me", "mean", "meaning", "means", "meant", "my", "of", "on",
     "or", "please", "short", "should", "simple", "tell", "that", "the", "their",
     "them", "then", "there", "these", "they", "this", "to", "vs", "versus", "was",
     "we", "were", "what", "when", "where", "which", "who", "why", "will", "with",
@@ -75,13 +75,39 @@ def _stem(word: str) -> str:
     return w
 
 
+_COMPOUND = re.compile(r"[a-z0-9]+(?:[-/][a-z0-9]+)+")
+
+
 def _stems(text: str) -> list[str]:
-    return [_stem(t) for t in re.findall(r"[a-z0-9]+", text.lower())]
+    """Stem the words in ``text``.
+
+    Hyphenated compounds such as "e-business" or "book-keeping" also yield a
+    joined stem ("ebusiness", "bookkeep"). Without it a question about
+    "e-business" lost the "e-" and matched every lesson that mentions
+    "business".
+    """
+    lowered = text.lower()
+    stems = [_stem(t) for t in re.findall(r"[a-z0-9]+", lowered)]
+    for compound in _COMPOUND.findall(lowered):
+        joined = _stem(compound.replace("-", "").replace("/", ""))
+        if joined not in stems:
+            stems.append(joined)
+    return stems
 
 
 def question_terms(question: str) -> list[str]:
     terms: list[str] = []
-    for token in re.findall(r"[a-z0-9]+", question.lower()):
+    lowered = (question or "").lower()
+    tokens = re.findall(r"[a-z0-9]+", lowered)
+    # Keep hyphenated compounds whole as well ("e-business" -> "ebusiness")
+    # so their first letter is not dropped as a one-letter stopword.
+    for compound in _COMPOUND.findall(lowered):
+        token = compound.replace("-", "").replace("/", "")
+        if token not in STOPWORDS:
+            stem = _stem(token)
+            if len(stem) >= 2 and stem not in terms:
+                terms.append(stem)
+    for token in tokens:
         if token in STOPWORDS or len(token) < 2:
             continue
         stem = _stem(token)
@@ -90,6 +116,21 @@ def question_terms(question: str) -> list[str]:
         if stem not in terms:
             terms.append(stem)
     return terms
+
+
+def _compact(text: str) -> str:
+    """Letters and digits only, so "book keeping", "book-keeping" and
+    "bookkeeping" all compare equal for phrase matching."""
+    return re.sub(r"[^a-z0-9]", "", (text or "").lower())
+
+
+def _phrase_hits(terms: list[str], compact_text: str) -> int:
+    """Count adjacent question term pairs that appear together as a phrase."""
+    hits = 0
+    for first, second in zip(terms, terms[1:]):
+        if first + second in compact_text:
+            hits += 1
+    return hits
 
 
 def _clean(text: str) -> str:
@@ -240,6 +281,16 @@ def _score_text(terms: list[str], *, title: str, heading: str, body: str) -> tup
             score += 12
         elif phrase in body_l:
             score += 3
+        # Two-word phrases must stay together ("book keeping", "money
+        # market"): a lesson that only shares one common word should not win.
+        title_compact = _compact(title)
+        body_compact = _compact(body)
+        for first, second in zip(terms, terms[1:]):
+            needle = first + second
+            if needle in title_compact:
+                score += 14
+            elif needle in body_compact:
+                score += 7
     return score, coverage, matched
 
 
@@ -289,6 +340,15 @@ def _score_sheet(terms: list[str], sheet: dict) -> tuple[float, float, set[str]]
     phrase = " ".join(terms)
     if len(terms) >= 2 and phrase in body.lower():
         score += 6
+    if len(terms) >= 2:
+        index_compact = _compact(index_text)
+        body_compact = _compact(body)
+        for first, second in zip(terms, terms[1:]):
+            needle = first + second
+            if needle in index_compact:
+                score += 10
+            elif needle in body_compact:
+                score += 5
     # A format block that names every part of the question (for example
     # "FORMAL LETTER (business / letter to the editor)") is a strong signal.
     if len(terms) >= 2:
@@ -732,8 +792,12 @@ def answer_from_notes(question: str, lessons: list[dict], sheets: list[dict] | N
             best_sheet_cov = coverage
             best_sheet = sheet
 
-    lesson_ok = best_lesson is not None and best_lesson_score >= 8.0 and best_lesson_cov >= 0.5
-    sheet_ok = best_sheet is not None and best_sheet_score >= 8.0 and best_sheet_cov >= 0.5
+    # A one-word question only needs one real match. A multi-word question
+    # must match most of its words, otherwise a single shared word ("market"
+    # in "money market") would produce a confident but wrong chapter.
+    min_coverage = 0.5 if len(terms) <= 1 else 0.6
+    lesson_ok = best_lesson is not None and best_lesson_score >= 8.0 and best_lesson_cov >= min_coverage
+    sheet_ok = best_sheet is not None and best_sheet_score >= 8.0 and best_sheet_cov >= min_coverage
 
     # A lesson answer with a strong title or phrase match is preferred (it has
     # a definition, key points and exercises). A revision sheet wins when no
@@ -775,7 +839,7 @@ def answer_from_notes(question: str, lessons: list[dict], sheets: list[dict] | N
         close_hits = len(set(terms) & set(_stems(close_text)))
     enough = (
         close_hits >= min(2, len(terms))
-        and close_hits / len(terms) >= 0.5
+        and close_hits / len(terms) >= (0.5 if len(terms) <= 1 else 0.6)
         and (len(terms) > 1 or len(terms[0]) >= 6)
     )
     lines = [EMPTY_MATCH_INTRO]

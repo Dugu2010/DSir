@@ -213,7 +213,7 @@ export default function CalendarPage() {
                     <span
                       className={cn(
                         "inline-flex h-6 w-6 items-center justify-center rounded-full text-xs tabular-nums",
-                        isToday ? "bg-coral-500 font-semibold text-white" : "text-ink-secondary"
+                        isToday ? "bg-coral-500 font-semibold text-on-coral" : "text-ink-secondary"
                       )}
                     >
                       {cell.getDate()}

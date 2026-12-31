@@ -42,7 +42,7 @@ export function EmptyState({
           {icon}
         </div>
       )}
-      <h3 className="font-display text-lg font-medium text-ink">{title}</h3>
+      <h2 className="font-display text-lg font-medium text-ink">{title}</h2>
       {description && <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-secondary">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -65,7 +65,7 @@ export function ErrorState({
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10">
         <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" aria-hidden="true" />
       </div>
-      <h3 className="font-display text-lg font-medium text-ink">{title}</h3>
+      <h2 className="font-display text-lg font-medium text-ink">{title}</h2>
       <p className="mt-1.5 max-w-md text-sm text-ink-secondary">{description}</p>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry} leftIcon={<RefreshCw className="h-3.5 w-3.5" />} className="mt-4">

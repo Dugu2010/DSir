@@ -75,13 +75,13 @@ export function Segmented({ options, value, onChange, ariaLabel, className }: Se
             className={cn(
               'inline-flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors',
               active
-                ? 'bg-coral-500 text-white'
+                ? 'bg-coral-500 text-on-coral'
                 : 'bg-surface text-ink-secondary ring-1 ring-inset ring-border hover:bg-surface-tertiary hover:text-ink',
             )}
           >
             {option.label}
             {option.count !== undefined && (
-              <span className={cn('text-[11px] tabular-nums', active ? 'text-white' : 'text-ink-tertiary')}>
+              <span className={cn('text-[11px] tabular-nums', active ? 'text-on-coral' : 'text-ink-tertiary')}>
                 {option.count}
               </span>
             )}

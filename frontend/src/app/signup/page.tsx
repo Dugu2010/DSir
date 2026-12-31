@@ -31,7 +31,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-secondary dark:bg-night-600 transition-colors duration-300">
+    <main className="min-h-screen bg-surface-secondary dark:bg-night-600 transition-colors duration-300">
       <div className="grid lg:grid-cols-2 min-h-screen">
         <div className="flex items-center justify-center px-4 sm:px-8 py-12">
           <div className="w-full max-w-md">
@@ -126,6 +126,6 @@ export default function SignupPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

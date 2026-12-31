@@ -37,7 +37,7 @@ export default function ExamsPage() {
           <Link
             href="/exams"
             aria-current="page"
-            className="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1.5 text-sm font-medium text-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-coral-500 px-3.5 py-1.5 text-sm font-medium text-on-coral"
           >
             <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" /> Mock exams
           </Link>
@@ -99,7 +99,7 @@ export default function ExamsPage() {
                 </p>
                 <Link
                   href={`/quizzes/${paper.id}`}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-white transition-colors hover:bg-coral-600 active:scale-[0.98]"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600 active:scale-[0.98]"
                 >
                   Open exam <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>

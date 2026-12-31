@@ -134,6 +134,76 @@ def test_local_answer_uses_revision_sheet_format_when_matching():
     assert "[Practice: Formal letter format](/practice/ex-9)" in answer.text
 
 
+def _lesson(title: str, module_title: str, body: str) -> dict:
+    return {
+        "title": title,
+        "lesson_slug": title.lower().replace(" ", "-"),
+        "course_title": "Class 11 Test",
+        "course_slug": "class-11-test",
+        "module_title": module_title,
+        "description": "",
+        "learning_objectives": [],
+        "content_markdown": body,
+        "exercises": [{"id": "ex-1", "title": "Try it"}],
+    }
+
+
+def test_question_terms_keep_hyphenated_compounds():
+    from app.services.local_tutor import question_terms
+
+    assert "ebusiness" in question_terms("meaning of e-business")
+    assert "ecommerce" in question_terms("what is e-commerce")
+
+
+def test_local_answer_keeps_e_business_apart_from_business():
+    business = _lesson(
+        "Nature and Purpose of Business",
+        "Nature of Business",
+        "## Business\n\nBusiness is any economic activity. Business earns profit. "
+        "Business risk is part of business. Business, business, business.",
+    )
+    ebusiness = _lesson(
+        "e-Business, e-Commerce and Outsourcing",
+        "Emerging Modes",
+        "## e-business\n\ne-business is the use of electronic networks to conduct business. "
+        "e-commerce is a part of e-business.",
+    )
+    answer = answer_from_notes("meaning of e-business", [business, ebusiness], [])
+    assert answer.matched is True
+    assert answer.title == "e-Business, e-Commerce and Outsourcing"
+    assert "e-business is the use of electronic networks" in answer.text
+
+
+def test_local_answer_keeps_a_two_word_phrase_together():
+    cash_book = _lesson(
+        "Cash Book and Petty Cash",
+        "Recording of Transactions",
+        "## Cash Book\n\nA cash book records cash receipts and payments. "
+        "Keep the cash book up to date. Book every receipt. Book every payment.",
+    )
+    intro = _lesson(
+        "Meaning, Objectives and Users of Accounting",
+        "Introduction to Accounting",
+        "## Book-keeping\n\nBook-keeping is the first stage of accounting. "
+        "Book-keeping records transactions in a systematic way.",
+    )
+    answer = answer_from_notes("what is meant by book keeping", [cash_book, intro], [])
+    assert answer.matched is True
+    assert answer.title == "Meaning, Objectives and Users of Accounting"
+
+
+def test_local_answer_does_not_answer_from_one_shared_word():
+    market = _lesson(
+        "Market Equilibrium and Price Controls",
+        "Perfect Competition",
+        "## Market equilibrium\n\nMarket demand equals market supply at the equilibrium price. "
+        "The market clears at this price.",
+    )
+    answer = answer_from_notes("what is the money market", [market], [])
+    assert answer.matched is False
+    assert answer.text.startswith(EMPTY_MATCH_INTRO)
+
+
 # ── API tests (seeded database, no AI key) ──────────────────────
 
 async def _make_user() -> dict:
@@ -226,6 +296,18 @@ async def test_tutor_mode_endpoint_reports_local_without_key(client: AsyncClient
         (
             "python lists vs tuples",
             ["Lists, Tuples and Their Methods", "**Definition**", "**Key points**", "**Formula**", "tuple"],
+        ),
+        (
+            "meaning of e-business",
+            ["e-Business, e-Commerce and Outsourcing", "**Definition**", "use of electronic networks"],
+        ),
+        (
+            "what is meant by book keeping",
+            ["Meaning, Objectives and Users of Accounting", "**Definition**", "Book-keeping"],
+        ),
+        (
+            "what is a multinational company",
+            ["Public, Private and Global Enterprises", "**Definition**", "multinational"],
         ),
     ],
 )

@@ -206,7 +206,7 @@ export default function ProgressPage() {
               </p>
               <Link
                 href={`/courses/${next.course.slug}`}
-                className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+                className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
               >
                 Continue learning <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -217,7 +217,7 @@ export default function ProgressPage() {
               <p className="mt-1 text-sm text-ink-secondary">Your courses and progress will show up here.</p>
               <Link
                 href="/courses"
-                className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+                className="mt-3 inline-flex h-9 items-center gap-2 rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
               >
                 Browse courses <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>

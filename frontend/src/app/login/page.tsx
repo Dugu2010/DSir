@@ -31,7 +31,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-surface-secondary dark:bg-night-600 transition-colors duration-300">
+    <main className="min-h-screen bg-surface-secondary dark:bg-night-600 transition-colors duration-300">
       <div className="grid lg:grid-cols-2 min-h-screen">
         {/* Left — Form */}
         <div className="flex items-center justify-center px-4 sm:px-8 py-12">
@@ -140,6 +140,6 @@ export default function LoginPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

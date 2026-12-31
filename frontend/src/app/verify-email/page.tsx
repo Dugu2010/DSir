@@ -28,7 +28,7 @@ function VerifyEmailContent() {
   }, [token]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-secondary px-4 py-12 transition-colors dark:bg-night-600">
+    <main className="flex min-h-screen items-center justify-center bg-surface-secondary px-4 py-12 transition-colors dark:bg-night-600">
       <div className="w-full max-w-md text-center">
         <Link href="/" className="mb-8 inline-flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-ink dark:border-white/10 dark:bg-paper-50">
@@ -53,7 +53,7 @@ function VerifyEmailContent() {
               <p className="mt-2 text-sm text-ink-secondary">Your account is now fully active.</p>
               <Link
                 href="/dashboard"
-                className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-coral-500 px-5 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+                className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-full bg-coral-500 px-5 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
               >
                 Go to Today
               </Link>
@@ -76,7 +76,7 @@ function VerifyEmailContent() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

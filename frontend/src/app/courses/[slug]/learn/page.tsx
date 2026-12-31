@@ -551,7 +551,7 @@ export default function LearnPage() {
                           )}
                           <span className="flex-1 truncate">{l.title}</span>
                           {isCurrent && (
-                            <span className="flex-shrink-0 rounded-full bg-coral-500 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">
+                            <span className="flex-shrink-0 rounded-full bg-coral-500 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-on-coral">
                               Now
                             </span>
                           )}

@@ -293,7 +293,7 @@ export default function TodayPage() {
           >
             <div className="flex flex-wrap items-start gap-4">
               <span
-                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-coral-500 text-white"
+                className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-coral-500 text-on-coral"
                 aria-hidden="true"
               >
                 <CalendarDays className="h-5 w-5" />
@@ -433,7 +433,7 @@ export default function TodayPage() {
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Link
                       href="/revision"
-                      className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+                      className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
                     >
                       Revise with flashcards <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
@@ -451,7 +451,7 @@ export default function TodayPage() {
               <Link
                 href={`/courses/${pace.next_lesson.course_slug}/learn?lesson=${pace.next_lesson.lesson_slug}`}
                 data-testid="do-this-now-start"
-                className="inline-flex h-11 flex-shrink-0 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-white transition-colors hover:bg-coral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-500"
+                className="inline-flex h-11 flex-shrink-0 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-500"
               >
                 Start <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
@@ -510,7 +510,7 @@ export default function TodayPage() {
                         <span
                           className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${
                             isLead
-                              ? "bg-coral-500 text-white"
+                              ? "bg-coral-500 text-on-coral"
                               : "bg-surface-tertiary text-ink-secondary dark:bg-white/[0.06]"
                           }`}
                           aria-hidden="true"
@@ -748,7 +748,7 @@ export default function TodayPage() {
                       <span
                         className={`flex h-8 w-8 items-center justify-center rounded-full text-sm tabular-nums ${
                           isToday
-                            ? "bg-coral-500 font-semibold text-white"
+                            ? "bg-coral-500 font-semibold text-on-coral"
                             : isPast
                               ? "text-ink-tertiary"
                               : "text-ink-secondary"

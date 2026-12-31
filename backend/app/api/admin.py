@@ -76,7 +76,15 @@ async def admin_delete_course(course_id: UUID, admin_user: UserModel = Depends(r
             les.deleted_at = now
             for ex in (await db.execute(select(Exercise).where(Exercise.lesson_id == les.id))).scalars().all():
                 ex.deleted_at = now
-    await db.commit(); return {"detail": f"Course '{course.title}' deleted"}
+    await db.commit()
+    # A soft delete must drop the public caches too, otherwise the course keeps
+    # being served from Redis for up to 5 minutes after it was removed.
+    from app.utils.redis import delete_cache, clear_cache_pattern
+    await clear_cache_pattern("courses:list:*")
+    await delete_cache("courses:featured")
+    await delete_cache(f"course:detail:{course.slug}")
+    await clear_cache_pattern(f"course:modules:{course.id}:*")
+    return {"detail": f"Course '{course.title}' deleted"}
 
 
 @router.get("/feature-flags")

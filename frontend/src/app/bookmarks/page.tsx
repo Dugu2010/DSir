@@ -93,7 +93,7 @@ export default function BookmarksPage() {
           action={
             <Link
               href="/courses"
-              className="inline-flex h-10 items-center rounded-full bg-coral-500 px-4 text-sm font-medium text-white transition-colors hover:bg-coral-600"
+              className="inline-flex h-10 items-center rounded-full bg-coral-500 px-4 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
             >
               Browse courses
             </Link>

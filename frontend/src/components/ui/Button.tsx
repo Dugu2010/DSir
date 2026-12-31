@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 // flat secondary surfaces with low-contrast outlines.
 const variants = {
   primary:
-    "bg-coral-500 text-white hover:bg-coral-600 active:bg-coral-700 dark:text-white shadow-none",
+    "bg-coral-500 text-on-coral hover:bg-coral-600 active:bg-coral-700 dark:text-on-coral shadow-none",
   secondary:
     "bg-surface text-ink border border-border hover:bg-surface-tertiary hover:border-border-light",
   outline:
