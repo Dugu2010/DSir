@@ -165,3 +165,46 @@ async def test_course_detail_reports_its_practice_exercise_count(client: AsyncCl
     english = (await client.get("/api/v1/courses/cbse-class-11-english-core")).json()
     assert english["exercise_count"] >= 0
     assert (await client.get("/api/v1/courses/no-such-course")).status_code == 404
+
+
+async def test_exam_pace_switches_to_revision_in_the_last_weeks(client: AsyncClient):
+    """Inside the last three weeks before the first paper Today stops planning
+    new chapters: the pace reports the revision phase, no weekly chapters and a
+    zero lessons-a-day target, while the next unfinished chapter is still
+    offered as optional reading. Beyond the window the learn plan returns."""
+    if not await _database_available():
+        pytest.skip("PostgreSQL is not available for the exam pace check")
+
+    from app.api.users import IST, REVISION_WINDOW_DAYS
+
+    user = await _make_user()
+    try:
+        far = (await client.get("/api/v1/users/me/exam-pace", headers=user["headers"])).json()
+        assert far["days_left"] > REVISION_WINDOW_DAYS
+        assert far["phase"] == "learn"
+        assert far["lessons_per_week"] > 0 and far["this_week_chapters"], "the learn phase plans chapters for this week"
+
+        today = datetime.now(IST).date()
+        for days in (REVISION_WINDOW_DAYS, 10, 1, 0):
+            target = today + timedelta(days=days)
+            patched = await client.patch(
+                "/api/v1/users/me", headers=user["headers"], json={"exam_date": target.isoformat()}
+            )
+            assert patched.status_code == 200, patched.text
+            near = (await client.get("/api/v1/users/me/exam-pace", headers=user["headers"])).json()
+            assert near["days_left"] == days
+            assert near["phase"] == "revise", f"{days} days out should be revision, got {near['phase']}"
+            assert near["lessons_per_week"] == 0 and near["lessons_per_day"] == 0
+            assert near["this_week_chapters"] == [] and near["this_week_lessons"] == 0
+            assert near["next_lesson"], "the next chapter is still offered as optional reading"
+            assert near["total_lessons"] > near["lessons_done"]
+
+        beyond = today + timedelta(days=REVISION_WINDOW_DAYS + 1)
+        await client.patch("/api/v1/users/me", headers=user["headers"], json={"exam_date": beyond.isoformat()})
+        back = (await client.get("/api/v1/users/me/exam-pace", headers=user["headers"])).json()
+        assert back["phase"] == "learn"
+        assert back["lessons_per_week"] > 0 and back["this_week_chapters"]
+    finally:
+        async with async_session_factory() as db:
+            await db.execute(delete(User).where(User.id == user["id"]))
+            await db.commit()

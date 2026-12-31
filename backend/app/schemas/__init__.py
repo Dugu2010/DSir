@@ -754,6 +754,9 @@ class ExamPaceResponse(BaseModel):
     exam_date: date
     days_left: int
     weeks_left: int
+    # "learn" until REVISION_WINDOW_DAYS before the first paper, then "revise":
+    # Today then leads with revision and no new weekly chapters are planned.
+    phase: str = "learn"
     total_chapters: int
     chapters_done: int
     total_lessons: int

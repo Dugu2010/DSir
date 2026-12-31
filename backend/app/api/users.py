@@ -355,6 +355,9 @@ async def get_dashboard(current_user: User = Depends(get_current_active_user), d
 
 # CBSE Class 11 board exams for the 2026-27 session start on this date.
 EXAM_START_DATE = date(2027, 2, 14)
+# Inside this many days of the first paper, Today stops pushing new chapters
+# and switches to revision (flashcards, mistakes, mock papers).
+REVISION_WINDOW_DAYS = 21
 # Accepted range for a saved exam date (the default is EXAM_START_DATE).
 MIN_EXAM_DATE = date(2026, 12, 30)
 MAX_EXAM_DATE = date(2029, 12, 31)
@@ -379,6 +382,7 @@ async def get_exam_pace(
     exam_date = current_user.exam_date or EXAM_START_DATE
     days_left = max(0, (exam_date - today).days)
     weeks_left = max(1, math.ceil(days_left / 7)) if days_left > 0 else 1
+    phase = "revise" if days_left <= REVISION_WINDOW_DAYS else "learn"
 
     courses_result = await db.execute(
         select(Course).where(
@@ -469,11 +473,17 @@ async def get_exam_pace(
         )
 
     remaining_lessons = max(0, total_lessons - lessons_done)
-    lessons_per_week = math.ceil(remaining_lessons / weeks_left) if remaining_lessons else 0
-    lessons_per_day = math.ceil(remaining_lessons / days_left) if remaining_lessons and days_left else 0
+    if phase == "revise":
+        # Exams are close: no weekly chapter plan is pushed, Today leads with
+        # revision. next_lesson is still reported as the optional next chapter.
+        lessons_per_week = 0
+        lessons_per_day = 0
+    else:
+        lessons_per_week = math.ceil(remaining_lessons / weeks_left) if remaining_lessons else 0
+        lessons_per_day = math.ceil(remaining_lessons / days_left) if remaining_lessons and days_left else 0
 
     this_week_chapters: list[PaceChapter] = []
-    budget = lessons_per_week
+    budget = lessons_per_week if phase == "learn" else 0
     for course, module, remaining in remaining_modules:
         if budget <= 0:
             break
@@ -511,6 +521,7 @@ async def get_exam_pace(
         exam_date=exam_date,
         days_left=days_left,
         weeks_left=weeks_left,
+        phase=phase,
         total_chapters=total_chapters,
         chapters_done=chapters_done,
         total_lessons=total_lessons,

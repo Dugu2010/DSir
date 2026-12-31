@@ -1,0 +1,164 @@
+{
+  "passed": 30,
+  "total": 30,
+  "bad": [],
+  "results": [
+    {
+      "step": "api default date (45 days out) is the learn phase",
+      "ok": true,
+      "detail": "phase=learn days=45 per_week=10"
+    },
+    {
+      "step": "api exam date can be set to the day before the first paper",
+      "ok": true,
+      "detail": "2027-01-01"
+    },
+    {
+      "step": "api the day before the exam is the revision phase",
+      "ok": true,
+      "detail": "phase=revise days=1 chapters=0"
+    },
+    {
+      "step": "api the next chapter is still offered as optional reading",
+      "ok": true,
+      "detail": "Meaning, Objectives and Users of Accounting"
+    },
+    {
+      "step": "desktop/dark: countdown card switches to revision guidance",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+    },
+    {
+      "step": "desktop/dark: countdown card drops the lessons-a-week target and chapter plan",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+    },
+    {
+      "step": "desktop/dark: Do this now leads with revision, not a new chapter",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Take a mock exam today |  | A full paper under timed conditions is the best revision you can do right now. |  | EXAMS START I href=/exams"
+    },
+    {
+      "step": "desktop/dark: first plan task is the mock paper, marked Start here",
+      "ok": true,
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+    },
+    {
+      "step": "desktop/dark: Today has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "desktop/light: countdown card switches to revision guidance",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+    },
+    {
+      "step": "desktop/light: countdown card drops the lessons-a-week target and chapter plan",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+    },
+    {
+      "step": "desktop/light: Do this now leads with revision, not a new chapter",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Take a mock exam today |  | A full paper under timed conditions is the best revision you can do right now. |  | EXAMS START I href=/exams"
+    },
+    {
+      "step": "desktop/light: first plan task is the mock paper, marked Start here",
+      "ok": true,
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+    },
+    {
+      "step": "desktop/light: Today has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/dark: countdown card switches to revision guidance",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+    },
+    {
+      "step": "mobile/dark: countdown card drops the lessons-a-week target and chapter plan",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+    },
+    {
+      "step": "mobile/dark: Do this now leads with revision, not a new chapter",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Take a mock exam today |  | A full paper under timed conditions is the best revision you can do right now. |  | EXAMS START I href=/exams"
+    },
+    {
+      "step": "mobile/dark: first plan task is the mock paper, marked Start here",
+      "ok": true,
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+    },
+    {
+      "step": "mobile/dark: Today has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/light: countdown card switches to revision guidance",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters done |  | One day to go. links=['/revision', '/exams']"
+    },
+    {
+      "step": "mobile/light: countdown card drops the lessons-a-week target and chapter plan",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 1 day |  | Friday, 1 January 2027 \u00b7 1 week to go \u00b7 0 of 46 chapters "
+    },
+    {
+      "step": "mobile/light: Do this now leads with revision, not a new chapter",
+      "ok": true,
+      "detail": "DO THIS NOW |  | Take a mock exam today |  | A full paper under timed conditions is the best revision you can do right now. |  | EXAMS START I href=/exams"
+    },
+    {
+      "step": "mobile/light: first plan task is the mock paper, marked Start here",
+      "ok": true,
+      "detail": "START HERE | Take a mock exam: Economics Full-Syllabus Mock Examination |  | 48 questions \u00b7 90 min \u00b7 pass 33% |  | A tim href=/quizzes/dc145551-65a2-45c5-bc84-a93f92f5fdce"
+    },
+    {
+      "step": "mobile/light: Today has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "45 days out: countdown still plans this week's chapters and lessons a week",
+      "ok": true,
+      "detail": "CBSE CLASS 11 EXAMS |  | Exams start in 45 days |  | Sunday, 14 February 2027 \u00b7 7 weeks to go \u00b7 0 of 46 chapters done |  | To cover "
+    },
+    {
+      "step": "45 days out: Do this now still starts the next lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    }
+  ],
+  "shots": [
+    "desktop_dark_revision_today.png",
+    "desktop_light_revision_today.png",
+    "mobile_dark_revision_today.png",
+    "mobile_light_revision_today.png",
+    "desktop_light_learn_today.png"
+  ]
+}

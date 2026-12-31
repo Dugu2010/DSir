@@ -793,3 +793,50 @@ The first attempt of `light_mode`/`light_states` in that round failed before any
 - `revision_sheets`, `ai_import`, `ai_chat`, `companion`, `sandbox_emoji`, `local_tutor` and `run_qa` were last run on the round-6 build (section 21); round 7 only touched the dashboard plan and a QA script, and those scripts were not re-run on the round-7 build.
 - `live_seed.py`'s demo-attempt reset only runs when `--api` is a loopback address; on the deployed site no reset is attempted.
 - The plan still picks its lesson task from the learner's most recent course when one is in progress and from the exam pace otherwise; a learner juggling two active courses sees only one lesson in the plan (the other courses stay under "Your subjects").
+
+## 23. Round 9 — revision-first Today in the last three weeks before the first paper (`dsir-round9.patch`)
+
+### 23.1 What changed
+
+- **Today switches from "learn" to "revise" 21 days before the first paper.** `GET /api/v1/users/me/exam-pace` now returns `phase` (`"learn"` or `"revise"`; `REVISION_WINDOW_DAYS = 21` in `backend/app/api/users.py`, schema field on `ExamPaceResponse`). Inside the window the pace stops planning new chapters: `lessons_per_week = 0`, `lessons_per_day = 0`, `this_week_chapters = []`, `this_week_lessons = 0`. `next_lesson` is still returned so the next chapter stays available as optional reading. With the default exam date (14 Feb 2027) the switch happens on 24 Jan 2027; the day before the first paper a learner is in the revise phase.
+- **Dashboard, revise phase (`frontend/src/app/dashboard/page.tsx`):**
+  - *Exam countdown card*: drops the "aim for about N lessons a week" target and the "This week's chapters" list. Shows revision guidance for 1 day / 0 days / more than a day to go, plus two links: **Revise with flashcards** (`/revision`) and **Take a mock exam** (`/exams`).
+  - *Do this now*: leads with the best revision move for the learner's real state — due flashcards → *Review your N due flashcards* (`/revision`); else a weak topic → *Practise <topic>* (`/practice`); else *Take a mock exam today* (`/exams`). The card notes "Exams start in N days · revise, don't start new chapters". It no longer sends the learner into a new lesson in this window.
+  - *Today's plan*: the next lesson is pushed to the end and only appears if a slot is free. When nothing is due (no cards, no mistakes, no weak topic), a **Take a mock exam: <paper>** task (CBSE full-syllabus paper, question count, time limit, pass mark) is placed first with the "Start here" badge and a direct link to the paper (`/quizzes/<id>`).
+  - More than 21 days out nothing changes: the lessons-a-week target, this-week chapters, and "Do this now" → next lesson are as in round 7.
+- **Tests.** `backend/tests/test_exam_pace.py::test_exam_pace_switches_to_revision_in_the_last_weeks`: default date is learn with chapters planned; 21, 10, 1 and 0 days out are revise with zero targets and no weekly chapters while `next_lesson` and remaining lessons stay; 22 days out is learn again.
+- **New QA script** `artifacts/qa/revision_first.py` (30 checks, `revision_first.json`, `shots/revision_first/`): API phase checks (default 45-day learn; exam date set to the day before the first paper → revise, zero targets, no chapters, next lesson still present) and, at 1440×900 and 390×844 in dark and light, the revise-phase Today (countdown guidance + flashcard/mock links, no lessons-a-week text, no this-week chapters, "Do this now" = *Take a mock exam today* → `/exams`, first plan task = mock paper with "Start here" → `/quizzes/…`, no sideways overflow, no console errors), plus a 45-day learn-phase control (lessons-a-week target, this-week chapters, "Do this now" → `/courses/…?lesson=…`).
+
+### 23.2 Verification
+
+Job 1 — the seven scripts last measured on the round-6 build, run on the current build (main `3ced2cc` + `dsir-round8.patch`, before any round-9 edit):
+
+| Script | Result |
+|---|---|
+| `revision_sheets.py` | **97/97** |
+| `ai_import.py` | **154/154** |
+| `ai_chat.py` | **204/204** |
+| `companion.py` | **80/80** |
+| `sandbox_emoji.py` | **18/18** |
+| `local_tutor.py` | **204/204** |
+| `run_qa.py` crawl | **71 records, 0 flagged**; meta resolved lesson, `lesson_links: 10` |
+
+All seven exited 0 with no real failure and no script change needed.
+
+Job 2 — on the rebuilt round-9 app (backend `:8010`, Next `:3000`):
+
+| Check | Result |
+|---|---|
+| `revision_first.py` | **30/30** (first run 26/30: the script only accepted the "revising" wording and missed the one-day-to-go "Revise what you already know" text; the check now accepts both) |
+| `today_plan.py` | **25/25** (default 45 days out is still the learn phase) |
+| `exam_date.py` | **72/72** |
+| Backend `pytest -q` | **394 passed** (393 + the new exam-pace test) |
+| `npx tsc --noEmit` | exit 0 |
+| `npm run build` | exit 0 |
+
+### 23.3 Still open
+
+- `revision_sheets`, `ai_import`, `ai_chat`, `companion`, `sandbox_emoji`, `local_tutor` and `run_qa` were measured on the pre-round-9 build (table above); round 9 only changes the dashboard plan in the revise window, the pace endpoint's new `phase` field and the pace tests, so they were not re-run on the round-9 build.
+- `light_mode.py`, `light_states.py` and `live_seed.py` were not re-run on the round-9 build either; the revise-phase UI was checked at both viewports and themes by `revision_first.py` (layout, overflow, console errors, screenshots) but not axe-audited.
+- The "weakest-chapter task from real practice results" and the "study this chapter now" path on the mock result screen were not done — revision-first was the one chosen for this round.
+- The countdown card used to read "1 week to go" with one day left (`weeks_left` is at least 1). Round 9 changes it to "N day(s) to go" when 7 days or fewer remain (dashboard countdown line; `tsc` and `npm run build` exit 0). That one-line wording change was made after `revision_first.py`'s 30/30 run and was not re-checked in the browser.

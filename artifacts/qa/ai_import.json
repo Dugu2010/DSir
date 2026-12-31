@@ -20,17 +20,17 @@
     {
       "step": "API: 60-page PDF previews in local mode without timing out",
       "ok": true,
-      "detail": "status=200 secs=0.66 text=14766"
+      "detail": "status=200 secs=1.12 text=14766"
     },
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "094b84e7-7dee-4a1c-9a45-9223514b448f"
+      "detail": "13cbafec-025c-45d3-8815-aecc90aa8b88"
     },
     {
       "step": "API: 60-page PDF imports at once, mode local, status done, no exercises",
       "ok": true,
-      "detail": "status=200 secs=0.08 modules=10 done=True lessons=50"
+      "detail": "status=200 secs=0.11 modules=10 done=True lessons=50"
     },
     {
       "step": "API: empty file is rejected with a friendly message",
@@ -105,7 +105,7 @@
     {
       "step": "[dark/desktop] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-2d4661"
+      "detail": "href=/courses/qa-only-light-and-sound"
     },
     {
       "step": "[dark/desktop] done step: no horizontal overflow",
@@ -115,7 +115,7 @@
     {
       "step": "[dark/desktop] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-2d4661"
+      "detail": "/courses/qa-only-light-and-sound"
     },
     {
       "step": "[dark/desktop] course page: no horizontal overflow",
@@ -125,12 +125,12 @@
     {
       "step": "[dark/desktop] lesson page shows real body text from the document",
       "ok": true,
-      "detail": "chars=658"
+      "detail": "chars=789"
     },
     {
       "step": "[dark/desktop] lesson Key points list comes from the document",
       "ok": true,
-      "detail": "chars=909"
+      "detail": "chars=1040"
     },
     {
       "step": "[dark/desktop] lesson page has no placeholder text",
@@ -155,7 +155,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "e4c945bd-bb63-4c45-8504-f5dc0d684ac3"
+      "detail": "f0e85c89-1e40-431d-911e-f0b1c9311ad7"
     },
     {
       "step": "[dark/desktop] QA course retired after the checks",
@@ -225,7 +225,7 @@
     {
       "step": "[dark/tablet] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-cf1572"
+      "detail": "href=/courses/qa-only-light-and-sound-67fa96"
     },
     {
       "step": "[dark/tablet] done step: no horizontal overflow",
@@ -235,7 +235,7 @@
     {
       "step": "[dark/tablet] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-cf1572"
+      "detail": "/courses/qa-only-light-and-sound-67fa96"
     },
     {
       "step": "[dark/tablet] course page: no horizontal overflow",
@@ -245,12 +245,12 @@
     {
       "step": "[dark/tablet] lesson page shows real body text from the document",
       "ok": true,
-      "detail": "chars=658"
+      "detail": "chars=789"
     },
     {
       "step": "[dark/tablet] lesson Key points list comes from the document",
       "ok": true,
-      "detail": "chars=909"
+      "detail": "chars=1040"
     },
     {
       "step": "[dark/tablet] lesson page has no placeholder text",
@@ -275,7 +275,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "577446be-86ac-464a-be72-f7284c87e53a"
+      "detail": "573feb64-87be-4eb2-a4cd-ae918ac9be24"
     },
     {
       "step": "[dark/tablet] QA course retired after the checks",
@@ -345,7 +345,7 @@
     {
       "step": "[dark/mobile] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-185f0c"
+      "detail": "href=/courses/qa-only-light-and-sound-7e194e"
     },
     {
       "step": "[dark/mobile] done step: no horizontal overflow",
@@ -355,7 +355,7 @@
     {
       "step": "[dark/mobile] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-185f0c"
+      "detail": "/courses/qa-only-light-and-sound-7e194e"
     },
     {
       "step": "[dark/mobile] course page: no horizontal overflow",
@@ -365,12 +365,12 @@
     {
       "step": "[dark/mobile] lesson page shows real body text from the document",
       "ok": true,
-      "detail": "chars=626"
+      "detail": "chars=757"
     },
     {
       "step": "[dark/mobile] lesson Key points list comes from the document",
       "ok": true,
-      "detail": "chars=870"
+      "detail": "chars=1001"
     },
     {
       "step": "[dark/mobile] lesson page has no placeholder text",
@@ -395,7 +395,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "8025baab-939d-4363-bf93-81a19e1d3419"
+      "detail": "226750c5-acf4-4800-82f9-5d8321b1d32d"
     },
     {
       "step": "[dark/mobile] QA course retired after the checks",
@@ -465,7 +465,7 @@
     {
       "step": "[light/desktop] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-46db9b"
+      "detail": "href=/courses/qa-only-light-and-sound-5bd599"
     },
     {
       "step": "[light/desktop] done step: no horizontal overflow",
@@ -475,7 +475,7 @@
     {
       "step": "[light/desktop] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-46db9b"
+      "detail": "/courses/qa-only-light-and-sound-5bd599"
     },
     {
       "step": "[light/desktop] course page: no horizontal overflow",
@@ -485,12 +485,12 @@
     {
       "step": "[light/desktop] lesson page shows real body text from the document",
       "ok": true,
-      "detail": "chars=658"
+      "detail": "chars=789"
     },
     {
       "step": "[light/desktop] lesson Key points list comes from the document",
       "ok": true,
-      "detail": "chars=909"
+      "detail": "chars=1040"
     },
     {
       "step": "[light/desktop] lesson page has no placeholder text",
@@ -515,7 +515,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "adf81cbb-08ce-4c9b-9ae5-a19c61a06a6b"
+      "detail": "16fc435e-d5b5-4fae-80d3-930b6a2078b4"
     },
     {
       "step": "[light/desktop] QA course retired after the checks",
@@ -585,7 +585,7 @@
     {
       "step": "[light/tablet] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-625f9a"
+      "detail": "href=/courses/qa-only-light-and-sound-89e2fc"
     },
     {
       "step": "[light/tablet] done step: no horizontal overflow",
@@ -595,7 +595,7 @@
     {
       "step": "[light/tablet] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-625f9a"
+      "detail": "/courses/qa-only-light-and-sound-89e2fc"
     },
     {
       "step": "[light/tablet] course page: no horizontal overflow",
@@ -605,12 +605,12 @@
     {
       "step": "[light/tablet] lesson page shows real body text from the document",
       "ok": true,
-      "detail": "chars=658"
+      "detail": "chars=789"
     },
     {
       "step": "[light/tablet] lesson Key points list comes from the document",
       "ok": true,
-      "detail": "chars=909"
+      "detail": "chars=1040"
     },
     {
       "step": "[light/tablet] lesson page has no placeholder text",
@@ -635,7 +635,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "064a2074-5476-4625-865c-677f8b433c2a"
+      "detail": "e07a52ef-b23a-4a53-b770-6e18922dbeaf"
     },
     {
       "step": "[light/tablet] QA course retired after the checks",
@@ -705,7 +705,7 @@
     {
       "step": "[light/mobile] done step links to the new course",
       "ok": true,
-      "detail": "href=/courses/qa-only-light-and-sound-f0d0d6"
+      "detail": "href=/courses/qa-only-light-and-sound-cf70ad"
     },
     {
       "step": "[light/mobile] done step: no horizontal overflow",
@@ -715,7 +715,7 @@
     {
       "step": "[light/mobile] new course page opens with its title",
       "ok": true,
-      "detail": "/courses/qa-only-light-and-sound-f0d0d6"
+      "detail": "/courses/qa-only-light-and-sound-cf70ad"
     },
     {
       "step": "[light/mobile] course page: no horizontal overflow",
@@ -725,12 +725,12 @@
     {
       "step": "[light/mobile] lesson page shows real body text from the document",
       "ok": true,
-      "detail": "chars=626"
+      "detail": "chars=757"
     },
     {
       "step": "[light/mobile] lesson Key points list comes from the document",
       "ok": true,
-      "detail": "chars=870"
+      "detail": "chars=1001"
     },
     {
       "step": "[light/mobile] lesson page has no placeholder text",
@@ -755,7 +755,7 @@
     {
       "step": "QA course deleted (soft delete, HTTP 200)",
       "ok": true,
-      "detail": "27294df7-4208-4b64-a7f0-29b1191b4f6d"
+      "detail": "3063cf57-c0c1-4fe6-8ac3-2cd1884f98af"
     },
     {
       "step": "[light/mobile] QA course retired after the checks",

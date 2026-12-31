@@ -105,7 +105,7 @@
   {
    "step": "long/desktop/dark: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/desktop/dark: scrolling the list up keeps the page still",
@@ -170,7 +170,7 @@
   {
    "step": "long/sidebar-open/dark: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/sidebar-open/dark: scrolling the list up keeps the page still",
@@ -225,7 +225,7 @@
   {
    "step": "long/sidebar-collapsed/dark: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 527, 'right': 1245, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 527, 'right': 1245, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/sidebar-collapsed/dark: scrolling the list up keeps the page still",
@@ -280,7 +280,7 @@
   {
    "step": "long/sidebar-expanded/dark: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/sidebar-expanded/dark: scrolling the list up keeps the page still",
@@ -375,7 +375,7 @@
   {
    "step": "long/tablet/dark: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -483.296875, 'bottom': 905.828125, 'left': 305, 'right': 785, 'width': 480, 'height': 1389.125} list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+   "detail": "last={'top': 833.078125, 'bottom': 905.828125, 'left': 305, 'right': 785, 'width': 480, 'height': 72.75} list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
   },
   {
    "step": "long/tablet/dark: scrolling the list up keeps the page still",
@@ -490,7 +490,7 @@
   {
    "step": "long/mobile/dark: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -1272.390625, 'bottom': 628.609375, 'left': 33, 'right': 357, 'width': 324, 'height': 1901} list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+   "detail": "last={'top': 555.859375, 'bottom': 628.609375, 'left': 33, 'right': 357, 'width': 324, 'height': 72.75} list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
   },
   {
    "step": "long/mobile/dark: scrolling the list up keeps the page still",
@@ -615,7 +615,7 @@
   {
    "step": "long/desktop/light: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/desktop/light: scrolling the list up keeps the page still",
@@ -680,7 +680,7 @@
   {
    "step": "long/sidebar-open/light: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/sidebar-open/light: scrolling the list up keeps the page still",
@@ -735,7 +735,7 @@
   {
    "step": "long/sidebar-collapsed/light: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 527, 'right': 1245, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 527, 'right': 1245, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 503, 'right': 1269, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/sidebar-collapsed/light: scrolling the list up keeps the page still",
@@ -790,7 +790,7 @@
   {
    "step": "long/sidebar-expanded/light: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -233.25, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 974.75} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
+   "detail": "last={'top': 693.125, 'bottom': 741.5, 'left': 617, 'right': 1335, 'width': 718, 'height': 48.375} list={'top': 268.75, 'bottom': 761.5, 'left': 593, 'right': 1359, 'width': 766, 'height': 492.75}"
   },
   {
    "step": "long/sidebar-expanded/light: scrolling the list up keeps the page still",
@@ -885,7 +885,7 @@
   {
    "step": "long/tablet/light: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -483.296875, 'bottom': 905.828125, 'left': 305, 'right': 785, 'width': 480, 'height': 1389.125} list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
+   "detail": "last={'top': 833.078125, 'bottom': 905.828125, 'left': 305, 'right': 785, 'width': 480, 'height': 72.75} list={'top': 300.578125, 'bottom': 925.5, 'left': 281, 'right': 809, 'width': 528, 'height': 624.921875}"
   },
   {
    "step": "long/tablet/light: scrolling the list up keeps the page still",
@@ -1000,7 +1000,7 @@
   {
    "step": "long/mobile/light: newest message end is inside the list",
    "ok": true,
-   "detail": "last={'top': -1272.390625, 'bottom': 628.609375, 'left': 33, 'right': 357, 'width': 324, 'height': 1901} list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
+   "detail": "last={'top': 555.859375, 'bottom': 628.609375, 'left': 33, 'right': 357, 'width': 324, 'height': 72.75} list={'top': 296.109375, 'bottom': 649, 'left': 17, 'right': 373, 'width': 356, 'height': 352.890625}"
   },
   {
    "step": "long/mobile/light: scrolling the list up keeps the page still",

@@ -39,8 +39,9 @@
     "shot": "tablet__home.png"
   },
   {
-    "resolved_lesson": null,
-    "lesson_links": 0
+    "resolved_lesson": "/courses/cbse-class-11-business-studies/learn/nature-and-purpose-of-business/nature-purpose-and-classification-of-business",
+    "resolved_lesson_title": "Business: Meaning, Objectives and Classification",
+    "lesson_links": 10
   },
   {
     "path": "/dashboard",
@@ -366,6 +367,19 @@
     "scrollWidth": 1440,
     "innerWidth": 1440,
     "shot": "desktop__practice_workspace.png"
+  },
+  {
+    "path": "/courses/cbse-class-11-business-studies/learn/nature-and-purpose-of-business/nature-purpose-and-classification-of-business",
+    "viewport": "desktop",
+    "console": [],
+    "failed": [],
+    "status": 200,
+    "title": "DSir \u2014 CBSE Class 11 Learning Platform",
+    "final_url": "/courses/cbse-class-11-business-studies/learn?lesson=nature-purpose-and-classification-of-business",
+    "overflow": false,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "shot": "desktop__courses_cbse-class-11-business-studies_learn_nature-and-purpose-of-business_nature-purpose-and-classification-of-business.png"
   },
   {
     "path": "/courses/cbse-class-11-computer-science/learn",
@@ -704,6 +718,19 @@
     "scrollWidth": 390,
     "innerWidth": 390,
     "shot": "mobile__practice_workspace.png"
+  },
+  {
+    "path": "/courses/cbse-class-11-business-studies/learn/nature-and-purpose-of-business/nature-purpose-and-classification-of-business",
+    "viewport": "mobile",
+    "console": [],
+    "failed": [],
+    "status": 200,
+    "title": "DSir \u2014 CBSE Class 11 Learning Platform",
+    "final_url": "/courses/cbse-class-11-business-studies/learn?lesson=nature-purpose-and-classification-of-business",
+    "overflow": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "shot": "mobile__courses_cbse-class-11-business-studies_learn_nature-and-purpose-of-business_nature-purpose-and-classification-of-business.png"
   },
   {
     "path": "/courses/cbse-class-11-computer-science/learn",

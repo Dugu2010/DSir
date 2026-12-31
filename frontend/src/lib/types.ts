@@ -89,6 +89,8 @@ export interface ExamPace {
   exam_date: string;
   days_left: number;
   weeks_left: number;
+  /** "revise" in the last three weeks before the first paper, else "learn". */
+  phase?: "learn" | "revise";
   total_chapters: number;
   chapters_done: number;
   total_lessons: number;

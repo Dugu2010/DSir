@@ -161,6 +161,9 @@ export default function TodayPage() {
   const goalPct = goalMinutes > 0 ? Math.min(100, Math.round((doneMinutes / goalMinutes) * 100)) : 0;
 
   // ── Build today's plan from real learner state ─────────────────────
+  // In the last three weeks before the first paper (pace.phase === "revise")
+  // revision comes first and the next chapter is only an optional last item.
+  const revisionPhase = pace?.phase === "revise";
   const tasks: PlanTask[] = [];
   const examShort = pace
     ? new Date(`${pace.exam_date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
@@ -170,8 +173,9 @@ export default function TodayPage() {
       ? `${pace.lessons_per_day} lesson${pace.lessons_per_day === 1 ? "" : "s"} a day to finish before ${examShort}`
       : null;
   const nextLesson = courseProgress?.next_lesson ?? null;
+  const lessonTasks: PlanTask[] = [];
   if (topCourse && nextLesson) {
-    tasks.push({
+    lessonTasks.push({
       id: "lesson",
       icon: BookOpen,
       title: nextLesson.lesson_title,
@@ -184,7 +188,7 @@ export default function TodayPage() {
     // No course in progress yet: the plan starts with the same lesson the
     // exam countdown paces to, so Today does not offer a random quiz first.
     const planLesson = pace.next_lesson;
-    tasks.push({
+    lessonTasks.push({
       id: "lesson",
       icon: BookOpen,
       title: planLesson.lesson_title,
@@ -265,8 +269,53 @@ export default function TodayPage() {
     });
   }
 
+  if (revisionPhase) {
+    const hasRevisionWork = cardCount > 0 || mistakeCount > 0 || Boolean(weakTopic);
+    const mockPaper = allQuizzes.find((q) => q.kind === "mock_exam" && q.course_slug?.startsWith("cbse-"));
+    if (!hasRevisionWork && mockPaper) {
+      tasks.unshift({
+        id: "mock",
+        icon: Trophy,
+        title: `Take a mock exam: ${mockPaper.title}`,
+        subtitle: `${mockPaper.question_count} questions${mockPaper.time_limit_minutes ? ` · ${mockPaper.time_limit_minutes} min` : ""} · pass ${mockPaper.passing_score}%`,
+        meta: "A timed paper is the best rehearsal for exam day",
+        href: `/quizzes/${mockPaper.id}`,
+        cta: "Open paper",
+      });
+    }
+    // The next chapter stays available, but last and only if a slot is free.
+    tasks.push(...lessonTasks);
+  } else {
+    tasks.unshift(...lessonTasks);
+  }
+
   const plan = tasks.slice(0, 5);
   const leadTask = plan[0] ?? null;
+
+  // What to do now in the revision window (last three weeks before the exam).
+  const reviseLead = !revisionPhase
+    ? null
+    : cardCount > 0
+      ? {
+          title: `Review your ${cardCount} due flashcard${cardCount === 1 ? "" : "s"}`,
+          subtitle: "Cards due today. A short review keeps them fresh for the exam.",
+          href: "/revision",
+          cta: "Start review",
+        }
+      : weakTopic
+        ? {
+            title: `Practise ${weakTopic.topic}`,
+            subtitle: "Your weakest topic right now. One question is enough.",
+            href: "/practice",
+            cta: "Practise",
+          }
+        : {
+            title: "Take a mock exam today",
+            subtitle: "A full paper under timed conditions is the best revision you can do right now.",
+            href: "/exams",
+            cta: "Open mock exams",
+          };
+  const daysToExam = pace?.days_left ?? 0;
   const courses: CourseListItem[] = data.recommended_courses.slice(0, 5);
 
   const examDaysAway = nextExam
@@ -332,25 +381,55 @@ export default function TodayPage() {
                 </h2>
                 <p className="mt-1 text-sm text-ink-secondary">
                   {examDateLabel}
-                  {pace.days_left > 0 ? ` · ${pace.weeks_left} week${pace.weeks_left === 1 ? "" : "s"} to go` : ""}
+                  {pace.days_left > 0
+                    ? pace.days_left <= 7
+                      ? ` · ${pace.days_left} day${pace.days_left === 1 ? "" : "s"} to go`
+                      : ` · ${pace.weeks_left} week${pace.weeks_left === 1 ? "" : "s"} to go`
+                    : ""}
                   {" · "}{pace.chapters_done} of {pace.total_chapters} chapters done
                 </p>
               </div>
             </div>
 
-            <p className="mt-4 text-[15px] leading-relaxed text-ink">
-              {remainingLessons > 0 ? (
-                <>
-                  To cover every chapter, aim for about{" "}
-                  <strong className="font-semibold">{pace.lessons_per_week} lesson{pace.lessons_per_week === 1 ? "" : "s"} a week</strong>
-                  {" "}(about {pace.lessons_per_day} a day).
-                </>
-              ) : (
-                "Every chapter is done. Use the weeks left to revise and practise."
-              )}
-            </p>
+            {revisionPhase ? (
+              <>
+                <p className="mt-4 text-[15px] leading-relaxed text-ink">
+                  {daysToExam === 0
+                    ? "Exams start today. Keep it light: a quick flashcard review, then rest."
+                    : daysToExam === 1
+                      ? "One day to go. Revise what you already know: due flashcards, your mistakes and one timed paper — not new chapters."
+                      : "Exams are close. Spend today revising: due flashcards, your mistakes and a timed mock paper instead of starting new chapters."}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link
+                    href="/revision"
+                    className="inline-flex h-10 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600"
+                  >
+                    Revise with flashcards <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/exams"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-border px-5 text-sm font-medium text-ink transition-colors hover:border-coral-300 dark:hover:border-coral-500/40"
+                  >
+                    Take a mock exam
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <p className="mt-4 text-[15px] leading-relaxed text-ink">
+                {remainingLessons > 0 ? (
+                  <>
+                    To cover every chapter, aim for about{" "}
+                    <strong className="font-semibold">{pace.lessons_per_week} lesson{pace.lessons_per_week === 1 ? "" : "s"} a week</strong>
+                    {" "}(about {pace.lessons_per_day} a day).
+                  </>
+                ) : (
+                  "Every chapter is done. Use the weeks left to revise and practise."
+                )}
+              </p>
+            )}
 
-            {shownChapters.length > 0 && (
+            {!revisionPhase && shownChapters.length > 0 && (
               <div className="mt-4 border-t border-coral-500/20 pt-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-tertiary">
                   This week&apos;s chapters
@@ -404,7 +483,20 @@ export default function TodayPage() {
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-tertiary">
                 <Target className="h-3.5 w-3.5 text-coral-700 dark:text-coral-400" aria-hidden="true" /> Do this now
               </p>
-              {pace.next_lesson ? (
+              {reviseLead ? (
+                <>
+                  <h2
+                    id="do-this-now"
+                    className="mt-1.5 font-display text-xl font-medium leading-snug tracking-tight text-ink sm:text-2xl"
+                  >
+                    {reviseLead.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-ink-secondary">{reviseLead.subtitle}</p>
+                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.1em] text-ink-tertiary">
+                    {daysToExam === 0 ? "Exams start today" : `Exams start in ${daysToExam} day${daysToExam === 1 ? "" : "s"}`} · revise, don&apos;t start new chapters
+                  </p>
+                </>
+              ) : pace.next_lesson ? (
                 <>
                   <h2
                     id="do-this-now"
@@ -467,7 +559,15 @@ export default function TodayPage() {
                 </>
               )}
             </div>
-            {pace.next_lesson && (
+            {reviseLead ? (
+              <Link
+                href={reviseLead.href}
+                data-testid="do-this-now-start"
+                className="inline-flex h-11 flex-shrink-0 items-center gap-2 rounded-full bg-coral-500 px-5 text-sm font-medium text-on-coral transition-colors hover:bg-coral-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-500"
+              >
+                {reviseLead.cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ) : pace.next_lesson && (
               <Link
                 href={`/courses/${pace.next_lesson.course_slug}/learn?lesson=${pace.next_lesson.lesson_slug}`}
                 data-testid="do-this-now-start"
