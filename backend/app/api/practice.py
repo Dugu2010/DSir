@@ -51,10 +51,52 @@ async def list_exercises(page: int = Query(1, ge=1), size: int = Query(20, ge=1,
     query = select(Exercise).where(*filters)
     total = (await db.execute(select(func.count(Exercise.id)).where(*filters))).scalar() or 0
     result = await db.execute(query.order_by(Exercise.display_order, Exercise.title).offset((page - 1) * size).limit(size))
+    exercises = result.scalars().all()
+
+    # Subject (course) of each listed question, so the hub can label the cards
+    # and filter by subject without a request per card.
+    course_ids = {ex.course_id for ex in exercises if ex.course_id}
+    courses: dict = {}
+    if course_ids:
+        course_rows = (
+            await db.execute(select(Course.id, Course.slug, Course.title).where(Course.id.in_(course_ids)))
+        ).all()
+        courses = {row[0]: (row[1], row[2]) for row in course_rows}
+
     items = []
-    for ex in result.scalars().all():
-        item = ExerciseResponse.model_validate(ex); item.hints_count = len(ex.hints) if ex.hints else 0; items.append(item)
+    for ex in exercises:
+        item = ExerciseResponse.model_validate(ex)
+        item.hints_count = len(ex.hints) if ex.hints else 0
+        course_slug, course_title = courses.get(ex.course_id, (None, None))
+        item.course_slug = course_slug
+        item.course_title = course_title
+        items.append(item)
     return PaginatedResponse(items=items, total=total, page=page, size=size, pages=(total + size - 1) // size)
+
+
+@router.get("/subjects")
+async def list_practice_subjects(current_user: User = Depends(get_current_active_user), db: AsyncSession = Depends(get_db)):
+    """Published subjects that have practice questions, with how many each has.
+
+    Same visibility rule as the exercise list: soft-deleted exercises and
+    archived courses never count.
+    """
+    published_course_ids = select(Course.id).where(
+        Course.status == ContentStatus.PUBLISHED, Course.deleted_at.is_(None)
+    )
+    rows = (
+        await db.execute(
+            select(Course.slug, Course.title, func.count(Exercise.id))
+            .join(Exercise, Exercise.course_id == Course.id)
+            .where(
+                Exercise.deleted_at.is_(None),
+                Exercise.course_id.in_(published_course_ids),
+            )
+            .group_by(Course.id, Course.slug, Course.title, Course.display_order)
+            .order_by(Course.display_order, Course.title)
+        )
+    ).all()
+    return [{"slug": slug, "title": title, "exercise_count": int(count)} for slug, title, count in rows]
 
 @router.get("/exercises/{exercise_id}")
 async def get_exercise(exercise_id: UUID, current_user: User = Depends(get_current_active_user), db: AsyncSession = Depends(get_db)):

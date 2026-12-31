@@ -212,6 +212,15 @@ export interface Exercise {
   estimated_duration_minutes: number | null;
   points: number;
   hints_count: number;
+  /** Subject the question belongs to, filled by the exercise list. */
+  course_title?: string | null;
+  course_slug?: string | null;
+}
+
+export interface PracticeSubject {
+  slug: string;
+  title: string;
+  exercise_count: number;
 }
 
 export interface Submission {

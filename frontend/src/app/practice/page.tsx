@@ -15,7 +15,12 @@ import {
   Code2, Bug, Wrench, Zap, Clock, Star, ArrowRight, TerminalSquare,
   Calculator, RotateCcw, PenLine, Play, ListChecks,
 } from "lucide-react";
-import type { Mistake } from "@/lib/types";
+import type { Mistake, PracticeSubject } from "@/lib/types";
+
+// "CBSE Class 11 Accountancy — Full Course" -> "Accountancy".
+function shortSubject(title: string): string {
+  return title.replace(/^CBSE Class 11\s+/i, "").replace(/\s+—\s+Full Course$/i, "").trim() || title;
+}
 
 const typeIcons: Record<string, React.ElementType> = {
   numeric_answer: Calculator,
@@ -72,9 +77,32 @@ export default function PracticePage() {
     queryFn: () => practiceApi.getMistakes({ due_only: true, limit: 12 }),
   });
 
+  // Subjects (courses) that have practice questions, with counts.
+  const { data: subjects } = useQuery<PracticeSubject[]>({
+    queryKey: ["practice-subjects"],
+    queryFn: () => practiceApi.subjects(),
+  });
+
+  const subjectOptions = useMemo(
+    () => [
+      { value: "", label: "All subjects" },
+      ...(subjects ?? []).map((s) => ({
+        value: s.slug,
+        label: shortSubject(s.title),
+        count: s.exercise_count,
+      })),
+    ],
+    [subjects]
+  );
+  const activeSubject = subjects?.find((s) => s.slug === course) ?? null;
+  const subjectName = (slug?: string | null, title?: string | null) =>
+    slug ? shortSubject(subjects?.find((s) => s.slug === slug)?.title ?? title ?? "") : title ?? "";
+
   const exercises = data?.items ?? [];
   const shownExercises = exercises.slice(0, visibleCount);
-  const firstExerciseId = mistakes?.[0]?.exercise_id ?? exercises[0]?.id;
+  // With a subject chosen, "Start practising" starts that subject's first
+  // question (not a due mistake from another subject).
+  const firstExerciseId = course ? exercises[0]?.id : mistakes?.[0]?.exercise_id ?? exercises[0]?.id;
   const hasFilters = Boolean(difficulty || exerciseType || course);
 
   const levelOptions = useMemo(
@@ -162,7 +190,11 @@ export default function PracticePage() {
         <SectionHeading
           id="exercises-heading"
           title="Choose a question"
-          description="Short written answers, numerical problems and code exercises."
+          description={
+            activeSubject
+              ? `${shortSubject(activeSubject.title)} · short written answers and numerical problems.`
+              : "Short written answers, numerical problems and code exercises."
+          }
           action={
             <span className="hidden items-center gap-1.5 text-xs text-ink-tertiary sm:inline-flex">
               <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
@@ -172,6 +204,15 @@ export default function PracticePage() {
         />
 
         <div className="mb-5 space-y-2">
+          <Segmented
+            options={subjectOptions}
+            value={course}
+            onChange={(v) => {
+              setCourse(v);
+              setVisibleCount(12);
+            }}
+            ariaLabel="Filter by subject"
+          />
           <Segmented options={levelOptions} value={difficulty} onChange={(v) => { setDifficulty(v); setVisibleCount(12); }} ariaLabel="Filter by level" />
           <Segmented options={typeOptions} value={exerciseType} onChange={(v) => { setExerciseType(v); setVisibleCount(12); }} ariaLabel="Filter by question type" />
           {hasFilters && (
@@ -221,6 +262,11 @@ export default function PracticePage() {
                     </h3>
                     <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-secondary">{ex.description}</p>
                     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-tertiary">
+                      {(ex.course_slug || ex.course_title) && (
+                        <span className="font-medium text-ink-secondary">
+                          {subjectName(ex.course_slug, ex.course_title)}
+                        </span>
+                      )}
                       <span>{typeLabels[ex.exercise_type] || ex.exercise_type}</span>
                       <span className="flex items-center gap-1">
                         <Star className="h-3 w-3" aria-hidden="true" /> {ex.points} XP
@@ -253,13 +299,14 @@ export default function PracticePage() {
           <EmptyState
             icon={<Code2 className="h-5 w-5" />}
             title="No questions match these filters"
-            description="Try another level or question type."
+            description="Try another subject, level or question type."
             action={
               <Button
                 variant="outline"
                 onClick={() => {
                   setDifficulty("");
                   setExerciseType("");
+                  setCourse("");
                 }}
               >
                 Clear filters

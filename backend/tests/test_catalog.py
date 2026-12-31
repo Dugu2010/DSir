@@ -245,3 +245,48 @@ async def test_practice_hub_lists_exercises_of_published_courses_only(client: As
         async with async_session_factory() as db:
             await db.execute(delete(User).where(User.id == user_id))
             await db.commit()
+
+
+@pytest.mark.asyncio
+async def test_practice_hub_lets_a_student_pick_a_subject(client: AsyncClient):
+    """The practice hub labels each question with its subject and offers a
+    subject filter that matches the catalogue counts."""
+    user_id, headers, _ = await _make_learner()
+    try:
+        subjects_resp = await client.get("/api/v1/practice/subjects", headers=headers)
+        assert subjects_resp.status_code == 200, subjects_resp.text
+        subjects = subjects_resp.json()
+        assert {s["slug"] for s in subjects} == {
+            "cbse-class-11-accountancy",
+            "cbse-class-11-business-studies",
+            "cbse-class-11-economics",
+            "cbse-class-11-english-core",
+            "cbse-class-11-computer-science",
+        }, "only the five published CBSE subjects have questions"
+        assert "python-programming" not in {s["slug"] for s in subjects}
+        assert all(s["exercise_count"] > 0 and s["title"] for s in subjects)
+
+        listed = (await client.get("/api/v1/practice/exercises?size=100", headers=headers)).json()
+        assert listed["total"] == sum(s["exercise_count"] for s in subjects)
+        # Every card carries the subject it belongs to.
+        assert all(item["course_slug"] and item["course_title"] for item in listed["items"])
+
+        # Choosing a subject narrows the list to exactly that subject's questions.
+        for subject in subjects:
+            filtered = await client.get(
+                f"/api/v1/practice/exercises?size=100&course={subject['slug']}", headers=headers
+            )
+            assert filtered.status_code == 200, filtered.text
+            body = filtered.json()
+            assert body["total"] == subject["exercise_count"] == len(body["items"])
+            assert {item["course_slug"] for item in body["items"]} == {subject["slug"]}
+            assert {item["course_title"] for item in body["items"]} == {subject["title"]}
+
+        # An unknown subject is empty, not an error and not the whole catalogue.
+        unknown = await client.get("/api/v1/practice/exercises?course=not-a-subject", headers=headers)
+        assert unknown.status_code == 200
+        assert unknown.json()["total"] == 0 and unknown.json()["items"] == []
+    finally:
+        async with async_session_factory() as db:
+            await db.execute(delete(User).where(User.id == user_id))
+            await db.commit()

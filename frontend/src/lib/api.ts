@@ -210,6 +210,7 @@ export const practice = {
     const qs = new URLSearchParams(params).toString();
     return request<import("./types").PaginatedResponse<import("./types").Exercise>>(`/api/v1/practice/exercises?${qs}`);
   },
+  subjects: () => request<import("./types").PracticeSubject[]>("/api/v1/practice/subjects"),
   getExercise: (id: string) => request(`/api/v1/practice/exercises/${id}`),
   submit: (exerciseId: string, code: string, language: string) =>
     request<import("./types").Submission>(`/api/v1/practice/exercises/${exerciseId}/submit`, { method: "POST", body: { code, language } }),

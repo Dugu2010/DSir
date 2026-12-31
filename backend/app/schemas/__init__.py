@@ -531,6 +531,9 @@ class ExerciseResponse(BaseModel):
     estimated_duration_minutes: Optional[int]
     points: int
     hints_count: int = 0
+    # Subject the question belongs to, filled by the exercise list.
+    course_title: Optional[str] = None
+    course_slug: Optional[str] = None
 
     class Config:
         from_attributes = True
