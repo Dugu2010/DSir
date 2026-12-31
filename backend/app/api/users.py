@@ -572,6 +572,10 @@ async def enroll_course(
         "Start your first lesson to begin learning.",
         {"course_slug": course.slug},
     )
+    # Commit before answering: the course page refetches the enrollment list the
+    # moment it gets this 201, and without an explicit commit that refetch raced
+    # the dependency-teardown commit and sometimes came back still empty.
+    await db.commit()
     return {"detail": "Enrolled successfully"}
 
 

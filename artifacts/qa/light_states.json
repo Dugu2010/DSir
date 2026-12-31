@@ -10,7 +10,7 @@
       "group": "landing",
       "target": "header_signup_primary: hover",
       "ok": true,
-      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_header_signup_primary_hover.png"
+      "detail": "changed=['bg'] text_contrast=4.71 need=4.5 shot=states_header_signup_primary_hover.png"
     },
     {
       "group": "landing",
@@ -70,7 +70,7 @@
       "group": "auth",
       "target": "login_primary_button: hover",
       "ok": true,
-      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_login_primary_button_hover.png"
+      "detail": "changed=['bg'] text_contrast=4.71 need=4.5 shot=states_login_primary_button_hover.png"
     },
     {
       "group": "auth",
@@ -106,7 +106,7 @@
       "group": "buttons",
       "target": "primary_start_studying: hover",
       "ok": true,
-      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_primary_start_studying_hover.png"
+      "detail": "changed=['bg'] text_contrast=4.71 need=4.5 shot=states_primary_start_studying_hover.png"
     },
     {
       "group": "buttons",
@@ -178,7 +178,7 @@
       "group": "buttons",
       "target": "primary_next_step: hover",
       "ok": true,
-      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_primary_next_step_hover.png"
+      "detail": "changed=['bg'] text_contrast=4.71 need=4.5 shot=states_primary_next_step_hover.png"
     },
     {
       "group": "buttons",
@@ -238,7 +238,7 @@
       "group": "buttons",
       "target": "primary_submit_answer: hover",
       "ok": true,
-      "detail": "changed=['bg'] text_contrast=4.12 need=4.5 (white on coral brand fill) shot=states_primary_submit_answer_hover.png"
+      "detail": "changed=['bg'] text_contrast=4.71 need=4.5 shot=states_primary_submit_answer_hover.png"
     },
     {
       "group": "buttons",

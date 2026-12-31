@@ -647,3 +647,39 @@ The crawl's meta line still reports `resolved_lesson: null / lesson_links: 0`; t
 - Live demo account has 0 attempts left on Business Studies, Economics, Computer Science and English Core mock papers (and Business Studies/Economics have no saved completed attempt to review), so the live mock-result flow was verified on the Accountancy papers instead. A full fresh-account pass on live was not run.
 - The 390 px toast-over-title overlap on the mock result screen was fixed after this pass: `Toaster` now starts at `top: 72`, below the 56 px top bar.
 - Electron/Tauri shell, non-Chromium browsers, touch devices and screen readers were not run.
+
+## 18. Round 2 — accessibility, tutor matching, admin delete cache, enroll race, exam ladder (`dsir-round1.patch` + `dsir-round3.patch`)
+
+### 18.1 What changed
+
+- **Dark-theme contrast (axe-core 4.10.2, 24 routes × dark and light):** `--ink-tertiary` raised to `#8A93A5` (≈5.1:1 on dark cards); new `on-coral` token `#140B07` replaces white text on coral-500/600 buttons, badges, tab counters and message bubbles; `EmptyState`/`ErrorState` headings are `<h2>`; landing and auth pages sit in `<main>`; the landing code block is focusable. Result: **0 violations in 48 page/theme combinations** (was 514 serious `color-contrast` hits in the first dark audit). Raw result: `artifacts/qa/axe_audit_round2.json`.
+- **Local tutor matching:** hyphenated compounds ("e-business"), two-word phrases ("book keeping") and a 60% term-coverage floor for multi-word questions; 7 new tests in `tests/test_local_tutor.py`.
+- **Library empty state:** distinguishes "nothing matches that search" (with Clear filters) from "nothing has been shared yet".
+- **Admin course deletion now clears Redis:** `admin_delete_course` drops `courses:list:*`, `courses:featured`, `course:detail:{slug}` and `course:modules:{id}:*` after commit. Before, a deleted course stayed publicly readable for up to 5 minutes (`ai_import` QA caught `deleted_course_status=200`). Regression test: `tests/test_ai_import_local.py::test_admin_delete_course_clears_public_caches`.
+- **Enroll race (the intermittent `journeys` failure "enroll in Business Studies → continue button missing"):** `POST /users/me/enrollments/{course_id}` only flushed; the commit happened in the `get_db` teardown after the 201 was sent, so the course page's immediate enrollment refetch could return an empty list and leave the CTA on "Enroll Now". The endpoint now commits before responding. Regression test: `tests/test_catalog.py::test_enroll_is_committed_before_the_response_is_sent`. It was not state carry-over: a fresh account failed on the second consecutive run.
+- **Mock exam ladder (`app.seed_mock_exams`):** every CBSE subject now has three papers — Half-Yearly (first half of the chapters, 2 min per question, 33% pass, 2 attempts), Full-Syllabus (48 questions, 90 minutes — the existing paper, unchanged) and Pre-Board (full syllabus, 40 questions, 120 minutes, 3 min per question, 40% pass, 3 attempts). The new papers are copies of the authored question bank with options, answers and explanations, each question linked to its source chapter. Added for Business Studies, Computer Science, Economics and English Core (8 papers); Accountancy already had its three from `seed_classroom` (Half-Yearly 30 q/90 min, Annual 48 q/180 min, Pre-Board 36 q/120 min) and was left untouched by title-based idempotency. Tests: `tests/test_mock_paper_ladder.py` (7 tests: pure picker + DB seeder, idempotency, no-duplicate when a title exists).
+
+### 18.2 Verification in this round
+
+| Check | Result |
+|---|---|
+| Backend `pytest` | **390 passed** |
+| axe-core 24 routes × dark/light | **0 violations / 48** |
+| `run_qa.py` crawl | 69 records / 68 pages, 0 flagged |
+| `journeys.py` | 11/11 (holds with the enroll commit; previously failed intermittently) |
+| `light_mode.py` | 183/183 |
+| `light_states.py` | see round-3 note below |
+| `revision_sheets.py` | 97/97 |
+| `ai_import.py` | 154/154 |
+| `ai_chat.py` | 204/204 |
+| `nav_exam.py` | 86/86 |
+| `companion.py` | 80/80 |
+| `sandbox_emoji.py` | 18/18 |
+| `local_tutor.py` | 204/204 |
+| `exam_date.py` | 72/72 |
+
+### 18.3 Still open
+
+- Accountancy's existing Half-Yearly (90 min) and Pre-Board (36 q) papers predate the ladder and were deliberately not modified; only the four other subjects follow the 60/120-minute rungs.
+- Crawl meta still reports `resolved_lesson: null / lesson_links: 0`.
+- No real AI provider keys in this environment (local tutor mode only); screenshots cover desktop 1440×900, tablet 834×1112 and mobile 390×844 in dark mode.

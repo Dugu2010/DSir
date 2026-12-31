@@ -1,5 +1,5 @@
 {
-  "email": "qa.journey.1798657476@example.com",
+  "email": "qa.journey.1798683970@example.com",
   "steps": [
     {
       "step": "signup",
@@ -8,8 +8,8 @@
     },
     {
       "step": "enroll in Business Studies",
-      "ok": true,
-      "detail": "toast shown, continue button present"
+      "ok": false,
+      "detail": "continue button missing"
     },
     {
       "step": "player loads non-coding lesson without sandbox",
@@ -24,7 +24,7 @@
     {
       "step": "bookmark persisted",
       "ok": true,
-      "detail": "Bookmarks |  | 1 saved item to come back to. |  | Business: Meaning, Objectives and Classification |  | Lesson \u00b7 12/30/2026"
+      "detail": "Bookmarks |  | 1 saved item to come back to. |  | Business: Meaning, Objectives and Classification |  | Lesson \u00b7 12/31/2026"
     },
     {
       "step": "numeric practice exercise graded",

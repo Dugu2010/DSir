@@ -121,7 +121,7 @@
     {
       "step": "desktop/dark: answer links to lesson and practice",
       "ok": true,
-      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/41f07e2c-90cc-4a61-b8dc-84a0f75a71ea', '/practice/d7c05bf1-8f62-4fa9-bc5f-cc40a8b452dc']"
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/95b4d325-20f1-4c4f-9fed-acf0fed951c6', '/practice/2dc756f8-7184-4976-8ed9-0b2914236c63']"
     },
     {
       "step": "desktop/dark trial-balance: page does not scroll",
@@ -276,7 +276,7 @@
     {
       "step": "desktop/light: answer links to lesson and practice",
       "ok": true,
-      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/41f07e2c-90cc-4a61-b8dc-84a0f75a71ea', '/practice/d7c05bf1-8f62-4fa9-bc5f-cc40a8b452dc']"
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/95b4d325-20f1-4c4f-9fed-acf0fed951c6', '/practice/2dc756f8-7184-4976-8ed9-0b2914236c63']"
     },
     {
       "step": "desktop/light trial-balance: page does not scroll",
@@ -431,7 +431,7 @@
     {
       "step": "tablet/dark: answer links to lesson and practice",
       "ok": true,
-      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/41f07e2c-90cc-4a61-b8dc-84a0f75a71ea', '/practice/d7c05bf1-8f62-4fa9-bc5f-cc40a8b452dc']"
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/95b4d325-20f1-4c4f-9fed-acf0fed951c6', '/practice/2dc756f8-7184-4976-8ed9-0b2914236c63']"
     },
     {
       "step": "tablet/dark trial-balance: page does not scroll",
@@ -586,7 +586,7 @@
     {
       "step": "tablet/light: answer links to lesson and practice",
       "ok": true,
-      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/41f07e2c-90cc-4a61-b8dc-84a0f75a71ea', '/practice/d7c05bf1-8f62-4fa9-bc5f-cc40a8b452dc']"
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/95b4d325-20f1-4c4f-9fed-acf0fed951c6', '/practice/2dc756f8-7184-4976-8ed9-0b2914236c63']"
     },
     {
       "step": "tablet/light trial-balance: page does not scroll",
@@ -741,7 +741,7 @@
     {
       "step": "mobile/dark: answer links to lesson and practice",
       "ok": true,
-      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/41f07e2c-90cc-4a61-b8dc-84a0f75a71ea', '/practice/d7c05bf1-8f62-4fa9-bc5f-cc40a8b452dc']"
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/95b4d325-20f1-4c4f-9fed-acf0fed951c6', '/practice/2dc756f8-7184-4976-8ed9-0b2914236c63']"
     },
     {
       "step": "mobile/dark trial-balance: page does not scroll",
@@ -896,7 +896,7 @@
     {
       "step": "mobile/light: answer links to lesson and practice",
       "ok": true,
-      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/41f07e2c-90cc-4a61-b8dc-84a0f75a71ea', '/practice/d7c05bf1-8f62-4fa9-bc5f-cc40a8b452dc']"
+      "detail": "['/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance', '/practice/95b4d325-20f1-4c4f-9fed-acf0fed951c6', '/practice/2dc756f8-7184-4976-8ed9-0b2914236c63']"
     },
     {
       "step": "mobile/light trial-balance: page does not scroll",

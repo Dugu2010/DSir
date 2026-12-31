@@ -169,6 +169,53 @@ async def test_archived_course_cannot_be_enrolled(client: AsyncClient):
 
 
 @pytest.mark.asyncio
+async def test_enroll_is_committed_before_the_response_is_sent():
+    """A refetch right after the 201 must already see the new enrollment.
+
+    Regression for the Journeys QA flake "enroll in Business Studies -> continue
+    button missing": the endpoint only flushed, the real commit happened in the
+    get_db teardown after the response was sent, so the course page's immediate
+    enrollment refetch sometimes returned an empty list and the CTA stayed on
+    "Enroll Now".
+    """
+    from app.api.users import enroll_course
+    from app.models import Enrollment
+
+    user_id, _headers, _email = await _make_learner()
+    async with async_session_factory() as db:
+        course = (await db.execute(select(Course).where(Course.slug == "cbse-class-11-business-studies"))).scalar_one()
+        course_id, before_count = course.id, course.enrollment_count or 0
+
+    try:
+        # Call the endpoint directly with a plain session so no dependency
+        # teardown can commit on its behalf, exactly like the request race.
+        async with async_session_factory() as db:
+            user = (await db.execute(select(User).where(User.id == user_id))).scalar_one()
+            result = await enroll_course(course_id, current_user=user, db=db)
+            assert result["detail"] == "Enrolled successfully"
+
+        async with async_session_factory() as fresh:
+            row = (
+                await fresh.execute(
+                    select(Enrollment).where(Enrollment.user_id == user_id, Enrollment.course_id == course_id)
+                )
+            ).scalar_one_or_none()
+            assert row is not None, "enrollment not visible to the next request: response sent before commit"
+            fresh_count = (
+                await fresh.execute(select(Course.enrollment_count).where(Course.id == course_id))
+            ).scalar_one()
+            assert fresh_count == before_count + 1
+    finally:
+        async with async_session_factory() as db:
+            await db.execute(delete(Enrollment).where(Enrollment.user_id == user_id))
+            await db.execute(delete(User).where(User.id == user_id))
+            course = (await db.execute(select(Course).where(Course.id == course_id))).scalar_one_or_none()
+            if course is not None:
+                course.enrollment_count = before_count
+            await db.commit()
+
+
+@pytest.mark.asyncio
 async def test_practice_hub_lists_exercises_of_published_courses_only(client: AsyncClient):
     user_id, headers, _ = await _make_learner()
     try:
