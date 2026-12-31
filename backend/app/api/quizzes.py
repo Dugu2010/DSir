@@ -262,6 +262,41 @@ async def get_quiz_detail(
 
     used, best_score, _, _ = await _attempt_usage(db, quiz_id, current_user.id)
 
+    # A paper already under way on the server: its clock is running, so the
+    # exam page can go straight back to it instead of showing a start screen.
+    # An open attempt whose limit has passed is not reported (starting the
+    # attempt will mark it expired and spend it).
+    now = datetime.now(timezone.utc)
+    active = (
+        await db.execute(
+            select(QuizAttempt)
+            .where(
+                QuizAttempt.quiz_id == quiz_id,
+                QuizAttempt.user_id == current_user.id,
+                QuizAttempt.status == "in_progress",
+            )
+            .order_by(QuizAttempt.started_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    active_attempt_id = None
+    active_attempt_expires_at = None
+    if active is not None:
+        started_at = quiz_rules.as_utc(active.started_at or active.created_at)
+        if not quiz_rules.attempt_has_expired(started_at, quiz.time_limit_minutes, now):
+            active_attempt_id = active.id
+            active_attempt_expires_at = quiz_rules.attempt_expires_at(started_at, quiz.time_limit_minutes)
+
+    # Subject of the paper, for the before-you-start screen.
+    course = None
+    if quiz.course_id:
+        course = (await db.execute(select(Course).where(Course.id == quiz.course_id))).scalar_one_or_none()
+    elif quiz.module_id:
+        from app.models import Module
+        module = (await db.execute(select(Module).where(Module.id == quiz.module_id))).scalar_one_or_none()
+        if module:
+            course = (await db.execute(select(Course).where(Course.id == module.course_id))).scalar_one_or_none()
+
     return QuizDetailResponse(
         id=quiz.id,
         title=quiz.title,
@@ -276,6 +311,10 @@ async def get_quiz_detail(
         kind=quiz.kind or "quiz",
         instructions=quiz.instructions,
         blueprint=quiz.blueprint,
+        course_title=course.title if course else None,
+        course_slug=course.slug if course else None,
+        active_attempt_id=active_attempt_id,
+        active_attempt_expires_at=active_attempt_expires_at,
         questions=q_responses,
     )
 

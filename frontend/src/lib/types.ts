@@ -374,6 +374,11 @@ export interface QuizDetail {
     sections?: { name: string; marks: number; questions?: number }[];
     syllabus?: string[];
   } | null;
+  course_title?: string | null;
+  course_slug?: string | null;
+  /** Set when the learner already has an unexpired attempt in progress. */
+  active_attempt_id?: string | null;
+  active_attempt_expires_at?: string | null;
   questions: Question[];
 }
 

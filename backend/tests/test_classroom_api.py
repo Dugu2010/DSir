@@ -694,3 +694,73 @@ async def test_mock_exam_list_shows_each_learners_own_progress(client: AsyncClie
             await db.execute(delete(QuizAttempt).where(QuizAttempt.user_id.in_([uuid.UUID(user_a), uuid.UUID(user_b)])))
             await db.execute(delete(User).where(User.id.in_([uuid.UUID(user_a), uuid.UUID(user_b)])))
             await db.commit()
+
+
+@pytest.mark.asyncio
+async def test_mock_exam_detail_reports_an_attempt_in_progress(client: AsyncClient):
+    """The before-you-start screen must know when a paper is already running:
+    the detail endpoint reports the open attempt and its deadline, keeps the
+    same clock when the paper is reopened, and forgets it once the attempt is
+    submitted or its timer has run out."""
+    if not await _database_available():
+        pytest.skip("PostgreSQL is not available")
+
+    from datetime import datetime, timedelta, timezone
+
+    from app.models import QuizAttempt
+
+    token, user_id = await _make_user("examinprog")
+    try:
+        papers = (await client.get("/api/v1/quizzes/?kind=mock_exam&size=100", headers=_auth(token))).json()["items"]
+        paper = next(p for p in papers if p["time_limit_minutes"])
+        pid = paper["id"]
+
+        # Fresh paper: nothing running, and the overview has subject + chapters.
+        detail = (await client.get(f"/api/v1/quizzes/{pid}", headers=_auth(token))).json()
+        assert detail["active_attempt_id"] is None and detail["active_attempt_expires_at"] is None
+        assert detail["course_title"] and detail["course_slug"]
+        assert detail["blueprint"]["syllabus"], "the before-you-start screen lists the chapters covered"
+
+        started = await client.post(f"/api/v1/quizzes/{pid}/attempts", headers=_auth(token))
+        assert started.status_code in (200, 201), started.text
+        attempt = started.json()
+        assert attempt["expires_at"]
+
+        detail = (await client.get(f"/api/v1/quizzes/{pid}", headers=_auth(token))).json()
+        assert detail["active_attempt_id"] == attempt["attempt_id"]
+        assert detail["active_attempt_expires_at"]
+        assert detail["attempts_used"] == 0, "an open attempt is not spent yet"
+        assert detail["can_attempt"] is True
+
+        # Reopening the paper resumes the same attempt with the same deadline.
+        again = await client.post(f"/api/v1/quizzes/{pid}/attempts", headers=_auth(token))
+        assert again.status_code in (200, 201), again.text
+        assert again.json()["attempt_id"] == attempt["attempt_id"]
+        assert again.json()["expires_at"] == attempt["expires_at"]
+
+        # Submitting clears the running state and spends the attempt.
+        submitted = await client.post(
+            f"/api/v1/quizzes/{pid}/submit",
+            headers=_auth(token),
+            json={"answers": {}, "attempt_id": attempt["attempt_id"]},
+        )
+        assert submitted.status_code == 200, submitted.text
+        detail = (await client.get(f"/api/v1/quizzes/{pid}", headers=_auth(token))).json()
+        assert detail["active_attempt_id"] is None and detail["active_attempt_expires_at"] is None
+        assert detail["attempts_used"] == 1
+
+        # An open attempt whose time limit has already passed is not running.
+        async with async_session_factory() as db:
+            db.add(QuizAttempt(
+                user_id=uuid.UUID(user_id), quiz_id=uuid.UUID(pid), score=0, earned_points=0,
+                total_points=1, correct_answers=0, total_questions=1, passed=False, status="in_progress",
+                started_at=datetime.now(timezone.utc) - timedelta(minutes=int(paper["time_limit_minutes"]) + 5),
+            ))
+            await db.commit()
+        detail = (await client.get(f"/api/v1/quizzes/{pid}", headers=_auth(token))).json()
+        assert detail["active_attempt_id"] is None and detail["active_attempt_expires_at"] is None
+    finally:
+        async with async_session_factory() as db:
+            await db.execute(delete(QuizAttempt).where(QuizAttempt.user_id == uuid.UUID(user_id)))
+            await db.execute(delete(User).where(User.id == uuid.UUID(user_id)))
+            await db.commit()

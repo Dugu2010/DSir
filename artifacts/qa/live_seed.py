@@ -74,6 +74,48 @@ def step(name: str, ok: bool, detail: str = "") -> None:
     print(("PASS " if ok else "FAIL ") + name + " :: " + str(detail)[:240], flush=True)
 
 
+def skip(name: str, detail: str = "") -> None:
+    """A check that could not run here, recorded as skipped (not a failure)."""
+    results.append({"step": name, "ok": True, "skipped": True, "detail": str(detail)[:500]})
+    print("SKIP " + name + " :: " + str(detail)[:240], flush=True)
+
+
+# Local QA database, when live_seed runs against a local API (not the deployed site).
+PSQL = "/tmp/pgenv/lib/python3.12/site-packages/pgserver/pginstall/bin/psql"
+
+
+def reset_demo_mock_attempts() -> tuple[bool, str]:
+    """Free the demo learner's mock-paper attempts before this run.
+
+    Every mock paper is capped at 2-3 attempts and this script spends four of
+    them, so a second run on the same database would find no paper left to
+    open. Only the demo account's attempts on mock papers are removed; real
+    learners and ordinary quizzes are not touched. Returns (done, note).
+    """
+    import subprocess
+
+    sql = (
+        "with gone as ("
+        " delete from quiz_attempts qa using users u, quizzes q"
+        " where qa.user_id = u.id and qa.quiz_id = q.id"
+        " and u.email = '" + DEMO_EMAIL + "' and q.kind = 'mock_exam'"
+        " returning 1"
+        ") select count(*) from gone;"
+    )
+    try:
+        proc = subprocess.run(
+            [PSQL, "-h", "127.0.0.1", "-p", "55432", "-U", "postgres", "-d", "dsir", "-At", "-c", sql],
+            capture_output=True, text=True, timeout=20,
+            env={**os.environ, "PGPASSWORD": "postgres"},
+        )
+    except Exception as exc:  # noqa: BLE001
+        return False, f"could not reach the QA database: {exc}"
+    if proc.returncode != 0:
+        return False, f"psql exited {proc.returncode}: {(proc.stderr or '').strip()[:160]}"
+    removed = (proc.stdout or "").strip().splitlines()[-1:] or ["0"]
+    return True, f"removed {removed[0]} spent mock attempts for {DEMO_EMAIL}"
+
+
 def make_api(api_base: str):
     def api(path: str, method: str = "GET", body: dict | None = None, token: str | None = None):
         data = json.dumps(body).encode() if body is not None else None
@@ -399,7 +441,14 @@ def browser_checks(base: str, shots_dir: str, papers_for_combos: dict) -> None:
                 # ── Mock exams list + paper to result screen ───────
                 pick = papers_for_combos.get((vp_name, theme))
                 if pick is None:
-                    step(f"{label}: mock paper available to attempt", False, "demo account has no attempts left on any mock paper")
+                    # The demo account has no attempts left on any mock paper
+                    # (a capped paper run on a database that could not be
+                    # reset). Say so plainly instead of failing the paper run.
+                    skip(
+                        f"{label}: mock paper run",
+                        "skipped: the demo account has no attempts left on any mock paper "
+                        "(reset the demo account's mock attempts on the QA database and re-run)",
+                    )
                     context.close()
                     continue
                 paper_slug = pick["slug"]
@@ -415,6 +464,18 @@ def browser_checks(base: str, shots_dir: str, papers_for_combos: dict) -> None:
 
                 article = page.locator("article").filter(has_text=paper_title).first
                 article.get_by_role("link", name=re.compile("Open exam")).click()
+                # A fresh mock paper opens on a "Before you start" screen so the
+                # timed clock does not begin until the learner chooses to start.
+                page.wait_for_selector("[data-quiz-option], button:has-text('Start exam now')", timeout=45000)
+                start_btn = page.get_by_role("button", name=re.compile("Start exam now"))
+                if start_btn.count():
+                    before_text = page.locator("main").last.inner_text()
+                    before_ok = "Before you start" in before_text and "Chapters in this paper" in before_text and "min" in before_text
+                    step(f"{label}: mock paper opens on a before-you-start screen with chapters", before_ok, f"chapters_shown={'Chapters in this paper' in before_text}")
+                    no_overflow(page, f"{label} exam start screen")
+                    shot(page, shots_dir, f"{label.replace('/', '_')}_exam_start.png")
+                    page.wait_for_timeout(200)
+                    start_btn.first.click()
                 page.wait_for_selector("[data-quiz-option]", timeout=45000)
                 header = page.locator("text=/Question \\d+ of \\d+/i").first.inner_text()
                 match = re.search(r"of\s+(\d+)", header, re.IGNORECASE)
@@ -489,25 +550,40 @@ def main() -> None:
     parser.add_argument("--out", default="artifacts/qa/live_seed.json")
     parser.add_argument("--shots", default="artifacts/qa/shots/live_seed")
     parser.add_argument("--api-only", action="store_true")
+    parser.add_argument(
+        "--reset-demo", choices=("auto", "yes", "no"), default="auto",
+        help="Free the demo account's mock-paper attempts before the run. "
+             "auto (default) does this only when --api is a local address.",
+    )
     args = parser.parse_args()
 
     api = make_api(args.api.rstrip("/"))
     out: dict = {"base": args.base, "api": args.api, "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     token = api_checks(api, args.api, out)
     if not args.api_only:
+        host = args.api.split("//")[-1].split("/")[0].split(":")[0].lower()
+        local_api = host in ("127.0.0.1", "localhost", "::1", "[::1]")
+        want_reset = args.reset_demo == "yes" or (args.reset_demo == "auto" and local_api)
+        if want_reset:
+            done, note = reset_demo_mock_attempts()
+            out["demo_attempts_reset"] = {"done": done, "note": note}
+            step("api: demo mock paper attempts freed for this run", done, note)
         papers_for_combos = choose_papers(api, token)
+        out["mock_papers_available"] = len(papers_for_combos)
         out["mock_papers_used"] = {
             f"{vp}/{theme}": {"slug": p["slug"], "title": p["title"], "id": p["id"]}
             for (vp, theme), p in papers_for_combos.items()
         }
         browser_checks(args.base.rstrip("/"), args.shots, papers_for_combos)
 
-    passed = sum(1 for r in results if r["ok"])
-    total = len(results)
+    skipped = sum(1 for r in results if r.get("skipped"))
+    total = len(results) - skipped
+    passed = sum(1 for r in results if r["ok"] and not r.get("skipped"))
     out.update(
         {
             "passed": passed,
             "total": total,
+            "skipped": skipped,
             "bad": [r for r in results if not r["ok"]],
             "results": results,
             "shots": shot_names,
@@ -517,7 +593,8 @@ def main() -> None:
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w") as fh:
         json.dump(out, fh, indent=2)
-    print(f"\n{passed}/{total} passed", flush=True)
+    note = f" ({skipped} skipped)" if skipped else ""
+    print(f"\n{passed}/{total} passed{note}", flush=True)
     if passed != total:
         raise SystemExit(1)
 

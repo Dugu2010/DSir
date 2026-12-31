@@ -385,6 +385,11 @@ class QuizDetailResponse(BaseModel):
     kind: str = "quiz"
     instructions: Optional[str] = None
     blueprint: Optional[dict] = None
+    course_title: Optional[str] = None
+    course_slug: Optional[str] = None
+    # Set when the learner already has an unexpired attempt in progress.
+    active_attempt_id: Optional[UUID] = None
+    active_attempt_expires_at: Optional[datetime] = None
     questions: list["QuestionResponse"] = []
 
     class Config:

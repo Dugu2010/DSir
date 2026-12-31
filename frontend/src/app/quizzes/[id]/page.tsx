@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { PageLoader, ErrorState } from "@/components/ui/States";
 import {
   ChevronLeft, ChevronRight, CheckCircle, XCircle, Trophy, Timer, Lock,
-  Flag, LayoutGrid, RotateCcw, ArrowRight, Clock,
+  Flag, LayoutGrid, RotateCcw, ArrowRight, Clock, Play, BookOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -52,6 +52,9 @@ export default function QuizPage() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [reviewLoading, setReviewLoading] = useState(false);
   const [showCorrect, setShowCorrect] = useState(false);
+  // Mock exams show a "before you start" screen; the clock only starts when
+  // the learner presses Start exam.
+  const [examStarted, setExamStarted] = useState(false);
 
   // Per-question timing: time accrues to whichever question the learner is
   // currently working on, and is flushed on submission.
@@ -68,6 +71,8 @@ export default function QuizPage() {
     retry: 1,
   });
 
+  const isExam = quiz?.kind === "mock_exam";
+
   const {
     data: attempt,
     error: attemptError,
@@ -76,7 +81,9 @@ export default function QuizPage() {
   } = useQuery({
     queryKey: ["quiz-attempt", params.id],
     queryFn: () => quizzes.startAttempt(params.id),
-    enabled: !!quiz && quiz.can_attempt && !result,
+    // A paper left open on the server resumes on its own (its clock is
+    // already running); a fresh mock exam waits for Start exam.
+    enabled: !!quiz && quiz.can_attempt && !result && (!isExam || examStarted || !!quiz.active_attempt_id),
     retry: false,
     staleTime: Infinity,
     gcTime: 0,
@@ -197,7 +204,6 @@ export default function QuizPage() {
     return <PageLoader label="Loading quiz..." />;
   }
 
-  const isExam = quiz.kind === "mock_exam";
   const backHref = isExam ? "/exams" : "/quizzes";
   const backLabel = isExam ? "Mock exams" : "Quizzes";
 
@@ -235,6 +241,11 @@ export default function QuizPage() {
     autoSubmittedRef.current = false;
     timingAttemptRef.current = null;
     queryClient.removeQueries({ queryKey: ["quiz-attempt", params.id] });
+    if (isExam) {
+      // Retaking a mock paper goes back to the before-you-start screen, so
+      // the next attempt's clock starts on Start exam, not on this click.
+      setExamStarted(false);
+    }
     refetch();
   };
 
@@ -470,6 +481,100 @@ export default function QuizPage() {
               )}
             </section>
           )}
+        </main>
+      </div>
+    );
+  }
+
+  // ── Before you start (mock exams) ──────────────────────────────
+  if (isExam && quiz.can_attempt && !result && !examStarted && !quiz.active_attempt_id) {
+    const chapters = quiz.blueprint?.syllabus ?? [];
+    const attemptsLeft = quiz.attempts_remaining;
+    const attemptsLabel =
+      attemptsLeft === null
+        ? "Unlimited"
+        : `${attemptsLeft} of ${quiz.max_attempts ?? attemptsLeft} ${(quiz.max_attempts ?? attemptsLeft) === 1 ? "attempt" : "attempts"} left`;
+    return (
+      <div className="min-h-[100dvh] bg-surface-secondary dark:bg-night-600">
+        {topBar}
+        <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6">
+          <Card padding="lg" className="space-y-6">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-coral-700 dark:text-coral-400">
+                Mock exam{quiz.course_title ? ` · ${quiz.course_title}` : ""}
+              </p>
+              <h1 className="mt-1.5 font-display text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+                {quiz.title}
+              </h1>
+              {quiz.description && (
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{quiz.description}</p>
+              )}
+            </div>
+
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-4 sm:grid-cols-4">
+              <div>
+                <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">Time</dt>
+                <dd className="mt-1 flex items-center gap-1.5 text-lg font-medium tabular-nums text-ink">
+                  <Timer className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" />
+                  {quiz.time_limit_minutes ? `${quiz.time_limit_minutes} min` : "Untimed"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">Questions</dt>
+                <dd className="mt-1 text-lg font-medium tabular-nums text-ink">{quiz.questions.length}</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">Pass mark</dt>
+                <dd className="mt-1 text-lg font-medium tabular-nums text-ink">{quiz.passing_score}%</dd>
+              </div>
+              <div>
+                <dt className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-tertiary">Attempts</dt>
+                <dd className="mt-1 text-lg font-medium tabular-nums text-ink">{attemptsLabel}</dd>
+                {quiz.best_score > 0 && (
+                  <dd className="mt-0.5 text-xs text-ink-tertiary">Best so far {quiz.best_score}%</dd>
+                )}
+              </div>
+            </dl>
+
+            {chapters.length > 0 && (
+              <section aria-labelledby="exam-chapters">
+                <h2 id="exam-chapters" className="flex items-center gap-2 font-display text-lg font-medium text-ink">
+                  <BookOpen className="h-4 w-4 text-coral-700 dark:text-coral-400" aria-hidden="true" />
+                  Chapters in this paper
+                </h2>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {chapters.map((chapter) => (
+                    <li
+                      key={chapter}
+                      className="rounded-full bg-surface-secondary px-3 py-1 text-xs text-ink-secondary dark:bg-white/[0.04]"
+                    >
+                      {chapter}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <section aria-labelledby="exam-before-start">
+              <h2 id="exam-before-start" className="font-display text-lg font-medium text-ink">Before you start</h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                {quiz.instructions ||
+                  "The clock starts when you press Start exam. The paper submits automatically when time runs out, and you can review every answer afterwards."}
+              </p>
+            </section>
+
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-ink-tertiary">The timer starts when you press Start exam.</p>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link href="/exams">
+                  <Button variant="outline" size="md">Back to mock exams</Button>
+                </Link>
+                <Button onClick={() => setExamStarted(true)} leftIcon={<Play className="h-4 w-4" />}>
+                  Start exam now
+                </Button>
+              </div>
+            </div>
+          </Card>
         </main>
       </div>
     );
