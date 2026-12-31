@@ -340,6 +340,12 @@ export interface QuizListItem {
   course_slug?: string | null;
   kind?: "quiz" | "mock_exam";
   instructions?: string | null;
+  /** Per-learner progress, filled by the quiz list for the signed-in student. */
+  attempts_used?: number;
+  attempts_remaining?: number | null;
+  best_score?: number;
+  passed?: boolean;
+  can_attempt?: boolean;
 }
 
 export interface QuizDetail {

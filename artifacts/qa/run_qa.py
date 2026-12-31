@@ -219,8 +219,24 @@ def main():
         page.goto(BASE + "/courses/cbse-class-11-business-studies/learn", wait_until="networkidle")
         hrefs = page.eval_on_selector_all("a[href*='/learn/']", "els => els.map(e => e.getAttribute('href'))")
         lesson_path = hrefs[0] if hrefs else None
+        lesson_title = None
+        if lesson_path:
+            # Follow the link once to prove it opens the named lesson.
+            page.goto(BASE + lesson_path, wait_until="networkidle")
+            try:
+                page.wait_for_selector("h1", timeout=8000)
+                lesson_title = (page.locator("h1").first.inner_text() or "").strip()[:120]
+            except Exception:  # noqa: BLE001
+                lesson_title = None
+            print("lesson opened:", lesson_path, "->", page.url.replace(BASE, ""), "|", lesson_title, flush=True)
+        else:
+            print("lesson path: None (no lesson links on the course player page)", flush=True)
         print("lesson path:", lesson_path, flush=True)
-        report.append({"resolved_lesson": lesson_path, "lesson_links": len(hrefs)})
+        report.append({
+            "resolved_lesson": lesson_path,
+            "resolved_lesson_title": lesson_title,
+            "lesson_links": len(hrefs),
+        })
         context.close()
 
         paths = list(console_paths)
@@ -252,7 +268,14 @@ def main():
             flags.append(f"console x{len(entry['console'])}: {entry['console'][:2]}")
         if entry.get("failed"):
             flags.append(f"failed: {entry['failed'][:3]}")
-        if entry.get("final_url") and entry["final_url"] != entry["path"]:
+        # A lesson deep link (/learn/<module>/<lesson>) hands over to the single
+        # course player (/learn?lesson=<slug>): landing there is expected.
+        ends_in_player = (
+            "/learn/" in (entry.get("path") or "")
+            and "/learn" in (entry.get("final_url") or "")
+            and (entry.get("final_url") or "").startswith("/courses/")
+        )
+        if entry.get("final_url") and entry["final_url"] != entry["path"] and not ends_in_player:
             flags.append(f"ended at {entry['final_url']}")
         if flags:
             print(f"{entry['viewport']:8} {entry['path']}: " + "; ".join(flags), flush=True)

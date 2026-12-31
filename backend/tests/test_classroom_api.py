@@ -620,3 +620,77 @@ async def test_mock_exams_are_separate_timed_papers(client: AsyncClient):
     started = await client.post(f"/api/v1/quizzes/{paper_id}/attempts", headers=_auth(token))
     assert started.status_code == 200, started.text
     assert started.json()["time_limit_seconds"] > 0
+
+
+@pytest.mark.asyncio
+async def test_mock_exam_list_shows_each_learners_own_progress(client: AsyncClient):
+    """The exam list carries attempts left and best score for the signed-in student only."""
+    if not await _database_available():
+        pytest.skip("PostgreSQL is not available")
+
+    from app.models import QuizAttempt
+
+    token_a, user_a = await _make_user("mocklista")
+    token_b, user_b = await _make_user("mocklistb")
+    async with async_session_factory() as db:
+        paper = (await db.execute(select(Quiz).where(Quiz.kind == "mock_exam").order_by(Quiz.created_at))).scalars().first()
+        if paper is None:
+            pytest.skip("Mock papers are not seeded")
+        paper_id, max_attempts = paper.id, paper.max_attempts or 0
+        assert max_attempts >= 2, "seeded mock papers have a fixed number of attempts"
+
+    def _row(items, quiz_id):
+        return next(item for item in items if item["id"] == str(quiz_id))
+
+    try:
+        # Fresh learner: nothing used, every attempt left, playable.
+        listed = await client.get("/api/v1/quizzes/?kind=mock_exam", headers=_auth(token_a))
+        assert listed.status_code == 200, listed.text
+        fresh = _row(listed.json()["items"], paper_id)
+        assert fresh["attempts_used"] == 0 and fresh["best_score"] == 0
+        assert fresh["attempts_remaining"] == max_attempts and fresh["can_attempt"] is True
+        assert fresh["passed"] is False
+
+        # One spent, failed attempt at 42%: counted, not passed, one fewer left.
+        async with async_session_factory() as db:
+            db.add(QuizAttempt(
+                user_id=uuid.UUID(user_a), quiz_id=paper_id, score=42.0, earned_points=0,
+                total_points=1, correct_answers=0, total_questions=1, passed=False, status="submitted",
+            ))
+            # An attempt still in progress is resumable and must not spend an attempt.
+            db.add(QuizAttempt(
+                user_id=uuid.UUID(user_a), quiz_id=paper_id, score=0, earned_points=0,
+                total_points=1, correct_answers=0, total_questions=1, passed=False, status="in_progress",
+            ))
+            await db.commit()
+
+        listed = await client.get("/api/v1/quizzes/?kind=mock_exam", headers=_auth(token_a))
+        tried = _row(listed.json()["items"], paper_id)
+        assert tried["attempts_used"] == 1
+        assert tried["best_score"] == pytest.approx(42.0)
+        assert tried["passed"] is False and tried["can_attempt"] is True
+        assert tried["attempts_remaining"] == max_attempts - 1
+
+        # Another learner's list is untouched by the first learner's attempt.
+        other = _row(
+            (await client.get("/api/v1/quizzes/?kind=mock_exam", headers=_auth(token_b))).json()["items"],
+            paper_id,
+        )
+        assert other["attempts_used"] == 0 and other["best_score"] == 0
+
+        # A passing attempt is reported as passed with the best score kept.
+        async with async_session_factory() as db:
+            db.add(QuizAttempt(
+                user_id=uuid.UUID(user_a), quiz_id=paper_id, score=78.5, earned_points=0,
+                total_points=1, correct_answers=1, total_questions=1, passed=True, status="submitted",
+            ))
+            await db.commit()
+        listed = await client.get("/api/v1/quizzes/?kind=mock_exam", headers=_auth(token_a))
+        passed = _row(listed.json()["items"], paper_id)
+        assert passed["attempts_used"] == 2 and passed["best_score"] == pytest.approx(78.5)
+        assert passed["passed"] is True and passed["attempts_remaining"] == max_attempts - 2
+    finally:
+        async with async_session_factory() as db:
+            await db.execute(delete(QuizAttempt).where(QuizAttempt.user_id.in_([uuid.UUID(user_a), uuid.UUID(user_b)])))
+            await db.execute(delete(User).where(User.id.in_([uuid.UUID(user_a), uuid.UUID(user_b)])))
+            await db.commit()

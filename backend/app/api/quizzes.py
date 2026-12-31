@@ -163,10 +163,43 @@ async def list_quizzes(
     )
     quizzes = result.scalars().all()
 
+    # Per-learner progress for the listed papers, in one grouped query so the
+    # exam list can show attempts left and the best score without opening each
+    # paper. Same rules as the detail endpoint (spent attempts only).
+    usage: dict[UUID, tuple[int, float, bool]] = {}
+    quiz_ids = [q.id for q in quizzes]
+    if quiz_ids:
+        usage_rows = (
+            await db.execute(
+                select(
+                    QuizAttempt.quiz_id,
+                    func.count(QuizAttempt.id),
+                    func.max(QuizAttempt.score),
+                    func.bool_or(QuizAttempt.passed),
+                )
+                .where(
+                    QuizAttempt.user_id == current_user.id,
+                    QuizAttempt.quiz_id.in_(quiz_ids),
+                    QuizAttempt.status.in_(SPENT_ATTEMPT_STATUSES),
+                )
+                .group_by(QuizAttempt.quiz_id)
+            )
+        ).all()
+        usage = {
+            quiz_id: (int(used), float(best or 0.0), bool(passed))
+            for quiz_id, used, best, passed in usage_rows
+        }
+
     # Attach course title/slug for display
     items = []
     for q in quizzes:
         qd = QuizResponse.model_validate(q).model_dump()
+        used, best_score, passed = usage.get(q.id, (0, 0.0, False))
+        qd["attempts_used"] = used
+        qd["attempts_remaining"] = quiz_rules.remaining_attempts(q.max_attempts, used)
+        qd["best_score"] = best_score
+        qd["passed"] = passed
+        qd["can_attempt"] = quiz_rules.can_start_attempt(q.max_attempts, used)
         if q.course_id:
             c = (await db.execute(select(Course).where(Course.id == q.course_id))).scalar_one_or_none()
             qd["course_title"] = c.title if c else None

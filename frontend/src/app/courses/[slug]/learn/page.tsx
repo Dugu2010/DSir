@@ -3,7 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef, type MouseEvent } from "react";
 import { ApiError, courses as coursesApi, learning, users } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, PageLoader } from "@/components/ui/States";
@@ -150,6 +150,37 @@ export default function LearnPage() {
     // Keep the URL shareable without a full reload.
     router.replace(`/courses/${slug}/learn?lesson=${lessonSlug}`, { scroll: false });
   }, [router, slug]);
+
+  // Canonical, shareable address for a lesson. Ordinary clicks stay in the
+  // single-page player; middle-click / "open in new tab" follows the link
+  // through the deep-link route, which opens the same lesson.
+  const lessonHref = useCallback(
+    (lesson: { slug: string; moduleSlug: string }) =>
+      `/courses/${slug}/learn/${lesson.moduleSlug}/${lesson.slug}`,
+    [slug]
+  );
+  const openLessonFromLink = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>, lessonSlug: string) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      openLesson(lessonSlug);
+    },
+    [openLesson]
+  );
+  const linkButtonClass =
+    "inline-flex h-9 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-secondary active:scale-[0.98] dark:focus-visible:ring-coral-500 dark:focus-visible:ring-offset-night-600";
+
+  // Every lesson of the course as a real link, listed at the end of a lesson
+  // so any lesson can be opened in a new tab or shared from any screen size.
+  const courseLessonLinks = useMemo(() => {
+    const links: Array<{ id: string; slug: string; moduleSlug: string; title: string; moduleTitle: string }> = [];
+    (courseStructure ?? []).forEach((mod) => {
+      (mod.lessons ?? []).forEach((l) => {
+        links.push({ id: l.id, slug: l.slug, moduleSlug: mod.slug, title: l.title, moduleTitle: mod.title });
+      });
+    });
+    return links;
+  }, [courseStructure]);
 
   const scrollToSandbox = useCallback(() => {
     sandboxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -406,6 +437,53 @@ export default function LearnPage() {
                 </div>
               </div>
             )}
+
+            {/* Every lesson of the course as a real link: open in a new tab or
+                share a lesson address from any screen size. */}
+            {courseLessonLinks.length > 1 && (
+              <nav
+                aria-label="Course lessons"
+                className="mt-10 border-t border-border pt-8"
+              >
+                <h2 className="font-display text-xl font-medium text-ink">Course lessons</h2>
+                <p className="mt-1 text-sm text-ink-secondary">
+                  {courseTitle || "This course"} · {courseLessonLinks.length} lessons
+                </p>
+                <div className="mt-4 grid gap-1 sm:grid-cols-2">
+                  {courseLessonLinks.map((l) => {
+                    const isCurrent = l.slug === activeLesson;
+                    const isDone = completedIds.has(l.id);
+                    return (
+                      <Link
+                        key={l.slug}
+                        href={lessonHref({ slug: l.slug, moduleSlug: l.moduleSlug })}
+                        onClick={(event) => openLessonFromLink(event, l.slug)}
+                        aria-current={isCurrent ? "page" : undefined}
+                        className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
+                          isCurrent
+                            ? "bg-coral-500/10 font-medium text-ink dark:bg-coral-500/15"
+                            : "text-ink-secondary hover:bg-surface-tertiary hover:text-ink dark:hover:bg-white/5"
+                        }`}
+                      >
+                        {isDone ? (
+                          <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                        ) : isCurrent ? (
+                          <span className="mx-[5px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-coral-500" aria-hidden="true" />
+                        ) : (
+                          <span className="mx-[5px] h-1.5 w-1.5 flex-shrink-0 rounded-full bg-ink-tertiary/30" aria-hidden="true" />
+                        )}
+                        <span className="flex-1 truncate">{l.title}</span>
+                        {isCurrent && (
+                          <span className="flex-shrink-0 rounded-full bg-coral-500 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-on-coral">
+                            Now
+                          </span>
+                        )}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </nav>
+            )}
           </article>
         ) : (
           <div className="p-6">
@@ -435,15 +513,15 @@ export default function LearnPage() {
                 <span className="hidden sm:inline">Previous step</span>
               </Button>
             ) : nav.prev ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => openLesson(nav.prev!.slug)}
-                leftIcon={<ChevronLeft className="h-4 w-4" />}
-                aria-label="Previous lesson"
+              <Link
+                href={lessonHref(nav.prev)}
+                onClick={(event) => openLessonFromLink(event, nav.prev!.slug)}
+                aria-label={`Previous lesson: ${nav.prev.title}`}
+                className={`${linkButtonClass} text-ink-secondary hover:bg-surface-tertiary hover:text-ink`}
               >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Previous</span>
-              </Button>
+              </Link>
             ) : (
               <span />
             )}
@@ -469,15 +547,20 @@ export default function LearnPage() {
                   Next step
                 </Button>
               ) : nav.next ? (
-                <Button
-                  size="sm"
-                  variant={completed || isLastStep ? "primary" : "outline"}
-                  onClick={() => openLesson(nav.next!.slug)}
-                  rightIcon={<ChevronRight className="h-4 w-4" />}
+                <Link
+                  href={lessonHref(nav.next)}
+                  onClick={(event) => openLessonFromLink(event, nav.next!.slug)}
+                  aria-label={`Next lesson: ${nav.next.title}`}
+                  className={`${linkButtonClass} ${
+                    completed || isLastStep
+                      ? "bg-coral-500 text-on-coral hover:bg-coral-600 active:bg-coral-700 dark:text-on-coral"
+                      : "border border-coral-500/60 text-coral-700 hover:border-coral-500 hover:bg-coral-500/10 dark:text-coral-400"
+                  }`}
                 >
                   <span className="sm:hidden">Next</span>
                   <span className="hidden sm:inline">Next lesson</span>
-                </Button>
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               ) : (
                 <Link href={`/courses/${slug}`}>
                   <Button variant="outline" size="sm" rightIcon={<ExternalLink className="h-3.5 w-3.5" />}>
@@ -531,10 +614,10 @@ export default function LearnPage() {
                       const isCurrent = l.slug === activeLesson;
                       const isDone = completedIds.has(l.id);
                       return (
-                        <button
+                        <Link
                           key={l.slug}
-                          type="button"
-                          onClick={() => openLesson(l.slug)}
+                          href={lessonHref({ slug: l.slug, moduleSlug: mod.slug })}
+                          onClick={(event) => openLessonFromLink(event, l.slug)}
                           aria-current={isCurrent ? "page" : undefined}
                           className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
                             isCurrent
@@ -555,7 +638,7 @@ export default function LearnPage() {
                               Now
                             </span>
                           )}
-                        </button>
+                        </Link>
                       );
                     })}
                   </div>
