@@ -563,6 +563,26 @@ class MistakeResponse(BaseModel):
     days_overdue: int = 0
 
 
+class WeakestChapterResponse(BaseModel):
+    """The chapter where the learner's own graded practice results are weakest."""
+
+    course_title: str
+    course_slug: str
+    lesson_title: str
+    lesson_slug: str
+    module_title: Optional[str] = None
+    chapter_title: str
+    link: str
+    exercise_id: UUID
+    exercise_title: str
+    practice_href: str
+    attempted_exercises: int
+    passed_exercises: int
+    attempts: int
+    # Mean of the learner's best score on each attempted exercise (0-100).
+    accuracy: float
+
+
 class CodeSubmission(BaseModel):
     code: str
     language: str

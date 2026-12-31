@@ -840,3 +840,50 @@ Job 2 — on the rebuilt round-9 app (backend `:8010`, Next `:3000`):
 - `light_mode.py`, `light_states.py` and `live_seed.py` were not re-run on the round-9 build either; the revise-phase UI was checked at both viewports and themes by `revision_first.py` (layout, overflow, console errors, screenshots) but not axe-audited.
 - The "weakest-chapter task from real practice results" and the "study this chapter now" path on the mock result screen were not done — revision-first was the one chosen for this round.
 - The countdown card used to read "1 week to go" with one day left (`weeks_left` is at least 1). Round 9 changes it to "N day(s) to go" when 7 days or fewer remain (dashboard countdown line; `tsc` and `npm run build` exit 0). That one-line wording change was made after `revision_first.py`'s 30/30 run and was not re-checked in the browser.
+
+## 24. Round 10 — weakest-chapter task from real practice results, axe audit and countdown scripts (`dsir-round10.patch`)
+
+### 24.1 What changed
+
+- **Weakest-chapter task from real practice results.** New endpoint `GET /api/v1/practice/weakest-chapter` (`backend/app/api/practice.py`, `WeakestChapterResponse` in `backend/app/schemas/__init__.py`) reads the learner's own graded practice submissions: per exercise the best score counts, a chapter's accuracy is the mean of those best scores, only chapters with an exercise not yet passed are candidates, and the lowest accuracy wins (ties: more attempts, then most recent). It returns the chapter (course/lesson links), accuracy, attempted/passed counts and the unpassed question as a one-tap target (`practice_href: /practice/<exercise_id>`), or `null` when nothing is unpassed or there is no practice yet.
+- **Dashboard (`frontend/src/app/dashboard/page.tsx`, `lib/types.ts`, `lib/api.ts`):** Today's plan gains a **Redo practice: <chapter>** task ("70% best score on 2 questions · Your weakest chapter · 1 of 2 passed") linking straight to that question. In the revise phase it is the "Do this now" lead after due flashcards and before the weak topic / mock exam, and it counts as revision work there.
+- **Test:** `backend/tests/test_practice_weakest_chapter.py` — requires login; `null` for a fresh learner; picks the lower-accuracy chapter and its unpassed exercise and links; a later low score does not lower the best score; passing the failed exercise moves the task to the next weakest chapter; `null` again once every attempted chapter is passed. **2 passed.**
+- **New QA scripts (written, not yet run in the browser):**
+  - `artifacts/qa/countdown_days.py` — sets a throwaway account's exam date 2 days away, checks "2 days to go" (never "week to go") at 1440/390 in dark and light, then sets the date back to 14 Feb 2027 and checks "7 weeks to go" returns.
+  - `artifacts/qa/axe_revise.py` — axe audit of the revise-phase `/dashboard` at 390/768/1440 in dark and light: zero violations, no overflow, no console errors, theme applied, revise-phase markers present.
+  - `artifacts/qa/weakest_chapter.py` — API checks for the new endpoint plus a 1440/390 browser check that the weakest-chapter task appears in Today's plan and opens the practice question, then removes its QA submissions.
+
+### 24.2 Verification
+
+Job 1 — the ten scripts named in the round-9 report, on a freshly rebuilt round-9 VM (Postgres/Redis, backend venv + seeds, QA venv + Chromium + axe, `npm run build` exit 0):
+
+| Script | Result |
+|---|---|
+| `revision_sheets.py` | **97/97** |
+| `ai_import.py` | **154/154** |
+| `ai_chat.py` | **204/204** |
+| `companion.py` | **80/80** |
+| `sandbox_emoji.py` | **18/18** |
+| `local_tutor.py` | **204/204** |
+| `run_qa.py` crawl | **71 records, 0 flagged** |
+| `light_mode.py` | **183/183** |
+| `light_states.py` | **59/59** |
+| `live_seed.py` | **81/81 passed** |
+
+All ten exited 0; no real failure and no script change needed.
+
+Round-10 code after the rebuild:
+
+| Check | Result |
+|---|---|
+| `pytest tests/test_practice_weakest_chapter.py` | **2 passed** |
+| `npx tsc --noEmit` | exit 0 |
+| `npm run build` | exit 0 |
+| `countdown_days.py`, `axe_revise.py`, `weakest_chapter.py` | written and compile-checked; browser runs not completed in this round |
+| Full `pytest -q` on the round-10 tree | not re-run (only the new test file was run) |
+
+### 24.3 Still open
+
+- The three new round-10 scripts (`countdown_days.py`, `axe_revise.py`, `weakest_chapter.py`) have not been executed against the rebuilt app — the VM rebuild and the ten Job-1 runs used the time. `revision_first.py`, `today_plan.py` and `exam_date.py` were not re-run on the round-10 build either.
+- Full backend `pytest -q` (expected 396 = 394 + 2 new), `light_mode`, `light_states` and `live_seed` were not re-run after the weakest-chapter dashboard change.
+- The mock-result "study this chapter now" path was not chosen; the result screen already links each wrong answer to its chapter ("Revise this chapter").

@@ -214,6 +214,7 @@ export const practice = {
   getExercise: (id: string) => request(`/api/v1/practice/exercises/${id}`),
   submit: (exerciseId: string, code: string, language: string) =>
     request<import("./types").Submission>(`/api/v1/practice/exercises/${exerciseId}/submit`, { method: "POST", body: { code, language } }),
+  weakestChapter: () => request<import("./types").WeakestChapter | null>("/api/v1/practice/weakest-chapter"),
   getMistakes: (params: { due_only?: boolean; limit?: number } = {}) => {
     const qs = new URLSearchParams({
       due_only: String(params.due_only ?? true),

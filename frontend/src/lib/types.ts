@@ -563,6 +563,23 @@ export interface Mistake {
   days_overdue: number;
 }
 
+export interface WeakestChapter {
+  course_title: string;
+  course_slug: string;
+  lesson_title: string;
+  lesson_slug: string;
+  module_title?: string | null;
+  chapter_title: string;
+  link: string;
+  exercise_id: string;
+  exercise_title: string;
+  practice_href: string;
+  attempted_exercises: number;
+  passed_exercises: number;
+  attempts: number;
+  accuracy: number;
+}
+
 // ── Classroom / School Life ─────────────────────────────────────
 
 export interface FeedComment {

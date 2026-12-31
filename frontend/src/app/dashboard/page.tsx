@@ -15,7 +15,7 @@ import { EmptyState, ErrorState, PageLoader } from "@/components/ui/States";
 import { subjectMeta } from "@/lib/subjects";
 import { formatDuration } from "@/lib/utils";
 import type {
-  AssignmentItem, CalendarEventItem, CourseListItem, Dashboard, ExamPace, Flashcard, KnowledgeItem, Mistake, QuizListItem,
+  AssignmentItem, CalendarEventItem, CourseListItem, Dashboard, ExamPace, Flashcard, KnowledgeItem, Mistake, QuizListItem, WeakestChapter,
 } from "@/lib/types";
 import {
   ArrowRight, BookOpen, Brain, CalendarDays, CheckCircle2, ClipboardCheck,
@@ -84,6 +84,13 @@ export default function TodayPage() {
   const { data: mistakes } = useQuery<Mistake[]>({
     queryKey: ["mistakes", "due"],
     queryFn: () => practice.getMistakes({ due_only: true, limit: 5 }),
+  });
+  // Weakest chapter from real graded practice results (null when nothing is
+  // unpassed yet), so "Practise" opens that chapter's next question directly.
+  const { data: weakestChapter } = useQuery<WeakestChapter | null>({
+    queryKey: ["weakest-chapter"],
+    queryFn: () => practice.weakestChapter(),
+    retry: false,
   });
   const { data: dueCards } = useQuery<Flashcard[]>({
     queryKey: ["due-flashcards"],
@@ -241,6 +248,19 @@ export default function TodayPage() {
   const weakTopic = (knowledge ?? [])
     .filter((item) => item.assessment_count > 0 && item.level !== "mastered")
     .sort((a, b) => a.mastery_level - b.mastery_level)[0];
+  // A chapter task first, built from real practice results: one tap opens the
+  // unpassed question in the chapter the learner is scoring worst on.
+  if (weakestChapter) {
+    tasks.push({
+      id: "weakest-chapter",
+      icon: Target,
+      title: `Redo practice: ${weakestChapter.lesson_title}`,
+      subtitle: `${weakestChapter.course_title} · ${Math.round(weakestChapter.accuracy)}% best score on ${weakestChapter.attempted_exercises} question${weakestChapter.attempted_exercises === 1 ? "" : "s"}`,
+      meta: `Your weakest chapter · ${weakestChapter.passed_exercises} of ${weakestChapter.attempted_exercises} passed`,
+      href: weakestChapter.practice_href,
+      cta: "Practise",
+    });
+  }
   if (weakTopic) {
     tasks.push({
       id: "weak",
@@ -270,7 +290,7 @@ export default function TodayPage() {
   }
 
   if (revisionPhase) {
-    const hasRevisionWork = cardCount > 0 || mistakeCount > 0 || Boolean(weakTopic);
+    const hasRevisionWork = cardCount > 0 || mistakeCount > 0 || Boolean(weakTopic) || Boolean(weakestChapter);
     const mockPaper = allQuizzes.find((q) => q.kind === "mock_exam" && q.course_slug?.startsWith("cbse-"));
     if (!hasRevisionWork && mockPaper) {
       tasks.unshift({
@@ -302,6 +322,13 @@ export default function TodayPage() {
           href: "/revision",
           cta: "Start review",
         }
+      : weakestChapter
+        ? {
+            title: `Redo practice: ${weakestChapter.lesson_title}`,
+            subtitle: `${Math.round(weakestChapter.accuracy)}% best score on ${weakestChapter.attempted_exercises} question${weakestChapter.attempted_exercises === 1 ? "" : "s"} in ${weakestChapter.course_title}.`,
+            href: weakestChapter.practice_href,
+            cta: "Practise",
+          }
       : weakTopic
         ? {
             title: `Practise ${weakTopic.topic}`,

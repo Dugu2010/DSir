@@ -7,13 +7,13 @@ from app.database import get_db
 from app.models import (
     Exercise, ExerciseHint, Submission, SubmissionStatus, ExerciseType,
     ExerciseDifficulty, Project, ProjectSubmission, UserStats, User,
-    SavedSnippet, Course, ContentStatus,
+    SavedSnippet, Course, ContentStatus, Lesson, Module,
 )
 from app.schemas import (
     ExerciseResponse, ExerciseDetailResponse, SubmissionResponse,
     PaginatedResponse, ProjectDetailResponse, ProjectSubmitRequest,
     ProjectSubmissionResponse, SavedSnippetCreate, SavedSnippetUpdate,
-    SavedSnippetResponse, MistakeResponse,
+    SavedSnippetResponse, MistakeResponse, WeakestChapterResponse,
 )
 from app.utils.deps import get_current_active_user
 from app.services import gamification
@@ -23,6 +23,7 @@ from app.services import text_grader
 from app.services import mistakes, mastery
 from uuid import UUID
 from datetime import date, datetime, timezone
+from typing import Optional
 
 router = APIRouter(prefix="/practice", tags=["Practice"])
 # Keep concurrent child-process graders bounded on small Render instances.
@@ -253,6 +254,117 @@ async def list_mistakes(
         )
         for submission, exercise in rows
     ]
+
+@router.get("/weakest-chapter", response_model=Optional[WeakestChapterResponse])
+async def weakest_chapter(
+    current_user: User = Depends(get_current_active_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """The chapter where this learner's own graded practice results are weakest.
+
+    Built only from real submissions linked to a lesson: the best score on each
+    attempted exercise counts, and a chapter's accuracy is the mean of those
+    best scores. Chapters with at least one exercise not yet passed are the
+    candidates; the lowest accuracy wins (ties: more attempts, then the most
+    recently attempted). The returned exercise is one the learner has not
+    passed yet (the latest failed one, else the lowest scoring) so one tap
+    opens practice for that chapter. Returns null when nothing is unpassed.
+    """
+    rows = (
+        await db.execute(
+            select(Submission, Exercise)
+            .join(Exercise, Exercise.id == Submission.exercise_id)
+            .where(
+                Submission.user_id == current_user.id,
+                Submission.score.is_not(None),
+                Exercise.lesson_id.is_not(None),
+                Exercise.deleted_at.is_(None),
+            )
+            .order_by(Submission.submitted_at.desc())
+        )
+    ).all()
+    if not rows:
+        return None
+
+    # lesson_id -> {"exercises": {exercise_id: {...}}, "attempts": int, "last": datetime}
+    chapters: dict[UUID, dict] = {}
+    for submission, exercise in rows:
+        chapter = chapters.setdefault(exercise.lesson_id, {"exercises": {}, "attempts": 0, "last": None})
+        chapter["attempts"] += 1
+        if chapter["last"] is None:
+            chapter["last"] = submission.submitted_at
+        score = float(submission.score or 0)
+        passed = submission.status == SubmissionStatus.PASSED or score >= 80
+        entry = chapter["exercises"].setdefault(
+            exercise.id, {"title": exercise.title, "best": score, "passed": passed, "last_failed": None}
+        )
+        if score > entry["best"]:
+            entry["best"] = score
+        if passed:
+            entry["passed"] = True
+            entry["last_failed"] = None
+        elif entry["last_failed"] is None:
+            # Rows are newest first, so the first unpassed one is the latest.
+            entry["last_failed"] = submission.submitted_at
+
+    best_choice = None
+    for lesson_id, chapter in chapters.items():
+        exercises = chapter["exercises"]
+        if all(item["passed"] for item in exercises.values()):
+            continue  # nothing left to fix here
+        accuracy = round(sum(item["best"] for item in exercises.values()) / len(exercises), 1)
+        # Latest failed exercise in the chapter, else the lowest best score.
+        failed = [item for item in exercises.values() if not item["passed"]]
+        target = max(failed, key=lambda item: item["last_failed"] or datetime.min.replace(tzinfo=timezone.utc))
+        target_id = next(eid for eid, item in exercises.items() if item is target)
+        key = (accuracy, -chapter["attempts"], -(chapter["last"].timestamp() if chapter["last"] else 0))
+        if best_choice is None or key < best_choice[0]:
+            best_choice = (
+                key,
+                lesson_id,
+                chapter,
+                accuracy,
+                target_id,
+                target["title"],
+            )
+
+    if best_choice is None:
+        return None
+    _, lesson_id, chapter, accuracy, target_id, target_title = best_choice
+    lesson = (await db.execute(select(Lesson).where(Lesson.id == lesson_id))).scalar_one_or_none()
+    if lesson is None:
+        return None
+    module = (await db.execute(select(Module).where(Module.id == lesson.module_id))).scalar_one_or_none() if lesson.module_id else None
+    course = None
+    if module is not None and module.course_id:
+        course = (await db.execute(select(Course).where(Course.id == module.course_id))).scalar_one_or_none()
+    if course is None:
+        course_id = next(
+            (e.course_id for s, e in rows if e.lesson_id == lesson_id and e.course_id),
+            None,
+        )
+        if course_id:
+            course = (await db.execute(select(Course).where(Course.id == course_id))).scalar_one_or_none()
+    if course is None:
+        return None
+    exercises = chapter["exercises"]
+    return WeakestChapterResponse(
+        course_title=course.title,
+        course_slug=course.slug,
+        lesson_title=lesson.title,
+        lesson_slug=lesson.slug,
+        module_title=module.title if module else None,
+        chapter_title=module.title if module else lesson.title,
+        link=f"/courses/{course.slug}/learn?lesson={lesson.slug}",
+        exercise_id=target_id,
+        exercise_title=target_title,
+        practice_href=f"/practice/{target_id}",
+        attempted_exercises=len(exercises),
+        passed_exercises=sum(1 for item in exercises.values() if item["passed"]),
+        attempts=chapter["attempts"],
+        accuracy=accuracy,
+    )
+
 
 @router.get("/exercises/{exercise_id}/solution")
 async def reveal_solution(

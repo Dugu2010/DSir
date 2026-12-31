@@ -1,7 +1,7 @@
 {
   "base": "http://127.0.0.1:3000",
   "api": "http://127.0.0.1:8010",
-  "started_at": "2026-12-31T04:47:42Z",
+  "started_at": "2026-12-31T05:44:15Z",
   "revision": {
     "status": 200,
     "sheets": 46,
@@ -142,22 +142,22 @@
     "desktop/dark": {
       "slug": "cbse-class-11-business-studies",
       "title": "Business Studies Full-Syllabus Mock Examination",
-      "id": "5d811b05-a97d-4beb-9b78-f61401da30dc"
+      "id": "4024e1f6-1d32-46e8-8f8d-61fe4ce7c7ab"
     },
     "desktop/light": {
       "slug": "cbse-class-11-economics",
       "title": "Economics Full-Syllabus Mock Examination",
-      "id": "dc145551-65a2-45c5-bc84-a93f92f5fdce"
+      "id": "91c02eea-a116-4a27-a209-57a102ccd153"
     },
     "mobile/dark": {
       "slug": "cbse-class-11-computer-science",
       "title": "Computer Science Full-Syllabus Mock Examination",
-      "id": "5fe312f0-b6f8-45cb-ad52-38c9fe7d34ce"
+      "id": "81e21a9e-8e8d-4281-9e86-4c4b4ea9d287"
     },
     "mobile/light": {
       "slug": "cbse-class-11-english-core",
       "title": "English Core Full-Syllabus Mock Examination",
-      "id": "f7120c89-a7e3-417d-843f-0b575b95ecf0"
+      "id": "a38840f5-d8db-457d-b984-7fe1cec955e2"
     }
   },
   "passed": 81,
@@ -278,12 +278,12 @@
     {
       "step": "desktop/dark: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=38 href=/courses/cbse-class-11-business-studies/learn?lesson=banking-insurance-transport-warehousing"
+      "detail": "wrong_chapter_links=38 href=/courses/cbse-class-11-business-studies/learn?lesson=e-business-and-outsourcing"
     },
     {
       "step": "desktop/dark: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-business-studies/learn?lesson=banking-insurance-transport-warehousing -> 200"
+      "detail": "/courses/cbse-class-11-business-studies/learn?lesson=e-business-and-outsourcing -> 200"
     },
     {
       "step": "desktop/dark mock result: no horizontal overflow",
@@ -293,7 +293,7 @@
     {
       "step": "desktop/dark: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/80f966a9-84a3-4acc-843d-79b44d0cd318']"
     },
     {
       "step": "desktop/dark tutor: no horizontal overflow",
@@ -303,7 +303,7 @@
     {
       "step": "desktop/dark: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/14525e06-2028-4c1d-a6fb-bc614f4c0af4']"
     },
     {
       "step": "desktop/dark tutor: no horizontal overflow",
@@ -363,12 +363,12 @@
     {
       "step": "desktop/light: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-economics/learn?lesson=mean-median-mode-and-quartiles"
+      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation"
     },
     {
       "step": "desktop/light: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-economics/learn?lesson=mean-median-mode-and-quartiles -> 200"
+      "detail": "/courses/cbse-class-11-economics/learn?lesson=karl-pearson-and-spearman-correlation -> 200"
     },
     {
       "step": "desktop/light mock result: no horizontal overflow",
@@ -378,7 +378,7 @@
     {
       "step": "desktop/light: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/80f966a9-84a3-4acc-843d-79b44d0cd318']"
     },
     {
       "step": "desktop/light tutor: no horizontal overflow",
@@ -388,7 +388,7 @@
     {
       "step": "desktop/light: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/14525e06-2028-4c1d-a6fb-bc614f4c0af4']"
     },
     {
       "step": "desktop/light tutor: no horizontal overflow",
@@ -448,12 +448,12 @@
     {
       "step": "mobile/dark: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-computer-science/learn?lesson=string-operations-and-methods"
+      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-computer-science/learn?lesson=decisions-and-loops-in-python"
     },
     {
       "step": "mobile/dark: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-computer-science/learn?lesson=string-operations-and-methods -> 200"
+      "detail": "/courses/cbse-class-11-computer-science/learn?lesson=decisions-and-loops-in-python -> 200"
     },
     {
       "step": "mobile/dark mock result: no horizontal overflow",
@@ -463,7 +463,7 @@
     {
       "step": "mobile/dark: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/80f966a9-84a3-4acc-843d-79b44d0cd318']"
     },
     {
       "step": "mobile/dark tutor: no horizontal overflow",
@@ -473,7 +473,7 @@
     {
       "step": "mobile/dark: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/14525e06-2028-4c1d-a6fb-bc614f4c0af4']"
     },
     {
       "step": "mobile/dark tutor: no horizontal overflow",
@@ -533,12 +533,12 @@
     {
       "step": "mobile/light: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-english-core/learn?lesson=the-summer-of-the-beautiful-white-horse"
+      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-english-core/learn?lesson=a-photograph-laburnum-top-voice-of-the-rain"
     },
     {
       "step": "mobile/light: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-english-core/learn?lesson=the-summer-of-the-beautiful-white-horse -> 200"
+      "detail": "/courses/cbse-class-11-english-core/learn?lesson=a-photograph-laburnum-top-voice-of-the-rain -> 200"
     },
     {
       "step": "mobile/light mock result: no horizontal overflow",
@@ -548,7 +548,7 @@
     {
       "step": "mobile/light: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/80f966a9-84a3-4acc-843d-79b44d0cd318']"
     },
     {
       "step": "mobile/light tutor: no horizontal overflow",
@@ -558,7 +558,7 @@
     {
       "step": "mobile/light: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/14525e06-2028-4c1d-a6fb-bc614f4c0af4']"
     },
     {
       "step": "mobile/light tutor: no horizontal overflow",
@@ -605,5 +605,5 @@
     "mobile_light_tutor_forms.png",
     "mobile_light_tutor_depreciation.png"
   ],
-  "finished_at": "2026-12-31T04:49:31Z"
+  "finished_at": "2026-12-31T05:45:56Z"
 }
