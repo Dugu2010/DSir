@@ -121,8 +121,9 @@ def main() -> None:
                 lead = plan.locator("li").first
                 lead_text = lead.inner_text()
                 lead_href = lead.locator("a").first.get_attribute("href") or ""
+                # The badge is styled uppercase, so inner_text returns "START HERE".
                 step(f"{label}: Today's plan starts with the lesson the countdown paces to",
-                     nxt.get("lesson_title", "") in lead_text and "Start here" in lead_text and lead_href == lesson_href,
+                     nxt.get("lesson_title", "") in lead_text and "start here" in lead_text.lower() and lead_href == lesson_href,
                      f"{lead_text[:110].replace(chr(10), ' | ')} href={lead_href}")
                 now_href = page.locator('[data-testid="do-this-now-start"]').get_attribute("href") or ""
                 step(f"{label}: plan and Do this now point at the same lesson", now_href == lesson_href and now_href == lead_href, now_href)
@@ -130,7 +131,7 @@ def main() -> None:
                 body = page.locator("main").first.inner_text()
                 step(f"{label}: plan states today's pace for the exam date", target_text in body and "14 Feb" in body, target_text)
                 step(f"{label}: plan no longer starts with an unpractised quiz",
-                     "Start here" in lead_text and "Try a quick quiz" not in lead_text, lead_text[:80].replace("\n", " | "))
+                     "start here" in lead_text.lower() and "Try a quick quiz" not in lead_text, lead_text[:80].replace("\n", " | "))
 
                 sw, iw = overflow(page)
                 step(f"{label}: Today has no sideways overflow", sw <= iw + 1, f"{sw}/{iw}")

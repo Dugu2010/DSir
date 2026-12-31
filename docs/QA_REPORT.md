@@ -683,3 +683,113 @@ The crawl's meta line still reports `resolved_lesson: null / lesson_links: 0`; t
 - Accountancy's existing Half-Yearly (90 min) and Pre-Board (36 q) papers predate the ladder and were deliberately not modified; only the four other subjects follow the 60/120-minute rungs.
 - Crawl meta still reports `resolved_lesson: null / lesson_links: 0`.
 - No real AI provider keys in this environment (local tutor mode only); screenshots cover desktop 1440×900, tablet 834×1112 and mobile 390×844 in dark mode.
+
+## 19. Round 4 — exams page grouped by subject, own progress, real lesson links (`dsir-round4.patch`)
+
+### 19.1 What changed
+
+- **`/exams` grouped by subject.** The 15 mock papers (five CBSE subjects × Half-Yearly, Full-Syllabus, Pre-Board) are listed under their subject instead of one flat grid; each card shows the paper's question count, time limit and pass mark, and an **Open exam** link.
+- **Each learner's own progress on every paper.** `GET /api/v1/quizzes` now resolves the caller's attempts per quiz and returns `attempts_used`, `attempts_remaining`, `best_score`, `passed` and `can_attempt`, plus `course_title` / `course_slug` taken from the quiz's course (or its module's course for module quizzes). The exam cards show attempts left and best score, and a paper with no attempts left says so before it is opened.
+- **Real lesson links.** Each mock paper's blueprint names the chapters it covers (`blueprint.syllabus`) and links back to an existing lesson slug, so "revise this chapter" never points at a dead URL.
+- New backend test: `test_mock_exam_list_shows_each_learners_own_progress` in `backend/tests/test_classroom_api.py` (a fresh learner sees 0 attempts and `can_attempt`; after a submitted attempt the count and best score belong to that learner only).
+
+### 19.2 Verification on the round-4 tree
+
+| Check | Result |
+|---|---|
+| `run_qa.py` crawl | 70 pages, 0 flagged; meta `resolved_lesson` = `/courses/cbse-class-11-business-studies/learn/nature-and-purpose-of-business/nature-purpose-and-classification-of-business`, `resolved_lesson_title` = "Business: Meaning, Objectives and Classification", `lesson_links: 10` |
+| `nav_exam.py` | 86/86 |
+| `exam_date.py` | 72/72 |
+| `journeys.py` | 11/11 (run twice) |
+| `axe_exams.py` (axe-core 4.10.2, dark/light × 390/768/1440) | 6/6, 0 violations, no overflow, no console errors |
+
+### 19.3 Still open
+
+- Round-4 numbers were collected on the round-4 build; the `run_qa` meta fields above are the ones re-confirmed on later builds too.
+
+## 20. Round 5 — Practice hub subject picker (`dsir-round5.patch`)
+
+### 20.1 What changed
+
+- **`GET /api/v1/practice/subjects`** returns the five subjects that actually have exercises, with exercise counts (Accountancy 30, Business Studies 10, Computer Science 8, Economics 8, English Core 48 — 104 in total at the time of the run).
+- **`/practice` has a subject row.** Subject chips at the top filter the exercise cards; each exercise carries `course_slug` and `course_title` so cards say which subject they belong to. "All subjects" shows every exercise.
+- New test: `test_practice_hub_lets_a_student_pick_a_subject` in `backend/tests/test_catalog.py`.
+- New QA script: `artifacts/qa/axe_practice.py` (writes `axe_practice.json` and `shots/practice_<theme>_<width>.png`).
+
+### 20.2 Verification on the round-4+5 build
+
+| Check | Result |
+|---|---|
+| Backend `pytest -q` | **392 passed** (includes the new practice picker test) |
+| `npx tsc --noEmit` | exit 0 |
+| `npm run build` | exit 0 |
+| `axe_practice.py` | **6/6** — 6 subject chips visible, Business Studies filters to exactly 10 cards, axe 0 violations, no overflow, no console errors at 390/768/1440 × dark/light |
+
+### 20.3 Still open
+
+- The nine general QA scripts were not re-run on the round-5 build in that round; their numbers on the round-6 build are in section 21.
+
+## 21. Round 6 — mock exam "Before you start" screen, resumable attempts, live seed reset (`dsir-round6.patch`)
+
+### 21.1 What changed
+
+- **Mock exams wait for the learner.** Opening a mock paper used to `POST /quizzes/{id}/attempts` straight away, so the 90–120 minute clock started on the click of "Open exam" and the chapters covered were never shown. Mock papers now open on a **Before you start** screen: subject, title, description, time, question count, pass mark, attempts left, best score so far, the chapters in the paper (`blueprint.syllabus`) and the "Before you start" instructions, with **Back to mock exams** and **Start exam now**. The timer starts on Start exam now. Topic quizzes are unchanged.
+- **A paper already open resumes.** `GET /api/v1/quizzes/{id}` now reports `active_attempt_id` and `active_attempt_expires_at` for an unexpired `in_progress` attempt (plus `course_title` / `course_slug`). If the paper is reopened, the exam page skips the start screen and resumes the same attempt with the same deadline; an open attempt whose limit has passed is not reported.
+- **`live_seed.py` no longer fails on spent demo attempts.** `--reset-demo {auto,yes,no}` (default `auto`, only when `--api` is a loopback address) deletes the demo account's attempts on mock papers before seeding (`removed N spent mock attempts for demo@dsir.dev`), records a step for it, and exports `demo_attempts_reset` and `mock_papers_available`. If no paper is left, the mock-paper run is recorded as **skipped** instead of failed; the summary prints `N/M passed (S skipped)` and the exit code is 1 only when a check failed. The browser run clicks **Start exam now** when the before-start screen is shown and checks that screen (chapters, no overflow, screenshot).
+- New backend test: `test_mock_exam_detail_reports_an_attempt_in_progress` in `backend/tests/test_classroom_api.py` (fresh paper has no active attempt and does carry subject + chapters; starting reports the attempt; reopening keeps the same attempt id and deadline; submitting clears it and spends one attempt; an open attempt past its deadline is not reported).
+
+### 21.2 Verification on the round-6 build (fresh VM, app rebuilt from the tree)
+
+| Check | Result |
+|---|---|
+| Backend `pytest -q` | **393 passed** (392 + the new in-progress test) |
+| `npx tsc --noEmit` | exit 0 |
+| `npm run build` | exit 0 |
+| `light_mode.py` | **183/183** |
+| `light_states.py` | **57/58** — `lesson / lesson_step_row` timed out (`scroll_into_view_if_needed: Timeout 5000ms exceeded` while the lesson-list drawer was still animating); the page itself had no error. Fixed and re-run in round 7 (58/58, section 22) |
+| `revision_sheets.py` | **97/97** |
+| `ai_import.py` | **154/154** |
+| `ai_chat.py` | **204/204** |
+| `companion.py` | **80/80** |
+| `sandbox_emoji.py` | **18/18** |
+| `local_tutor.py` | **204/204** |
+| `run_qa.py` crawl | **71 records, 0 flagged**; meta resolved lesson, `lesson_links: 10` |
+| `axe_practice.py` / `axe_exams.py` | 6/6 each (recorded in section 20; not re-run on this build) |
+
+The first attempt of `light_mode`/`light_states` in that round failed before any browser opened because the QA machine's `psql` shim did not pass `PGPASSWORD`; that is a local-environment shim, not app code, and the scripts were re-run after fixing it.
+
+### 21.3 Still open
+
+- `live_seed.py` was still on its mock-paper run when round 6 ended; its final line is recorded in section 22.
+- The practice-hub numbers from round 5 were not re-measured on the round-6 build.
+
+## 22. Round 7 — Today's plan follows the exam countdown (`dsir-round7.patch`, verified in round 8)
+
+### 22.1 What changed
+
+- **Today's plan starts with the lesson the countdown paces to.** For a Class 11 learner with no course in progress yet, "Today's plan" listed only *"Try a quick quiz: Module 1 Assessment — Introduction to Accounting"* while the exam countdown's "Do this now" card pointed at the first Accountancy lesson, *"Meaning, Objectives and Users of Accounting"* — two different "next things" on one screen, and the plan never mentioned the daily pace. Now the first plan task is `exam-pace.next_lesson` (same link as the "Do this now" Start button, "Start here" badge, **Start lesson**), and both the task and the plan header carry the daily target worked out from the exam date ("2 lessons a day to finish before 14 Feb"). When a course *is* in progress, its "Continue lesson" task also shows the daily target in its meta line.
+- **A school assignment can no longer be pushed out of the plan.** The plan keeps at most five tasks; the upcoming assignment was added last, so with a due flashcard review, a mistake to fix, a weak topic and a quiz it was the one dropped. The assignment ("Hand in: … Due …") is now placed right after the lesson task, before flashcards, mistakes, weak topic and quiz.
+- **Test hook.** The plan list carries `data-testid="today-plan"`.
+- **New QA script** `artifacts/qa/today_plan.py` (25 checks, `today_plan.json`, `shots/today_plan/`): a fresh account's plan starts with the pace lesson, "Start here", linking to the same lesson as "Do this now"; the plan states the lessons-a-day target for 14 Feb 2027; the lead task is not an unpractised quiz; no sideways overflow and no console/page errors at 1440×900 and 390×844 in dark and light.
+- **Checker fixes (round 8).**
+  - `light_states.py` — `lesson / lesson_step_row` had failed in round 6 (57/58) with a 5 s scroll timeout. The real cause: the lesson rows in the lesson-list drawer are `<a>` links, not `<button>`s, so the old selector matched the list behind the drawer backdrop or nothing. `check()` now brings targets into view with a wait-for-attached/visible helper and an in-page scroll fallback, and the row is taken from the open drawer (`[role="dialog"][aria-label="Lessons"] nav[aria-label="Course lessons"] a:visible`). Result: **59/59** (the step now reports hover + focus instead of one error).
+  - `today_plan.py` — the "Start here" badge is styled uppercase and `inner_text()` returns "START HERE"; the check is now case-insensitive.
+
+### 22.2 Verification on the round-7 build (round-8 run, fresh VM rebuilt from the tree)
+
+| Check | Result |
+|---|---|
+| Backend `pytest -q` | **393 passed** |
+| `npx tsc --noEmit` | exit 0 |
+| `npm run build` | exit 0 |
+| `today_plan.py` | **25/25** |
+| `light_mode.py` | **183/183** |
+| `light_states.py` | **59/59** |
+| `live_seed.py` (against `:3000` / `:8010`) | **81/81 passed, 0 skipped** — final line `81/81 passed`; reset step "removed 0 spent mock attempts for demo@dsir.dev"; `mock_papers_available: 4`; all four viewport/theme runs went through the **Before you start** screen and **Start exam now** |
+| `run_qa.py` | 71 records, 0 flagged (round-6 build; the dashboard plan does not change the crawl) |
+
+### 22.3 Still open
+
+- `revision_sheets`, `ai_import`, `ai_chat`, `companion`, `sandbox_emoji`, `local_tutor` and `run_qa` were last run on the round-6 build (section 21); round 7 only touched the dashboard plan and a QA script, and those scripts were not re-run on the round-7 build.
+- `live_seed.py`'s demo-attempt reset only runs when `--api` is a loopback address; on the deployed site no reset is attempted.
+- The plan still picks its lesson task from the learner's most recent course when one is in progress and from the exam pace otherwise; a learner juggling two active courses sees only one lesson in the plan (the other courses stay under "Your subjects").

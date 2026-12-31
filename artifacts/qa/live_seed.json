@@ -1,7 +1,7 @@
 {
-  "base": "https://dsir.dpdns.org",
-  "api": "https://dsir.dpdns.org",
-  "started_at": "2026-12-30T19:00:11Z",
+  "base": "http://127.0.0.1:3000",
+  "api": "http://127.0.0.1:8010",
+  "started_at": "2026-12-31T04:47:42Z",
   "revision": {
     "status": 200,
     "sheets": 46,
@@ -44,27 +44,40 @@
     }
   },
   "mocks": {
-    "total": 7,
+    "total": 15,
     "by_course": {
-      "cbse-class-11-business-studies": [
-        {
-          "title": "Business Studies Full-Syllabus Mock Examination",
-          "questions": 48,
-          "minutes": 90
-        }
-      ],
       "cbse-class-11-economics": [
         {
           "title": "Economics Full-Syllabus Mock Examination",
           "questions": 48,
           "minutes": 90
+        },
+        {
+          "title": "Half-Yearly Mock Examination",
+          "questions": 24,
+          "minutes": 60
+        },
+        {
+          "title": "Pre-Board Mock Examination",
+          "questions": 40,
+          "minutes": 120
         }
       ],
-      "cbse-class-11-english-core": [
+      "cbse-class-11-computer-science": [
         {
-          "title": "English Core Full-Syllabus Mock Examination",
+          "title": "Computer Science Full-Syllabus Mock Examination",
           "questions": 48,
           "minutes": 90
+        },
+        {
+          "title": "Half-Yearly Mock Examination",
+          "questions": 24,
+          "minutes": 60
+        },
+        {
+          "title": "Pre-Board Mock Examination",
+          "questions": 40,
+          "minutes": 120
         }
       ],
       "cbse-class-11-accountancy": [
@@ -84,39 +97,72 @@
           "minutes": 120
         }
       ],
-      "cbse-class-11-computer-science": [
+      "cbse-class-11-business-studies": [
         {
-          "title": "Computer Science Full-Syllabus Mock Examination",
+          "title": "Business Studies Full-Syllabus Mock Examination",
           "questions": 48,
           "minutes": 90
+        },
+        {
+          "title": "Half-Yearly Mock Examination",
+          "questions": 30,
+          "minutes": 60
+        },
+        {
+          "title": "Pre-Board Mock Examination",
+          "questions": 40,
+          "minutes": 120
+        }
+      ],
+      "cbse-class-11-english-core": [
+        {
+          "title": "English Core Full-Syllabus Mock Examination",
+          "questions": 48,
+          "minutes": 90
+        },
+        {
+          "title": "Half-Yearly Mock Examination",
+          "questions": 24,
+          "minutes": 60
+        },
+        {
+          "title": "Pre-Board Mock Examination",
+          "questions": 40,
+          "minutes": 120
         }
       ]
     }
   },
+  "demo_attempts_reset": {
+    "done": true,
+    "note": "removed 0 spent mock attempts for demo@dsir.dev"
+  },
+  "mock_papers_available": 4,
   "mock_papers_used": {
     "desktop/dark": {
-      "slug": "cbse-class-11-accountancy",
-      "title": "Half-Yearly Mock Examination",
-      "id": "92b82ef8-c4ce-4fe8-840b-1ed5135d5d4f"
+      "slug": "cbse-class-11-business-studies",
+      "title": "Business Studies Full-Syllabus Mock Examination",
+      "id": "5d811b05-a97d-4beb-9b78-f61401da30dc"
     },
     "desktop/light": {
-      "slug": "cbse-class-11-accountancy",
-      "title": "Annual Mock Examination",
-      "id": "c221c49c-5e4f-4b3d-b5e1-6be29f36dc4d"
+      "slug": "cbse-class-11-economics",
+      "title": "Economics Full-Syllabus Mock Examination",
+      "id": "dc145551-65a2-45c5-bc84-a93f92f5fdce"
     },
     "mobile/dark": {
-      "slug": "cbse-class-11-accountancy",
-      "title": "Pre-Board Mock Examination",
-      "id": "a356428b-ca8d-41cd-8101-0cd85c18ca54"
+      "slug": "cbse-class-11-computer-science",
+      "title": "Computer Science Full-Syllabus Mock Examination",
+      "id": "5fe312f0-b6f8-45cb-ad52-38c9fe7d34ce"
     },
     "mobile/light": {
-      "slug": "cbse-class-11-accountancy",
-      "title": "Pre-Board Mock Examination",
-      "id": "a356428b-ca8d-41cd-8101-0cd85c18ca54"
+      "slug": "cbse-class-11-english-core",
+      "title": "English Core Full-Syllabus Mock Examination",
+      "id": "f7120c89-a7e3-417d-843f-0b575b95ecf0"
     }
   },
-  "passed": 72,
-  "total": 72,
+  "passed": 81,
+  "total": 81,
+  "skipped": 0,
   "bad": [],
   "results": [
     {
@@ -167,17 +213,22 @@
     {
       "step": "api: every subject has a full mock paper",
       "ok": true,
-      "detail": "total=7 courses=['cbse-class-11-accountancy', 'cbse-class-11-business-studies', 'cbse-class-11-computer-science', 'cbse-class-11-economics', 'cbse-class-11-english-core']"
+      "detail": "total=15 courses=['cbse-class-11-accountancy', 'cbse-class-11-business-studies', 'cbse-class-11-computer-science', 'cbse-class-11-economics', 'cbse-class-11-english-core']"
     },
     {
       "step": "api: every mock paper states question count and time",
       "ok": true,
-      "detail": "[('Business Studies Full-Syllabus Mock Examination', 48, 90), ('Economics Full-Syllabus Mock Examination', 48, 90), ('English Core Full-Syllabus Mock Examination', 48, 90), ('Half-Yearly Mock Examination', 30, 90), ('Computer Science Full-Syllabus Mock Examination', 48, 90), ('Annual Mock Examinatio"
+      "detail": "[('Economics Full-Syllabus Mock Examination', 48, 90), ('Computer Science Full-Syllabus Mock Examination', 48, 90), ('Half-Yearly Mock Examination', 30, 90), ('Business Studies Full-Syllabus Mock Examination', 48, 90), ('English Core Full-Syllabus Mock Examination', 48, 90), ('Half-Yearly Mock Exami"
     },
     {
       "step": "api: four new full papers are 48 questions / 90 minutes",
       "ok": true,
       "detail": "[('cbse-class-11-business-studies', True, 48, 90), ('cbse-class-11-economics', True, 48, 90), ('cbse-class-11-computer-science', True, 48, 90), ('cbse-class-11-english-core', True, 48, 90)]"
+    },
+    {
+      "step": "api: demo mock paper attempts freed for this run",
+      "ok": true,
+      "detail": "removed 0 spent mock attempts for demo@dsir.dev"
     },
     {
       "step": "desktop/dark: revision shows 46 sheets across five subjects",
@@ -210,19 +261,29 @@
       "detail": "1440 <= 1440"
     },
     {
-      "step": "desktop/dark: mock paper opens with 30 questions",
+      "step": "desktop/dark: mock paper opens on a before-you-start screen with chapters",
       "ok": true,
-      "detail": "QUESTION 1 OF 30"
+      "detail": "chapters_shown=True"
+    },
+    {
+      "step": "desktop/dark exam start screen: no horizontal overflow",
+      "ok": true,
+      "detail": "1440 <= 1440"
+    },
+    {
+      "step": "desktop/dark: mock paper opens with 48 questions",
+      "ok": true,
+      "detail": "QUESTION 1 OF 48"
     },
     {
       "step": "desktop/dark: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=30 href=/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance"
+      "detail": "wrong_chapter_links=38 href=/courses/cbse-class-11-business-studies/learn?lesson=banking-insurance-transport-warehousing"
     },
     {
       "step": "desktop/dark: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=preparing-a-trial-balance -> 200"
+      "detail": "/courses/cbse-class-11-business-studies/learn?lesson=banking-insurance-transport-warehousing -> 200"
     },
     {
       "step": "desktop/dark mock result: no horizontal overflow",
@@ -232,7 +293,7 @@
     {
       "step": "desktop/dark: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/c3c9dd5e-e809-4cbb-b160-b22f440b5f30']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
     },
     {
       "step": "desktop/dark tutor: no horizontal overflow",
@@ -242,7 +303,7 @@
     {
       "step": "desktop/dark: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/bee1d73d-7ef3-4b0f-a0a6-7ae4364575d5']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
     },
     {
       "step": "desktop/dark tutor: no horizontal overflow",
@@ -285,6 +346,16 @@
       "detail": "1440 <= 1440"
     },
     {
+      "step": "desktop/light: mock paper opens on a before-you-start screen with chapters",
+      "ok": true,
+      "detail": "chapters_shown=True"
+    },
+    {
+      "step": "desktop/light exam start screen: no horizontal overflow",
+      "ok": true,
+      "detail": "1440 <= 1440"
+    },
+    {
       "step": "desktop/light: mock paper opens with 48 questions",
       "ok": true,
       "detail": "QUESTION 1 OF 48"
@@ -292,12 +363,12 @@
     {
       "step": "desktop/light: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=36 href=/courses/cbse-class-11-accountancy/learn?lesson=source-documents-and-accounting-equation"
+      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-economics/learn?lesson=mean-median-mode-and-quartiles"
     },
     {
       "step": "desktop/light: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=source-documents-and-accounting-equation -> 200"
+      "detail": "/courses/cbse-class-11-economics/learn?lesson=mean-median-mode-and-quartiles -> 200"
     },
     {
       "step": "desktop/light mock result: no horizontal overflow",
@@ -307,7 +378,7 @@
     {
       "step": "desktop/light: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/c3c9dd5e-e809-4cbb-b160-b22f440b5f30']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
     },
     {
       "step": "desktop/light tutor: no horizontal overflow",
@@ -317,7 +388,7 @@
     {
       "step": "desktop/light: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/bee1d73d-7ef3-4b0f-a0a6-7ae4364575d5']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
     },
     {
       "step": "desktop/light tutor: no horizontal overflow",
@@ -360,19 +431,29 @@
       "detail": "390 <= 390"
     },
     {
-      "step": "mobile/dark: mock paper opens with 36 questions",
+      "step": "mobile/dark: mock paper opens on a before-you-start screen with chapters",
       "ok": true,
-      "detail": "QUESTION 1 OF 36"
+      "detail": "chapters_shown=True"
+    },
+    {
+      "step": "mobile/dark exam start screen: no horizontal overflow",
+      "ok": true,
+      "detail": "390 <= 390"
+    },
+    {
+      "step": "mobile/dark: mock paper opens with 48 questions",
+      "ok": true,
+      "detail": "QUESTION 1 OF 48"
     },
     {
       "step": "mobile/dark: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=36 href=/courses/cbse-class-11-accountancy/learn?lesson=ledger-posting-and-balancing"
+      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-computer-science/learn?lesson=string-operations-and-methods"
     },
     {
       "step": "mobile/dark: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=ledger-posting-and-balancing -> 200"
+      "detail": "/courses/cbse-class-11-computer-science/learn?lesson=string-operations-and-methods -> 200"
     },
     {
       "step": "mobile/dark mock result: no horizontal overflow",
@@ -382,7 +463,7 @@
     {
       "step": "mobile/dark: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/c3c9dd5e-e809-4cbb-b160-b22f440b5f30']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
     },
     {
       "step": "mobile/dark tutor: no horizontal overflow",
@@ -392,7 +473,7 @@
     {
       "step": "mobile/dark: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/bee1d73d-7ef3-4b0f-a0a6-7ae4364575d5']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
     },
     {
       "step": "mobile/dark tutor: no horizontal overflow",
@@ -435,19 +516,29 @@
       "detail": "390 <= 390"
     },
     {
-      "step": "mobile/light: mock paper opens with 36 questions",
+      "step": "mobile/light: mock paper opens on a before-you-start screen with chapters",
       "ok": true,
-      "detail": "QUESTION 1 OF 36"
+      "detail": "chapters_shown=True"
+    },
+    {
+      "step": "mobile/light exam start screen: no horizontal overflow",
+      "ok": true,
+      "detail": "390 <= 390"
+    },
+    {
+      "step": "mobile/light: mock paper opens with 48 questions",
+      "ok": true,
+      "detail": "QUESTION 1 OF 48"
     },
     {
       "step": "mobile/light: mock result shows score, wrong answers and chapter link",
       "ok": true,
-      "detail": "wrong_chapter_links=36 href=/courses/cbse-class-11-accountancy/learn?lesson=ledger-posting-and-balancing"
+      "detail": "wrong_chapter_links=40 href=/courses/cbse-class-11-english-core/learn?lesson=the-summer-of-the-beautiful-white-horse"
     },
     {
       "step": "mobile/light: chapter link opens",
       "ok": true,
-      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=ledger-posting-and-balancing -> 200"
+      "detail": "/courses/cbse-class-11-english-core/learn?lesson=the-summer-of-the-beautiful-white-horse -> 200"
     },
     {
       "step": "mobile/light mock result: no horizontal overflow",
@@ -457,7 +548,7 @@
     {
       "step": "mobile/light: tutor answer for 'forms of business organisation'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/c3c9dd5e-e809-4cbb-b160-b22f440b5f30']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-business-studies/learn?lesson=choosing-a-form-of-business-organisation', '/practice/7d1d0bf8-bbc6-4077-9d95-d924cc59722f']"
     },
     {
       "step": "mobile/light tutor: no horizontal overflow",
@@ -467,7 +558,7 @@
     {
       "step": "mobile/light: tutor answer for 'depreciation straight line and written down value'",
       "ok": true,
-      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/bee1d73d-7ef3-4b0f-a0a6-7ae4364575d5']"
+      "detail": "badge=From your course notes links=['/courses/cbse-class-11-accountancy/learn?lesson=depreciation-and-straight-line-method', '/courses/cbse-class-11-accountancy/learn?lesson=written-down-value-method', '/practice/25492eeb-7c2d-4dee-bcad-3a20f3e0a0de']"
     },
     {
       "step": "mobile/light tutor: no horizontal overflow",
@@ -484,6 +575,7 @@
     "desktop_dark_revision.png",
     "desktop_dark_practice.png",
     "desktop_dark_exams.png",
+    "desktop_dark_exam_start.png",
     "desktop_dark_mock_result_top.png",
     "desktop_dark_mock_result_wrong.png",
     "desktop_dark_tutor_forms.png",
@@ -491,6 +583,7 @@
     "desktop_light_revision.png",
     "desktop_light_practice.png",
     "desktop_light_exams.png",
+    "desktop_light_exam_start.png",
     "desktop_light_mock_result_top.png",
     "desktop_light_mock_result_wrong.png",
     "desktop_light_tutor_forms.png",
@@ -498,6 +591,7 @@
     "mobile_dark_revision.png",
     "mobile_dark_practice.png",
     "mobile_dark_exams.png",
+    "mobile_dark_exam_start.png",
     "mobile_dark_mock_result_top.png",
     "mobile_dark_mock_result_wrong.png",
     "mobile_dark_tutor_forms.png",
@@ -505,10 +599,11 @@
     "mobile_light_revision.png",
     "mobile_light_practice.png",
     "mobile_light_exams.png",
+    "mobile_light_exam_start.png",
     "mobile_light_mock_result_top.png",
     "mobile_light_mock_result_wrong.png",
     "mobile_light_tutor_forms.png",
     "mobile_light_tutor_depreciation.png"
   ],
-  "finished_at": "2026-12-30T19:02:47Z"
+  "finished_at": "2026-12-31T04:49:31Z"
 }

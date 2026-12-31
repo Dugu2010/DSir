@@ -1,0 +1,138 @@
+{
+  "passed": 25,
+  "total": 25,
+  "bad": [],
+  "results": [
+    {
+      "step": "api exam pace has a next lesson and daily target",
+      "ok": true,
+      "detail": "lesson=Meaning, Objectives and Users of Accounting per_day=2 exam=2027-02-14"
+    },
+    {
+      "step": "desktop/dark: Today's plan starts with the lesson the countdown paces to",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction href=/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "desktop/dark: plan and Do this now point at the same lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "desktop/dark: plan states today's pace for the exam date",
+      "ok": true,
+      "detail": "2 lessons a day to finish before 14 Feb"
+    },
+    {
+      "step": "desktop/dark: plan no longer starts with an unpractised quiz",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountanc"
+    },
+    {
+      "step": "desktop/dark: Today has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "desktop/light: Today's plan starts with the lesson the countdown paces to",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction href=/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "desktop/light: plan and Do this now point at the same lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "desktop/light: plan states today's pace for the exam date",
+      "ok": true,
+      "detail": "2 lessons a day to finish before 14 Feb"
+    },
+    {
+      "step": "desktop/light: plan no longer starts with an unpractised quiz",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountanc"
+    },
+    {
+      "step": "desktop/light: Today has no sideways overflow",
+      "ok": true,
+      "detail": "1440/1440"
+    },
+    {
+      "step": "desktop/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/dark: Today's plan starts with the lesson the countdown paces to",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction href=/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "mobile/dark: plan and Do this now point at the same lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "mobile/dark: plan states today's pace for the exam date",
+      "ok": true,
+      "detail": "2 lessons a day to finish before 14 Feb"
+    },
+    {
+      "step": "mobile/dark: plan no longer starts with an unpractised quiz",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountanc"
+    },
+    {
+      "step": "mobile/dark: Today has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/dark: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "step": "mobile/light: Today's plan starts with the lesson the countdown paces to",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountancy \u2014 Full Course \u00b7 Introduction href=/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "mobile/light: plan and Do this now point at the same lesson",
+      "ok": true,
+      "detail": "/courses/cbse-class-11-accountancy/learn?lesson=meaning-objectives-and-users-of-accounting"
+    },
+    {
+      "step": "mobile/light: plan states today's pace for the exam date",
+      "ok": true,
+      "detail": "2 lessons a day to finish before 14 Feb"
+    },
+    {
+      "step": "mobile/light: plan no longer starts with an unpractised quiz",
+      "ok": true,
+      "detail": "START HERE | Meaning, Objectives and Users of Accounting |  | CBSE Class 11 Accountanc"
+    },
+    {
+      "step": "mobile/light: Today has no sideways overflow",
+      "ok": true,
+      "detail": "390/390"
+    },
+    {
+      "step": "mobile/light: no page or console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "shots": [
+    "desktop_dark_today_plan.png",
+    "desktop_light_today_plan.png",
+    "mobile_dark_today_plan.png",
+    "mobile_light_today_plan.png"
+  ]
+}

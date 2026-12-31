@@ -124,6 +124,31 @@ def read(page, sel: str = TAG) -> dict | None:
     return page.evaluate(STYLE_JS, sel)
 
 
+def bring_into_view(loc, timeout: int = 15000) -> None:
+    """Scroll a target into view, waiting for it first.
+
+    A plain 5 s scroll timed out once on a lesson row inside the freshly opened
+    lesson-list drawer while it was still animating. Wait for the element to be
+    attached and visible, scroll with a longer timeout, and fall back to an
+    in-page scrollIntoView if Playwright still cannot reach it.
+    """
+    loc.wait_for(state="attached", timeout=timeout)
+    try:
+        loc.wait_for(state="visible", timeout=timeout)
+    except Exception:  # noqa: BLE001 - hover targets may be visually hidden until focused
+        pass
+    for attempt in range(3):
+        try:
+            loc.scroll_into_view_if_needed(timeout=timeout)
+            return
+        except Exception:  # noqa: BLE001
+            try:
+                loc.evaluate("el => el.scrollIntoView({block: 'center', inline: 'nearest'})")
+            except Exception:  # noqa: BLE001
+                pass
+            loc.page.wait_for_timeout(300 * (attempt + 1))
+
+
 def check(page, group: str, name: str, loc, shot: bool = False,
           focus_loc=None, hover_optional: bool = False, hover_read: str | None = None) -> dict:
     """Hover `loc` with the mouse, focus `focus_loc` (or `loc`) via keyboard-like focus.
@@ -135,7 +160,7 @@ def check(page, group: str, name: str, loc, shot: bool = False,
     fl = focus_loc or loc
     try:
         page.mouse.move(2, 2)
-        loc.scroll_into_view_if_needed(timeout=5000)
+        bring_into_view(loc)
         page.wait_for_timeout(200)
         box = loc.bounding_box() or {"x": 0, "y": 0, "width": 200, "height": 40}
         if hover_read:
@@ -176,7 +201,7 @@ def check(page, group: str, name: str, loc, shot: bool = False,
 
         # ── keyboard focus (:focus-visible) ──────────────────────────────
         if fl is not loc:
-            fl.scroll_into_view_if_needed(timeout=5000)
+            bring_into_view(fl)
             page.wait_for_timeout(150)
             box = fl.bounding_box() or box
         fl.evaluate("el => el.setAttribute('data-qa-target','1')", timeout=5000)
@@ -324,7 +349,12 @@ def main() -> None:
         check(page, "buttons", "primary_next_step", page.get_by_role("button", name="Next step").first, shot=True)
         page.locator("button[aria-label='Open lesson list']").first.click()
         page.wait_for_timeout(600)
-        rows = page.locator("nav[aria-label='Course lessons'] button")
+        # Lesson rows are links (the same list appears in the page and in the
+        # drawer), so target the visible ones inside the open drawer instead of
+        # the old button markup or the list behind the backdrop.
+        rows = page.locator("[role='dialog'][aria-label='Lessons'] nav[aria-label='Course lessons'] a:visible")
+        rows.first.wait_for(state="visible", timeout=15000)
+        page.wait_for_timeout(300)
         check(page, "lesson", "lesson_step_row", rows.nth(1), shot=True)
 
         # Practice hub
